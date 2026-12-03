@@ -189,6 +189,15 @@ html.spin body>*:not(#splash){animation:appIn .8s ease both}
 body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
 input[type=date]{width:100%;min-height:48px;padding:0 14px;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-m);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;line-height:46px;text-align:left}
 .big small{margin-left:8px}
+.daybar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 49px);z-index:19;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--div);transition:background .2s,color .2s}
+.daybar[hidden]{display:none!important}
+.daybar>button{min-width:40px;height:36px;border:1px solid var(--line);border-radius:18px;background:none;color:inherit;font:inherit;font-size:18px;cursor:pointer}
+.daybar>button:disabled{opacity:.3}
+.dlab{position:relative;min-width:160px;text-align:center;font-weight:500;font-size:15px;padding:7px 10px;border-radius:18px;border:1px solid var(--line)}
+.dlab input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0}
+.daybar.past{background:var(--ink);color:var(--bg)}
+.daybar.past>button,.daybar.past .dlab{border-color:rgba(127,127,127,.5)}
+.daybar .dtoday{font-size:13px;padding:0 12px}
 .sc{margin-top:16px}.sc:first-child{margin-top:0}.sch{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px}.sch b{font-weight:600}
 .scb{position:relative;display:flex;gap:3px;height:8px;margin-top:8px}.scb i{display:block;height:100%;background:var(--ink);border-radius:4px}.scb u{position:absolute;top:-5px;width:4px;height:18px;margin-left:-2px;background:var(--ink);border:2px solid var(--card);border-radius:3px;box-sizing:content-box}
 </style>
@@ -221,6 +230,13 @@ setTimeout(fin,4200);sp.addEventListener('click',fin);}catch(e){fin()}})();
   <button data-t="bk">Копия</button>
   
 </div></nav>
+<div class="daybar" id="dayBar" hidden>
+  <button type="button" id="dPrev" aria-label="Предыдущий день">‹</button>
+  <label class="dlab"><span id="dTxt">Сегодня</span><input type="date" id="dPick" aria-label="Выбрать день"></label>
+  <button type="button" id="dNext" aria-label="Следующий день">›</button>
+  <button type="button" id="dToday" class="dtoday" hidden>К сегодня</button>
+</div>
+
 <main>
 <section id="home" class="on">
   <h1>Моё тело</h1>
@@ -478,7 +494,7 @@ function load(){
 }
 function save(){ try { localStorage.setItem('health_v1', JSON.stringify(S)); } catch(e) {} }
 function pad(n){ return n < 10 ? '0' + n : '' + n; }
-function key(d){ d = d || new Date(); return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+function key(d){ d = d || window.__day || new Date(); return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
 function $(id){ return document.getElementById(id); }
 
 /* вкладки */
@@ -984,6 +1000,22 @@ $('bkGo').onclick = function(){
 renderWater(); renderWeight(); renderFood(); renderSleep(); renderSteps(); renderMeas(); renderWork(); renderRep();
 </script>
 <script>
+/* компоновка здоровья: 7 вкладок */
+(function(){
+  function q(s){return document.querySelector(s)}
+  var nav=q('nav div');if(!nav)return;
+  ['bk','work','meas'].forEach(function(t){var b=q('nav button[data-t="'+t+'"]');if(b)b.remove()});
+  var h=q('nav button[data-t="home"]');if(h)h.textContent='Обзор';
+  var w=q('nav button[data-t="weight"]'),st=q('nav button[data-t="steps"]');
+  if(w){w.textContent='Тело';if(st)st.after(w)}
+  var ws=document.getElementById('weight'),ms=document.getElementById('meas');
+  if(ws&&ms){var h1=ws.querySelector('h1');if(h1)h1.textContent='Тело';
+    Array.prototype.slice.call(ms.children).forEach(function(c){if(c.tagName!=='H1')ws.appendChild(c)});}
+  if(location.hash){var hb=q('nav button[data-t="'+location.hash.slice(1)+'"]');if(hb)setTimeout(function(){hb.click()},0)}
+})();
+</script>
+
+<script>
 /* главный экран здоровья: возраст, рост, вес, оценка тела */
 (function(){
   var ME='ayra_me_v1';
@@ -1031,6 +1063,35 @@ renderWater(); renderWeight(); renderFood(); renderSleep(); renderSteps(); rende
   g('pSave').onclick=function(){var o=me();o.sex=g('pSex').value;o.birth=g('pBirth').value;o.height=n(g('pHeight').value)||'';o.neck=n(g('pNeck').value)||'';setMe(o);render();g('pMsg').textContent='Сохранено.'};
   render();
   document.querySelectorAll('nav button').forEach(function(b){b.addEventListener('click',function(){if(b.dataset.t==='home')render()})});
+})();
+</script>
+
+<script>
+/* данные за прошлые дни: выбранный день вместо «сегодня» */
+(function(){
+  var M=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  var WITH=['water','weight','food','sleep','steps','meas','work'];
+  function g(id){return document.getElementById(id)}
+  function p2(n){return n<10?'0'+n:''+n}
+  function k(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+  function today0(){var t=new Date();t.setHours(12,0,0,0);return t}
+  function sel(){return window.__day||today0()}
+  function rerender(){
+    ['slH','slM','stIn','wIn'].forEach(function(id){var e=g(id);if(e)e.value=''});
+    ['renderWater','renderWeight','renderFood','renderSleep','renderSteps','renderMeas','renderWork'].forEach(function(f){try{if(typeof window[f]==='function')window[f]()}catch(e){}});
+    var d=sel(),isT=k(d)===k(today0()),diff=Math.round((today0()-d)/864e5);
+    g('dTxt').textContent=(isT?'Сегодня':diff===1?'Вчера':diff===2?'Позавчера':['вс','пн','вт','ср','чт','пт','сб'][d.getDay()]+',')+' '+d.getDate()+' '+M[d.getMonth()];
+    g('dayBar').classList.toggle('past',!isT);g('dToday').hidden=isT;g('dNext').disabled=isT;
+    g('dPick').value=k(d);g('dPick').max=k(today0());
+  }
+  function set(d){if(!d||k(d)>=k(today0()))window.__day=null;else{d.setHours(12,0,0,0);window.__day=d}rerender()}
+  g('dPrev').onclick=function(){var d=new Date(sel());d.setDate(d.getDate()-1);set(d)};
+  g('dNext').onclick=function(){var d=new Date(sel());d.setDate(d.getDate()+1);set(d)};
+  g('dToday').onclick=function(){set(null)};
+  g('dPick').onchange=function(){if(!this.value)return;set(new Date(this.value+'T12:00:00'))};
+  function vis(){var b=document.querySelector('nav button.on');g('dayBar').hidden=!b||WITH.indexOf(b.dataset.t)<0}
+  document.querySelectorAll('nav button').forEach(function(b){b.addEventListener('click',function(){setTimeout(vis,0)})});
+  vis();rerender();
 })();
 </script>
 

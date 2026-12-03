@@ -131,6 +131,14 @@ input[type=month]::-webkit-date-and-time-value{text-align:left;margin:0}
 .fav .ic{flex:none;width:34px;height:34px;border-radius:10px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:700}
 .fav p{margin:0;font-size:12px;color:var(--mute)}
 .fav b{display:block;font-size:15px;font-weight:600;white-space:nowrap}
+#bud[data-seg="ov"] [data-bseg]:not([data-bseg="ov"]),#bud[data-seg="sp"] [data-bseg]:not([data-bseg="sp"]),#bud[data-seg="pay"] [data-bseg]:not([data-bseg="pay"]),#bud[data-seg="plan"] [data-bseg]:not([data-bseg="plan"]){display:none}
+.bseg{background:var(--card)}
+.prow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.prow:first-child{border-top:0}
+.prow span{font-size:15px}
+.prow .sub{margin:2px 0 0;font-size:12px}
+.prow input{width:120px;flex:none;text-align:right;min-height:42px}
+.dtlink{width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
 .presets{display:flex;flex-wrap:wrap;gap:6px}
 .chip{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:18px;background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
 .chip.on{background:var(--pill);color:var(--pillink);border-color:var(--pill)}
@@ -222,7 +230,8 @@ var rm=function(){if(sp.parentNode)sp.parentNode.removeChild(sp)};setTimeout(rm,
   <button data-t="debt">Долги</button>
   <button data-t="bud">Бюджет</button>
   <button data-t="cry">Крипта</button>
-  <button data-t="more">Ещё</button>
+  <button data-t="kurs">Курсы</button>
+  <button data-t="more">Настройки</button>
 </div></nav>
 
 <main>
@@ -260,7 +269,7 @@ var rm=function(){if(sp.parentNode)sp.parentNode.removeChild(sp)};setTimeout(rm,
       <div class="stack" id="dStack"></div>
     </button>
     <div class="card">
-      <p class="dt" style="margin-bottom:12px"><span>Избранное</span></p>
+      <button class="dt dtlink" type="button" data-go="kurs" style="margin-bottom:12px"><span>Избранное</span><span>›</span></button>
       <div class="favs" id="dFav"></div>
     </div>
     <div class="card">
@@ -286,29 +295,6 @@ var rm=function(){if(sp.parentNode)sp.parentNode.removeChild(sp)};setTimeout(rm,
         </form>
       </details>
     </div>
-    <div class="card">
-      <p class="head"><span>Капитал по валютам</span><span id="curTotal"></span></p>
-      <div id="curList"></div>
-    </div>
-  </div>
-  <div class="col">
-    <div class="card">
-      <p class="head"><span>Курс валют</span></p>
-      <div class="tiles" id="tFx"></div>
-      <p class="sub" id="sFx"></p>
-    </div>
-    <div class="card">
-      <p class="head"><span>Криптовалюты</span></p>
-      <div class="tiles" id="tCr"></div>
-      <p class="sub" id="sCr"></p>
-    </div>
-    <div class="card">
-      <p class="head"><span>Драгоценные металлы</span></p>
-      <div class="tiles" id="tMt"></div>
-      <p class="sub" id="sMt"></p>
-    </div>
-    <button class="btn" id="refresh">Обновить курсы и кошельки</button>
-    <p class="status" id="status"></p>
   </div>
 </section>
 
@@ -376,7 +362,7 @@ var rm=function(){if(sp.parentNode)sp.parentNode.removeChild(sp)};setTimeout(rm,
 </section>
 
 <!-- БЮДЖЕТ -->
-<section id="bud">
+<section id="bud" data-seg="ov">
   <h1 id="budTitle">Бюджет</h1>
   <div class="col">
     <div class="card hero dots">
@@ -386,11 +372,12 @@ var rm=function(){if(sp.parentNode)sp.parentNode.removeChild(sp)};setTimeout(rm,
       <div class="share" id="buShare"></div>
       <div class="stats" id="buStats"></div>
     </div>
-    <form class="card" id="sForm">
+    <div class="seg bseg" id="bSeg"><button type="button" class="on" data-v="ov">Обзор</button><button type="button" data-v="sp">Траты</button><button type="button" data-v="pay">Платежи</button><button type="button" data-v="plan">План</button></div>
+    <form class="card" data-bseg="sp" id="sForm">
       <p class="head"><span>Записать трату</span></p>
       <div class="g2">
         <div><p class="lbl">Сумма, ₽</p><input id="s-amount" inputmode="decimal" placeholder="0"></div>
-        <div><p class="lbl">Дата</p><input id="s-date" type="date"></div>
+        <div><p class="lbl">Дата (можно прошлую)</p><input id="s-date" type="date"></div>
       </div>
       <p class="lbl f">Категория</p>
       <div class="presets" id="sCats"></div>
@@ -398,36 +385,49 @@ var rm=function(){if(sp.parentNode)sp.parentNode.removeChild(sp)};setTimeout(rm,
       <button class="btn mt" type="submit">Записать</button>
       <p class="status mt" id="sMsg"></p>
     </form>
-    <div class="card">
+    <div class="card" data-bseg="ov">
       <p class="head"><span id="spHead">Траты на жизнь</span><span id="spT"></span></p>
       <div id="spCats"></div>
-      <p class="sub">Нажмите на «лимит», чтобы задать, сколько готовы тратить на категорию в месяц.</p>
+      <p class="sub">Сколько тратить на каждую категорию, задаётся во вкладке «План».</p>
     </div>
-    <div class="card">
+    <div class="card" data-bseg="sp">
       <p class="head"><span>Последние траты</span></p>
       <div id="spList"></div>
     </div>
-    <div class="card">
+    <div class="card" data-bseg="ov">
       <div class="mnav"><button type="button" class="chip" id="mPrev" aria-label="Предыдущий месяц">‹</button><p class="head" style="margin:0"><span id="mTitle">Итоги месяца</span></p><button type="button" class="chip" id="mNext" aria-label="Следующий месяц">›</button></div>
       <div class="stats" id="mStats" style="margin-top:14px"></div>
       <p class="sub" id="mNote"></p>
       <div id="mCats" style="margin-top:8px"></div>
     </div>
-    <div class="card">
+    <div class="card" data-bseg="pay">
       <p class="head"><span id="buPayHead">Платежи месяца</span><span id="buLeft"></span></p>
       <div id="buPays"></div>
     </div>
-    <div class="card">
+    <div class="card" data-bseg="pay">
       <p class="head"><span>По категориям</span><span id="buExpT"></span></p>
       <div id="buCats"></div>
     </div>
-    <div class="card">
+    <div class="card" data-bseg="plan">
+      <div class="mnav"><button type="button" class="chip" id="pPrev" aria-label="Предыдущий месяц">‹</button><p class="head" style="margin:0"><span id="pTitle">План</span></p><button type="button" class="chip" id="pNext" aria-label="Следующий месяц">›</button></div>
+      <div class="stats" id="pStats" style="margin-top:14px"></div>
+      <p class="sub" id="pLeft"></p>
+      <div class="g2 f">
+        <div><p class="lbl">Доход за месяц, ₽</p><input id="p-inc" inputmode="decimal"></div>
+        <div><p class="lbl">Отложить, ₽</p><input id="p-save" inputmode="decimal" placeholder="0"></div>
+      </div>
+      <p class="lbl f">Траты на жизнь по категориям, ₽ в месяц</p>
+      <div id="pCats"></div>
+      <button type="button" class="btn ghost mt" id="pCopy">Взять план прошлого месяца</button>
+      <p class="sub">Обязательные платежи считаются сами из вкладки «Платежи». План текущего месяца задаёт лимиты в «Обзоре».</p>
+    </div>
+    <div class="card" data-bseg="plan">
       <p class="head"><span>Доходы</span><span id="buIncT"></span></p>
       <div id="buInc"></div>
     </div>
   </div>
   <div class="col">
-    <form class="card" id="eForm">
+    <form class="card" data-bseg="pay" id="eForm">
       <p class="head"><span>Добавить обязательный платёж</span></p>
       <div class="presets" id="ePre"></div>
       <div class="f"><p class="lbl">Название</p><input id="e-name" placeholder="Например: интернет" autocomplete="off"></div>
@@ -440,7 +440,7 @@ var rm=function(){if(sp.parentNode)sp.parentNode.removeChild(sp)};setTimeout(rm,
       <p class="status mt" id="eMsg"></p>
       <p class="sub">Платежи по кредитам, рассрочкам и картам с вкладки «Долги» попадают сюда сами.</p>
     </form>
-    <form class="card" id="iForm">
+    <form class="card" data-bseg="plan" id="iForm">
       <p class="head"><span>Добавить доход</span></p>
       <div class="f" style="margin-top:0"><p class="lbl">Название</p><input id="i-name" placeholder="Например: зарплата" autocomplete="off"></div>
       <div class="g2 f">
@@ -489,9 +489,37 @@ var rm=function(){if(sp.parentNode)sp.parentNode.removeChild(sp)};setTimeout(rm,
   <datalist id="placesDl"><option>OKX</option><option>Wallet в Telegram</option><option>Tonkeeper</option><option>Bybit</option></datalist>
 </section>
 
+<!-- КУРСЫ -->
+<section id="kurs">
+  <h1>Курсы</h1>
+  <div class="col">
+    <div class="card">
+      <p class="head"><span>Капитал по валютам</span><span id="curTotal"></span></p>
+      <div id="curList"></div>
+    </div>
+    <div class="card">
+      <p class="head"><span>Курс валют</span></p>
+      <div class="tiles" id="tFx"></div>
+      <p class="sub" id="sFx"></p>
+    </div>
+    <div class="card">
+      <p class="head"><span>Криптовалюты</span></p>
+      <div class="tiles" id="tCr"></div>
+      <p class="sub" id="sCr"></p>
+    </div>
+    <div class="card">
+      <p class="head"><span>Драгоценные металлы</span></p>
+      <div class="tiles" id="tMt"></div>
+      <p class="sub" id="sMt"></p>
+    </div>
+    <button class="btn" id="refresh">Обновить курсы и кошельки</button>
+    <p class="status" id="status"></p>
+  </div>
+</section>
+
 <!-- 5. ЕЩЁ -->
 <section id="more">
-  <h1>Курсы вручную и копия</h1>
+  <h1>Настройки</h1>
   <div class="card">
     <p class="head"><span>Курсы в рублях</span></p>
     <p class="sub" style="margin:0 0 12px">Обновляются сами кнопкой на «Обзоре», когда сайт открыт со своего хостинга. Здесь их можно поправить вручную.</p>
@@ -670,19 +698,20 @@ const MONN=['Январь','Февраль','Март','Апрель','Май','
 $('e-cat').innerHTML=Object.keys(CAT).filter(k=>k!=='credit').map(k=>`<option value="${k}">${CAT[k]}</option>`).join('');
 $('ePre').innerHTML=PRESETS.map((p,i)=>`<button type="button" class="chip" data-pre="${i}">${p[0]}</button>`).join('');
 function rBud(){
-  const now=new Date(),inc=sum(S.inc,i=>num(i.amount));
+  const now=new Date();
   const items=[...S.exp.map(e=>({src:'exp',o:e,cat:e.cat||'other',amt:num(e.amount)})),
     ...S.debts.filter(d=>num(d.pay)>0).map(d=>({src:'debt',o:d,cat:'credit',amt:num(d.pay)}))];
   items.forEach(it=>it.n=it.o.day?nextPay(it.o):null);
-  const exp=sum(items,i=>i.amt),paid=sum(items.filter(i=>i.n&&i.n.paid),i=>i.amt),free=inc-exp;
+  const mk0=dkey(now).slice(0,7),pinc=planInc(mk0),psave=planSave(mk0);
+  const exp=sum(items,i=>i.amt),paid=sum(items.filter(i=>i.n&&i.n.paid),i=>i.amt),free=pinc-exp-psave;
   $('budTitle').textContent='Бюджет · '+MONN[now.getMonth()].toLowerCase();
   const mk=dkey(now).slice(0,7),month=S.spend.filter(x=>x.date.slice(0,7)===mk),spent=sum(month,x=>num(x.amt)),left=free-spent;
   const daysLeft=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate()+1;
   $('buBig').innerHTML=(left<0?'−':'')+fmt(Math.abs(left))+'<small>₽</small>';
-  $('buSub').textContent=!inc?'Добавьте доходы, чтобы увидеть остаток':left<0?'Траты превысили свободные деньги на '+rub(-left):'Свободно после обязательных '+rub(free)+' · потрачено '+rub(spent);
+  $('buSub').textContent=!pinc?'Добавьте доход во вкладке «План»':left<0?'Траты превысили свободные деньги на '+rub(-left):'На жизнь в месяц '+rub(free)+(psave?' (после «отложить» '+rub(psave)+')':'')+' · потрачено '+rub(spent);
   const byCat={};items.forEach(i=>byCat[i.cat]=(byCat[i.cat]||0)+i.amt);
   const cats=Object.keys(byCat).sort((a,b)=>byCat[b]-byCat[a]);
-  $('buShare').innerHTML=shareBar([{v:exp,c:'var(--g1)'},{v:spent,c:'var(--g2)'},{v:Math.max(0,left),c:'var(--g3)'}]);
+  $('buShare').innerHTML=shareBar([{v:exp+psave,c:'var(--g1)'},{v:spent,c:'var(--g2)'},{v:Math.max(0,left),c:'var(--g3)'}]);
   $('buStats').innerHTML=stats([['<span class="dot" style="background:var(--g1)"></span>Платежи',rub(exp)],['<span class="dot" style="background:var(--g2)"></span>Траты',rub(spent)],['В день',left>0?'≈ '+rub(left/daysLeft):'—']]);
   rSpend(month,spent,now);
   $('buPayHead').textContent='Платежи на '+MONN[now.getMonth()].toLowerCase();
@@ -703,7 +732,7 @@ function rBud(){
         ?`<div class="log"><div>${esc(o.name)}<p class="sub">${day}</p></div>${edVal('exp',o.id,'amount',o.amount,rub(it.amt))}${delBtn('exp',o.id)}</div>`
         :`<div class="log"><div>${esc(o.name)}<p class="sub">${day} · меняется на вкладке «Долги»</p></div><span class="val">${rub(it.amt)}</span></div>`}).join('')}).join('')
     ||'<p class="empty">Пока нет платежей.</p>';
-  $('buIncT').textContent=rub(inc);
+  $('buIncT').textContent=rub(sum(S.inc,i=>num(i.amount)));
   $('buInc').innerHTML=S.inc.map(i=>`<div class="log"><div>${esc(i.name)}<p class="sub">${i.day?i.day+' числа':'каждый месяц'}</p></div>${edVal('inc',i.id,'amount',i.amount,rub(num(i.amount)))}${delBtn('inc',i.id)}</div>`).join('')
     ||'<p class="empty">Добавьте зарплату и другие доходы в форме.</p>';
 }
@@ -713,17 +742,16 @@ let spCat='food',spOpen=false;
 $('sCats').innerHTML=Object.keys(SC).map(k=>`<button type="button" class="chip${k===spCat?' on':''}" data-sc="${k}">${SC[k]}</button>`).join('');
 {const d=new Date();$('s-date').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function rSpend(month,spent,now){
-  Object.keys(SC).forEach(k=>{if(!S.lims.find(l=>l.id===k))S.lims.push({id:k,amount:0})});
   $('spHead').textContent='Траты на жизнь · '+MONN[now.getMonth()].toLowerCase();
   $('spT').textContent=rub(spent);
   const by={};month.forEach(x=>by[x.cat]=(by[x.cat]||0)+num(x.amt));
   const ks=Object.keys(SC).sort((a,b)=>(by[b]||0)-(by[a]||0));
   const row=k=>{
-    const v=by[k]||0,l=S.lims.find(x=>x.id===k),lim=num(l.amount),over=lim&&v>lim;
-    const limTxt=lim?'лимит '+rub(lim):'лимит';
+    const v=by[k]||0,lim=planCat(dkey(now).slice(0,7),k),over=lim&&v>lim;
+    const limTxt=lim?'план '+rub(lim):'план';
     const note=lim?(over?'перерасход '+rub(v-lim):'осталось '+rub(lim-v)):'не задан';
-    return `<div class="log"><div>${SC[k]}<p class="sub">${edVal('lims',k,'amount',lim||'',limTxt)} · ${note}</p>${lim?`<div class="bar"><i style="width:${Math.min(100,v/lim*100)}%;${over?'background:var(--mute)':''}"></i></div>`:''}</div><span class="val">${v?rub(v):'—'}</span></div>`};
-  const used=ks.filter(k=>by[k]||num(S.lims.find(x=>x.id===k).amount)),rest=ks.filter(k=>!used.includes(k));
+    return `<div class="log"><div>${SC[k]}<p class="sub">${limTxt} · ${note}</p>${lim?`<div class="bar"><i style="width:${Math.min(100,v/lim*100)}%;${over?'background:var(--mute)':''}"></i></div>`:''}</div><span class="val">${v?rub(v):'—'}</span></div>`};
+  const used=ks.filter(k=>by[k]||planCat(dkey(now).slice(0,7),k)),rest=ks.filter(k=>!used.includes(k));
   $('spCats').innerHTML=(used.map(row).join('')||'<p class="empty">Трат пока нет.</p>')
     +(rest.length?`<details${spOpen?' open':''} id="spMore"><summary>Остальные категории (${rest.length})</summary>${rest.map(row).join('')}</details>`:'');
   const dm=$('spMore');if(dm)dm.ontoggle=()=>{spOpen=dm.open};
@@ -787,6 +815,45 @@ $('gForm').onsubmit=e=>{e.preventDefault();
   if(!(t>0)){$('g-target').focus();return}
   S.goals.push({id:Date.now(),name,target:t,saved:num($('g-saved').value),dl:$('g-dl').value||null});
   ['g-name','g-target','g-saved','g-dl'].forEach(i=>$(i).value='');$('gAdd').open=false;render()};
+
+/* ПЛАН БЮДЖЕТА НА МЕСЯЦ */
+const planOf=mk=>(S.plan||{})[mk]||null;
+const planInc=mk=>{const p=planOf(mk);return p&&p.inc!=null&&p.inc!==''?num(p.inc):sum(S.inc,i=>num(i.amount))};
+const planSave=mk=>{const p=planOf(mk);return p?num(p.save):0};
+const planCat=(mk,k)=>{const p=planOf(mk);if(p&&p.cats&&p.cats[k]!=null)return num(p.cats[k]);const cur=dkey(new Date()).slice(0,7);if(mk===cur){const l=(S.lims||[]).find(x=>x.id===k);return l?num(l.amount):0}return 0};
+let pOff=0;
+const pMonth=off=>{const n=new Date(),d=new Date(n.getFullYear(),n.getMonth()+off,1);return {k:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),d}};
+const ensurePlan=mk=>{S.plan=S.plan||{};if(!S.plan[mk])S.plan[mk]={inc:null,save:0,cats:{}};return S.plan[mk]};
+function rPlan(){
+  const m=pMonth(pOff),mk=m.k,p=planOf(mk),inc=planInc(mk),save=planSave(mk);
+  const obl=sum(S.exp,e=>num(e.amount))+sum(S.debts,d=>num(d.pay));
+  const cats=Object.keys(SC),planned=sum(cats,k=>planCat(mk,k)),rest=inc-obl-save-planned;
+  $('pTitle').textContent='План: '+MONN[m.d.getMonth()].toLowerCase()+' '+m.d.getFullYear();
+  $('pStats').innerHTML=stats([['Доход',rub(inc)],['Платежи',rub(obl)],['На жизнь',rub(planned)]]);
+  $('pLeft').textContent=!inc?'Впишите доход за месяц.':rest>0?'Не распределено: '+rub(rest)+'. Можно добавить в «отложить» или в категории.':rest<0?'План больше дохода на '+rub(-rest)+'. Уменьшите категории или «отложить».':'Бюджет распределён полностью.';
+  const fi=$('p-inc'),fs=$('p-save');
+  if(document.activeElement!==fi)fi.value=p&&p.inc!=null&&p.inc!==''?p.inc:'',fi.placeholder=String(sum(S.inc,i=>num(i.amount))||'0');
+  if(document.activeElement!==fs)fs.value=p&&p.save?p.save:'';
+  const fact={};S.spend.filter(x=>x.date.slice(0,7)===mk).forEach(x=>fact[x.cat]=(fact[x.cat]||0)+num(x.amt));
+  const showFact=pOff<=0;
+  $('pCats').innerHTML=cats.map(k=>{const v=planCat(mk,k),f=fact[k]||0;
+    return `<div class="prow"><div><span>${SC[k]}</span>${showFact&&(f||v)?`<p class="sub">потрачено ${rub(f)}${v&&f>v?' · больше плана':''}</p>`:''}</div><input inputmode="decimal" data-pc="${k}" value="${v||''}" placeholder="0" aria-label="${SC[k]}, план"></div>`}).join('');
+  $('pPrev').disabled=pOff<=-12;$('pNext').disabled=pOff>=12;
+  $('pCopy').hidden=!!(p&&Object.keys(p.cats||{}).length);
+}
+$('pPrev').onclick=()=>{pOff--;rPlan()};
+$('pNext').onclick=()=>{pOff++;rPlan()};
+$('p-inc').onchange=e=>{const p=ensurePlan(pMonth(pOff).k);p.inc=e.target.value.trim()===''?null:num(e.target.value);render()};
+$('p-save').onchange=e=>{const p=ensurePlan(pMonth(pOff).k);p.save=num(e.target.value);render()};
+$('pCats').addEventListener('change',e=>{const k=e.target.dataset.pc;if(!k)return;const p=ensurePlan(pMonth(pOff).k);p.cats[k]=num(e.target.value);render()});
+$('pCopy').onclick=()=>{const mk=pMonth(pOff).k,prev=pMonth(pOff-1).k,src=planOf(prev),p=ensurePlan(mk);
+  if(src){p.cats={...(src.cats||{})};p.save=src.save||0;if(src.inc!=null)p.inc=src.inc}
+  else Object.keys(SC).forEach(k=>{const v=planCat(prev,k)||planCat(dkey(new Date()).slice(0,7),k);if(v)p.cats[k]=v});
+  render()};
+/* переключатель разделов бюджета */
+document.querySelectorAll('#bSeg button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#bSeg button').forEach(x=>x.classList.toggle('on',x===b));
+  $('bud').dataset.seg=b.dataset.v;window.scrollTo({top:$('bSeg').offsetTop-70,behavior:'smooth'})});
 
 const dayOk=v=>{const d=Math.round(num(v));return d>=1&&d<=31?d:0};
 $('eForm').onsubmit=e=>{e.preventDefault();
@@ -912,7 +979,7 @@ chipGroup('hPeriod',v=>hP=v);
 
 function render(keepRates){
   recordHist();
-  rSum();rHist();rDash();rGoals();rBank();rDebt();rBud();rMonth();rCry();
+  rSum();rHist();rDash();rGoals();rBank();rDebt();rBud();rPlan();rMonth();rCry();
   if(!keepRates)R.forEach(r=>{$('r-'+r.k).value=S.rates[r.k]??''});
   save();
   const e=$('ein');if(e){e.focus();e.select()}
@@ -1088,7 +1155,7 @@ $('refresh').onclick=refresh;
   main.addEventListener('touchend',end);
   main.addEventListener('touchcancel',end);
 }
-const norm=()=>{['banks','debts','crypto','inc','exp','spend','lims','goals'].forEach(k=>S[k]=S[k]||[]);S.rates=S.rates||{};S.chg=S.chg||{};S.src=S.src||{}};
+const norm=()=>{['banks','debts','crypto','inc','exp','spend','lims','goals'].forEach(k=>S[k]=S[k]||[]);S.rates=S.rates||{};S.chg=S.chg||{};S.src=S.src||{};S.plan=S.plan||{}};
 window.__app={key:KEY,hadLocal,get:()=>S,
   set:d=>{window.__applying=true;S=d;norm();editing=null;render();window.__applying=false},
   sampleOnly:()=>[...S.banks,...S.debts].every(x=>/\(пример\)/.test(x.name))&&S.crypto.every(c=>c.id<=12)&&!S.inc.length&&!S.exp.length&&!S.spend.length&&!S.goals.length,
