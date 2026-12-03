@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<script>try{if(sessionStorage.getItem('ayraHub'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('ayraHub','1')}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ayra">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>ayra</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap">
+<style>
+:root{--bg:#fff;--card:#fff;--ink:#000;--mute:#777;--line:#e5e5e5;--pill:#000;--pillink:#fff;color-scheme:light;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#000;--ink:#fff;--mute:#8a8a8a;--line:rgba(255,255,255,.18);--pill:#fff;--pillink:#000;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--card:#000;--ink:#fff;--mute:#8a8a8a;--line:rgba(255,255,255,.18);--pill:#fff;--pillink:#000;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:#000}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,-apple-system,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:#000;z-index:21}
+[hidden]{display:none!important}
+.brand{position:relative;overflow:hidden;isolation:isolate;background:#000;color:#fff;padding:20px max(16px,calc((100% - 528px)/2))}
+.brand svg{display:block;height:30px;width:auto;color:#fff}
+.dots::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,#fff,#000) 0 0/6px 6px,radial-gradient(65% 80% at 100% 6%,rgba(255,255,255,.85),transparent 70%),radial-gradient(60% 70% at 100% 100%,rgba(255,255,255,.62),transparent 70%),#000;background-blend-mode:screen,normal,normal,normal;filter:brightness(.58) contrast(28);opacity:.5}
+.card.dots::before{-webkit-mask-image:radial-gradient(75% 85% at 100% 0%,#000 0%,rgba(0,0,0,.55) 40%,rgba(0,0,0,.12) 75%);mask-image:radial-gradient(75% 85% at 100% 0%,#000 0%,rgba(0,0,0,.55) 40%,rgba(0,0,0,.12) 75%)}
+main{max-width:560px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-right,0px)) 32px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px}
+h1{font-size:28px;line-height:1.2;font-weight:500;letter-spacing:-.02em;margin:0}
+.sub{color:var(--mute);font-size:13px;margin:4px 0 0}
+#today{margin:0 0 8px;font-size:15px}
+.card{display:block;color:inherit;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;position:relative;overflow:hidden;isolation:isolate}
+a.card:active{transform:scale(.99)}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:17px;font-weight:500;margin:0 0 12px}
+.go{font-size:13px;color:var(--mute);font-weight:400;margin:14px 0 0}
+.head .go{margin:0}
+.lbl{font-size:13px;color:var(--mute);margin:0 0 4px}
+.hero{background:#000;color:#fff;border-color:#000;text-shadow:0 0 6px #000,0 0 14px #000;--ink:#fff;--mute:#d6d6d6;--line:rgba(255,255,255,.22)}
+:root[data-theme="dark"] .hero{border-color:rgba(255,255,255,.18)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hero{border-color:rgba(255,255,255,.18)}}
+.big{font-size:clamp(34px,10vw,46px);line-height:1.1;font-weight:500;letter-spacing:-.04em;white-space:nowrap}
+.mid{font-size:30px;line-height:1.15;font-weight:500;letter-spacing:-.03em;white-space:nowrap}
+.big small,.mid small{font-size:15px;font-weight:400;color:var(--mute);letter-spacing:0;margin-left:6px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.stats>div{padding:0 10px}.stats>div:first-child{padding-left:0}.stats>div+div{border-left:1px solid var(--line)}
+.stats .lbl{font-size:12px;margin:0 0 2px}.stats b{font-size:15px;font-weight:600;white-space:nowrap}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:3px;transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.btn{width:100%;min-height:48px;padding:0 20px;background:var(--pill);color:var(--pillink);border:0;border-radius:8px;font:inherit;font-size:15px;font-weight:500;cursor:pointer;margin-top:10px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+input[type=file]{font:inherit;font-size:14px;color:var(--mute);max-width:100%;margin-top:4px}
+input[type=file]::file-selector-button{font:inherit;font-weight:500;font-size:14px;padding:10px 16px;margin-right:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{width:100%;min-height:80px;margin-top:10px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+.status{font-size:14px;color:var(--mute);margin:10px 0 0}
+.status:empty{display:none}
+#splash{position:fixed;inset:0;z-index:9999;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;animation:spOut .5s ease 1.6s forwards}
+#splash::before{content:"";position:absolute;inset:0;background:radial-gradient(closest-side,#fff,#000) 0 0/6px 6px;filter:brightness(.55) contrast(2.2);opacity:.45;-webkit-mask-image:radial-gradient(60% 45% at 80% 10%,#000,transparent 70%),radial-gradient(60% 45% at 15% 95%,#000,transparent 70%);mask-image:radial-gradient(60% 45% at 80% 10%,#000,transparent 70%),radial-gradient(60% 45% at 15% 95%,#000,transparent 70%)}
+#splash .sw{position:relative;animation:spIn 1s cubic-bezier(.2,.7,.2,1) both}
+#splash svg{display:block;width:min(46vw,200px);height:auto;color:#fff}
+@keyframes spIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes spOut{to{opacity:0;visibility:hidden}}
+html.nosplash #splash{display:none!important}
+.me{display:flex;align-items:center;gap:14px;width:100%;padding:4px 0;margin:0;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ava{flex:none;width:56px;height:56px;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center;font-size:20px;font-weight:600;text-transform:uppercase;border:1px solid var(--line)}
+.mename{display:flex;flex-direction:column;min-width:0}
+.mename b{font-size:24px;line-height:1.15;font-weight:500;letter-spacing:-.02em}
+.mename .sub{margin:2px 0 0;font-size:14px}
+.sect{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:10px;font-size:17px;font-weight:500}
+.sect .sub{margin:0;font-size:12px}
+.docs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;margin:0 -16px;padding:10px 16px 6px;scrollbar-width:none}
+.docs::-webkit-scrollbar{display:none}
+.doc{flex:none;scroll-snap-align:start;position:relative;width:150px;height:108px;padding:14px 14px 12px;border:0;border-radius:6px 14px 14px 14px;color:#fff;text-align:left;font:inherit;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;overflow:visible;cursor:pointer;isolation:isolate}
+.doc::before{content:"";position:absolute;left:0;top:-8px;width:58px;height:14px;border-radius:6px 8px 0 0;background:inherit;z-index:-1}
+.doc .mo{position:absolute;right:8px;top:10px;width:52px;height:39px;color:rgba(255,255,255,.16);pointer-events:none}
+.doc b{position:relative;font-size:14px;font-weight:600;line-height:1.2}
+.doc span{position:relative;font-size:12px;color:rgba(255,255,255,.72);font-variant-numeric:tabular-nums}
+.doc:active{transform:scale(.97)}
+.d0{background:#0b0b0b}.d1{background:#1c1c1e}.d2{background:#2c2c2e}.d3{background:#3a3a3c}.d4{background:#48484a}.d5{background:#5a5a5e}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.duo .mid{font-size:26px}
+details.card summary{cursor:pointer;font-size:16px;font-weight:500;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"›";color:var(--mute);font-size:20px;transition:transform .2s}
+details.card[open] summary::after{transform:rotate(90deg)}
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sbox{width:min(560px,100%);max-height:88vh;overflow:auto;background:var(--bg);color:var(--ink);border-radius:20px 20px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom,0px));animation:up .25s cubic-bezier(.2,.7,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sgrab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.shead{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px;font-size:20px}
+.shead b{font-weight:600}
+.x{width:40px;height:40px;border:0;background:none;color:var(--mute);font-size:26px;cursor:pointer}
+.fl{display:block;margin-top:12px}
+.fl input{width:100%;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.dact{display:flex;gap:6px;align-items:center}
+.dact .sub{margin:0;font-size:12px}
+.lk{border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:12px;font-weight:500;border-radius:14px;padding:5px 10px;cursor:pointer}
+.pdots{display:flex;justify-content:center;gap:16px;margin:16px 0 18px}
+.pdots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);transition:background .1s}
+.pdots i.on{background:var(--ink)}
+.pdots.bad{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px 22px;justify-content:center}
+.pk{width:72px;height:72px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:28px;font-weight:400;cursor:pointer}
+.pk:active{background:var(--ink);color:var(--bg)}
+#shMsg{text-align:center}
+.g2b{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:6px}
+@media (prefers-reduced-motion:reduce){#splash{display:none}*{animation:none!important;transition:none!important}}
+</style>
+<style>
+.ayrabar{position:fixed;top:auto;margin:0;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;width:min(440px,calc(100% - 24px));display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:5px;background:rgba(14,14,14,.9);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.14);border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.28);font-family:Outfit,-apple-system,"Helvetica Neue",Arial,sans-serif}
+.ayrabar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;border-radius:21px;color:#9a9a9a;text-decoration:none;font-size:11px;font-weight:500;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
+.ayrabar a.on{background:#fff;color:#000}
+.ayrabar a:active{transform:scale(.96)}
+.ayrabar svg{width:22px;height:22px}
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
+
+</style>
+</head>
+<body>
+<header class="brand dots"><div class="lg"><svg role="img" aria-label="ayra" viewBox="114 44 202 72" fill="currentColor"><path transform="translate(117.03 95.00) scale(0.09583)" d="M262 10Q197 10 144.5 -23.0Q92 -56 61.5 -112.5Q31 -169 31 -239Q31 -310 61.5 -366.5Q92 -423 144.5 -456.5Q197 -490 262 -490Q317 -490 359.5 -466.5Q402 -443 427.0 -402.0Q452 -361 452 -309V-171Q452 -119 427.5 -78.0Q403 -37 360.0 -13.5Q317 10 262 10ZM280 -94Q341 -94 378.5 -135.0Q416 -176 416 -240Q416 -283 399.0 -316.0Q382 -349 351.5 -367.5Q321 -386 280 -386Q240 -386 209.5 -367.5Q179 -349 161.5 -316.0Q144 -283 144 -240Q144 -197 161.5 -164.0Q179 -131 209.5 -112.5Q240 -94 280 -94ZM409 0V-129L428 -246L409 -362V-480H519V0Z M782 5 577 -480H698L838 -124H803L951 -480H1073L850 5ZM639 200 788 -107 850 5 761 200Z M1139 0V-480H1249V0ZM1249 -267 1211 -286Q1211 -377 1251.5 -433.5Q1292 -490 1374 -490Q1410 -490 1439.0 -477.0Q1468 -464 1493 -435L1421 -361Q1408 -375 1392.0 -381.0Q1376 -387 1355 -387Q1309 -387 1279.0 -358.0Q1249 -329 1249 -267Z M1775 10Q1710 10 1657.5 -23.0Q1605 -56 1574.5 -112.5Q1544 -169 1544 -239Q1544 -310 1574.5 -366.5Q1605 -423 1657.5 -456.5Q1710 -490 1775 -490Q1830 -490 1872.5 -466.5Q1915 -443 1940.0 -402.0Q1965 -361 1965 -309V-171Q1965 -119 1940.5 -78.0Q1916 -37 1873.0 -13.5Q1830 10 1775 10ZM1793 -94Q1854 -94 1891.5 -135.0Q1929 -176 1929 -240Q1929 -283 1912.0 -316.0Q1895 -349 1864.5 -367.5Q1834 -386 1793 -386Q1753 -386 1722.5 -367.5Q1692 -349 1674.5 -316.0Q1657 -283 1657 -240Q1657 -197 1674.5 -164.0Q1692 -131 1722.5 -112.5Q1753 -94 1793 -94ZM1922 0V-129L1941 -246L1922 -362V-480H2032V0Z"/></svg></div></header>
+<div id="splash" aria-hidden="true"><div class="sw"><svg role="img" aria-label="ayra" viewBox="114 44 202 72" fill="currentColor"><path transform="translate(117.03 95.00) scale(0.09583)" d="M262 10Q197 10 144.5 -23.0Q92 -56 61.5 -112.5Q31 -169 31 -239Q31 -310 61.5 -366.5Q92 -423 144.5 -456.5Q197 -490 262 -490Q317 -490 359.5 -466.5Q402 -443 427.0 -402.0Q452 -361 452 -309V-171Q452 -119 427.5 -78.0Q403 -37 360.0 -13.5Q317 10 262 10ZM280 -94Q341 -94 378.5 -135.0Q416 -176 416 -240Q416 -283 399.0 -316.0Q382 -349 351.5 -367.5Q321 -386 280 -386Q240 -386 209.5 -367.5Q179 -349 161.5 -316.0Q144 -283 144 -240Q144 -197 161.5 -164.0Q179 -131 209.5 -112.5Q240 -94 280 -94ZM409 0V-129L428 -246L409 -362V-480H519V0Z M782 5 577 -480H698L838 -124H803L951 -480H1073L850 5ZM639 200 788 -107 850 5 761 200Z M1139 0V-480H1249V0ZM1249 -267 1211 -286Q1211 -377 1251.5 -433.5Q1292 -490 1374 -490Q1410 -490 1439.0 -477.0Q1468 -464 1493 -435L1421 -361Q1408 -375 1392.0 -381.0Q1376 -387 1355 -387Q1309 -387 1279.0 -358.0Q1249 -329 1249 -267Z M1775 10Q1710 10 1657.5 -23.0Q1605 -56 1574.5 -112.5Q1544 -169 1544 -239Q1544 -310 1574.5 -366.5Q1605 -423 1657.5 -456.5Q1710 -490 1775 -490Q1830 -490 1872.5 -466.5Q1915 -443 1940.0 -402.0Q1965 -361 1965 -309V-171Q1965 -119 1940.5 -78.0Q1916 -37 1873.0 -13.5Q1830 10 1775 10ZM1793 -94Q1854 -94 1891.5 -135.0Q1929 -176 1929 -240Q1929 -283 1912.0 -316.0Q1895 -349 1864.5 -367.5Q1834 -386 1793 -386Q1753 -386 1722.5 -367.5Q1692 -349 1674.5 -316.0Q1657 -283 1657 -240Q1657 -197 1674.5 -164.0Q1692 -131 1722.5 -112.5Q1753 -94 1793 -94ZM1922 0V-129L1941 -246L1922 -362V-480H2032V0Z"/></svg></div></div>
+<main>
+  <button class="me" id="meBtn" type="button">
+    <span class="ava" id="meAva">?</span>
+    <span class="mename"><b id="meName">Как вас зовут?</b><span class="sub" id="today"></span></span>
+  </button>
+
+  <div class="sect"><span>Документы</span><span class="dact" id="docAct"></span></div>
+  <div class="docs" id="docs"></div>
+
+  <a class="card hero dots" href="finance.html">
+    <p class="lbl">Финансы · чистый капитал</p>
+    <div class="big" id="fNet">—</div>
+    <div class="stats" id="fStats"></div>
+  </a>
+  <div class="duo">
+    <a class="card" href="health.html">
+      <p class="lbl">Здоровье · вода</p>
+      <div class="mid" id="hWater">—</div>
+      <div class="bar"><i id="hBar" style="width:0"></i></div>
+      <p class="sub" id="hSub"></p>
+    </a>
+    <a class="card" href="train.html">
+      <p class="lbl">Фитнес · 7 дней</p>
+      <div class="mid" id="tWeek">—</div>
+      <div class="bar"><i id="tBar" style="width:0"></i></div>
+      <p class="sub" id="tLast"></p>
+    </a>
+  </div>
+
+  <details class="card" id="data">
+    <summary>Данные ayra: копия и перенос</summary>
+    <p class="sub" style="margin:8px 0 12px">Все данные, включая документы, хранятся только на этом телефоне. Сохраняйте копию раз в неделю-две и храните её в надёжном месте: в ней есть номера документов.</p>
+    <button class="btn" id="bkSave" type="button">Сохранить копию всего</button>
+    <p class="lbl" style="margin-top:16px">Загрузить копию: файл или текст</p>
+    <input type="file" id="bkFile" accept=".json,application/json,text/plain">
+    <textarea id="bkText" placeholder="…или вставьте сюда текст копии"></textarea>
+    <button class="btn ghost" id="bkRead" type="button">Проверить копию</button>
+    <p class="status" id="bkMsg"></p>
+    <button class="btn" id="bkGo" type="button" hidden>Заменить данные</button>
+  </details>
+</main>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sbox" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+    <div class="sgrab"></div>
+    <p class="shead"><b id="shTitle"></b><button type="button" class="x" id="shClose" aria-label="Закрыть">×</button></p>
+    <form id="shForm"></form>
+    <p class="status" id="shMsg"></p>
+  </div>
+</div>
+
+<div class="ayrabar" role="navigation" aria-label="Приложения ayra"><a href="finance.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 16h11M5 12h11M8 8h11"/></svg><span>Финансы</span></a><a href="health.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg><span>Здоровье</span></a><a href="train.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/></svg><span>Фитнес</span></a></div>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+var get=function(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+var put=function(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+var pad=function(n){return n<10?'0'+n:''+n};
+var dkey=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+var num=function(v){var n=parseFloat(String(v==null?'':v).replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0};
+var fmt=function(n){return Math.round(n).toLocaleString('ru-RU')};
+var rub=function(n){return fmt(n)+' ₽'};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var stats=function(a){return a.map(function(s){return '<div><p class="lbl">'+s[0]+'</p><b>'+s[1]+'</b></div>'}).join('')};
+var MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+var DAYS=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+var KEYS={health:'health_v1',train:'ayra_train_v1',fin:'ayra-finance-v2',me:'ayra_me_v1',docs:'ayra_docs_v1',pin:'ayra_pin_v1'};
+
+/* ---------- документы ---------- */
+var MOTIF={
+ pass:'<circle cx="60" cy="44" r="26" fill="none" stroke="currentColor" stroke-width="7"/><path d="M60 26v36M44 38h32" stroke="currentColor" stroke-width="6"/>',
+ drv:'<text x="18" y="62" font-size="34" font-weight="700" fill="currentColor" font-family="Outfit,Arial">RUS</text>',
+ oms:'<path d="M50 12h20v22h22v20H70v22H50V54H28V34h22z" fill="currentColor"/>',
+ snils:'<path d="M60 10l30 10v24c0 18-13 30-30 36-17-6-30-18-30-36V20z" fill="currentColor"/>',
+ inn:'<path d="M60 44V10a34 34 0 1 1-34 34z" fill="currentColor"/><path d="M56 40V8A34 34 0 0 0 24 40z" fill="currentColor" opacity=".55"/>',
+ zagran:'<circle cx="60" cy="44" r="30" fill="none" stroke="currentColor" stroke-width="6"/><ellipse cx="60" cy="44" rx="13" ry="30" fill="none" stroke="currentColor" stroke-width="5"/><path d="M30 44h60" stroke="currentColor" stroke-width="5"/>'};
+var DOCS=[
+ {id:'pass',t:'Паспорт РФ',f:[['num','Серия и номер','0000 000000'],['date','Дата выдачи','ДД.ММ.ГГГГ'],['who','Кем выдан',''],['code','Код подразделения','000-000']]},
+ {id:'drv',t:'Водительские права',f:[['num','Серия и номер','00 00 000000'],['date','Дата выдачи','ДД.ММ.ГГГГ'],['till','Действует до','ДД.ММ.ГГГГ'],['cat','Категории','B, M']]},
+ {id:'oms',t:'Полис ОМС',f:[['num','Номер полиса','16 цифр'],['org','Страховая компания','']]},
+ {id:'snils',t:'СНИЛС',f:[['num','Номер','000-000-000 00']]},
+ {id:'inn',t:'ИНН',f:[['num','Номер','12 цифр']]},
+ {id:'zagran',t:'Загранпаспорт',f:[['num','Серия и номер','00 0000000'],['date','Дата выдачи','ДД.ММ.ГГГГ'],['till','Действует до','ДД.ММ.ГГГГ']]}];
+function docs(){return get(KEYS.docs)||{}}
+function mask(v){v=String(v||'').replace(/\s/g,'');return v.length>4?'•••• '+v.slice(-4):v}
+function renderDocs(){
+  var D=docs();
+  $('docs').innerHTML=DOCS.map(function(d,i){var v=(D[d.id]||{}).num;
+    var shown=v?(unlocked?esc(mask(v)):'•••• ••••'):'Добавить';
+    return '<button class="doc d'+i+'" type="button" data-doc="'+d.id+'"><svg class="mo" viewBox="0 0 120 90" aria-hidden="true">'+MOTIF[d.id]+'</svg><b>'+d.t+'</b><span>'+shown+'</span></button>'}).join('');
+  var has=!!get(KEYS.pin);
+  $('docAct').innerHTML=!has?'<span class="sub">данные только на этом телефоне</span>':unlocked?'<button type="button" class="lk" id="dLock">Закрыть</button><button type="button" class="lk" id="dChg">Сменить код</button>':'<span class="sub">🔒 под кодом</span>';
+  var l=$('dLock');if(l)l.onclick=function(){lockNow()};
+  var c=$('dChg');if(c)c.onclick=function(){newPin(function(){$('shMsg').textContent='Код изменён.';setTimeout(closeDoc,700)})};
+}
+
+/* ---------- код-пароль ---------- */
+var unlocked=false,lockTimer=null,fails=0,blockedTill=0;
+function lockNow(){unlocked=false;clearTimeout(lockTimer);if(!$('sheet').hidden&&openId)closeDoc();renderDocs()}
+function touchUnlock(){clearTimeout(lockTimer);lockTimer=setTimeout(lockNow,180000)}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&unlocked)lockNow()});
+function hashPin(pin,salt){
+  var s=salt+':'+pin;
+  if(window.crypto&&crypto.subtle&&window.TextEncoder)return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')});
+  var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return Promise.resolve('d'+h);
+}
+function pinPad(title,sub,onDone,extra){
+  openId=null;$('shTitle').textContent=title;$('shMsg').textContent='';
+  $('shForm').innerHTML='<p class="sub" style="margin:0 0 4px;text-align:center" id="pinSub">'+sub+'</p><div class="pdots" id="pdots"><i></i><i></i><i></i><i></i></div><div class="pad">'
+    +[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(function(k){return k===''?'<span></span>':'<button type="button" class="pk" data-k="'+k+'">'+k+'</button>'}).join('')+'</div>'+(extra||'');
+  $('sheet').hidden=false;document.body.style.overflow='hidden';
+  var code='';
+  function dots(){Array.prototype.forEach.call($('pdots').children,function(d,i){d.classList.toggle('on',i<code.length)})}
+  var api={reset:function(msg,sub2){code='';dots();if(msg)$('shMsg').textContent=msg;if(sub2!=null)$('pinSub').textContent=sub2;$('pdots').classList.remove('bad');void $('pdots').offsetWidth;if(msg)$('pdots').classList.add('bad')}};
+  $('shForm').querySelectorAll('.pk').forEach(function(b){b.onclick=function(){
+    if(Date.now()<blockedTill){$('shMsg').textContent='Слишком много попыток. Подождите '+Math.ceil((blockedTill-Date.now())/1000)+' сек.';return}
+    var k=b.dataset.k;if(k==='⌫')code=code.slice(0,-1);else if(code.length<4)code+=k;dots();
+    if(code.length===4){var c=code;setTimeout(function(){onDone(c,api)},120)}
+  }});
+}
+function newPin(after){
+  pinPad('Новый код-пароль','Придумайте 4 цифры для раздела «Документы»',function(c1,api){
+    api.reset('', 'Повторите код');$('shMsg').textContent='';
+    var first=c1;
+    $('shForm').querySelectorAll('.pk').forEach(function(b){var old=b.onclick;b.onclick=old});
+    pinPad('Повторите код','Введите те же 4 цифры ещё раз',function(c2,api2){
+      if(c2!==first){newPin(after);$('shMsg').textContent='Коды не совпали. Придумайте код заново.';return}
+      var salt=Math.random().toString(36).slice(2);
+      hashPin(c2,salt).then(function(hh){put(KEYS.pin,{salt:salt,hash:hh});unlocked=true;touchUnlock();renderDocs();after&&after()});
+    });
+  });
+}
+function askPin(after){
+  var P=get(KEYS.pin);
+  pinPad('Документы','Введите код-пароль',function(c,api){
+    hashPin(c,P.salt).then(function(hh){
+      if(hh===P.hash){fails=0;unlocked=true;touchUnlock();renderDocs();after&&after()}
+      else{fails++;if(fails>=5){blockedTill=Date.now()+30000;fails=0;api.reset('Неверный код. Подождите 30 секунд.')}else api.reset('Неверный код. Осталось попыток: '+(5-fails))}
+    });
+  },'<button type="button" class="lk" id="pForgot" style="display:block;margin:14px auto 0">Забыли код?</button>');
+  $('pForgot').onclick=function(){
+    $('shTitle').textContent='Сбросить код?';
+    $('shForm').innerHTML='<p class="sub" style="margin:4px 0 14px;font-size:15px">Код нельзя восстановить. Его можно только сбросить, но тогда <b>данные всех документов удалятся</b>, и их нужно будет вписать заново. Если у вас есть резервная копия, документы можно вернуть из неё.</p><button type="button" class="btn" id="pReset">Сбросить код и удалить документы</button><button type="button" class="btn ghost" id="pBack" style="margin-top:8px">Назад</button>';
+    $('pBack').onclick=function(){askPin(after)};
+    var r=$('pReset');r.onclick=function(){if(!r.dataset.ok){r.dataset.ok=1;r.textContent='Нажмите ещё раз для подтверждения';return}
+      try{localStorage.removeItem(KEYS.pin);localStorage.removeItem(KEYS.docs)}catch(e){}unlocked=false;closeDoc();renderDocs()};
+  };
+}
+var openId=null,shown=false;
+function openDoc(id){
+  $('shForm').onsubmit=docSubmit;
+  var d=DOCS.filter(function(x){return x.id===id})[0],D=docs(),v=D[id]||{};openId=id;shown=false;
+  $('shTitle').textContent=d.t;$('shMsg').textContent='';
+  $('shForm').innerHTML=d.f.map(function(f){return '<label class="fl"><span class="lbl">'+f[1]+'</span><input name="'+f[0]+'" value="'+esc(v[f[0]]||'')+'" placeholder="'+esc(f[2])+'" autocomplete="off" autocapitalize="off" spellcheck="false"></label>'}).join('')
+    +'<div class="g2b"><button class="btn" type="submit">Сохранить</button><button class="btn ghost" type="button" id="shCopy">Копировать</button></div>'
+    +(v.num?'<button class="btn ghost" type="button" id="shDel" style="margin-top:8px">Удалить данные документа</button>':'');
+  $('sheet').hidden=false;document.body.style.overflow='hidden';
+  $('shCopy').onclick=function(){var n=$('shForm').elements.num.value.trim();if(!n){$('shMsg').textContent='Номер пока не заполнен.';return}
+    (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(n):Promise.reject()).then(function(){$('shMsg').textContent='Номер скопирован.'},function(){$('shMsg').textContent='Не удалось скопировать: выделите номер вручную.'})};
+  var del=$('shDel');if(del)del.onclick=function(){if(!del.dataset.ok){del.dataset.ok=1;del.textContent='Нажмите ещё раз, чтобы удалить';return}var D2=docs();delete D2[openId];put(KEYS.docs,D2);closeDoc();renderDocs()};
+}
+function closeDoc(){$('sheet').hidden=true;document.body.style.overflow='';openId=null}
+$('shForm').onsubmit=function(e){e.preventDefault();var D=docs(),o={};Array.prototype.forEach.call(this.elements,function(el){if(el.name&&el.value.trim())o[el.name]=el.value.trim()});
+  if(Object.keys(o).length)D[openId]=o;else delete D[openId];
+  $('shMsg').textContent=put(KEYS.docs,D)?'Сохранено.':'Не удалось сохранить.';renderDocs();setTimeout(closeDoc,500)};
+$('shClose').onclick=closeDoc;
+$('sheet').addEventListener('click',function(e){if(e.target===this)closeDoc()});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-doc]');if(!b)return;var id=b.dataset.doc;
+  if(!get(KEYS.pin))newPin(function(){openDoc(id)});
+  else if(!unlocked)askPin(function(){openDoc(id)});
+  else{touchUnlock();openDoc(id)}});
+
+/* ---------- имя ---------- */
+function renderMe(){
+  var m=get(KEYS.me)||{},nm=[m.last,m.first].filter(Boolean).join(' ');
+  $('meName').textContent=nm||'Как вас зовут?';
+  $('meAva').textContent=((m.first||'')[0]||'')+((m.last||'')[0]||'')||'?';
+}
+$('meBtn').onclick=function(){
+  var m=get(KEYS.me)||{};openId=null;
+  $('shTitle').textContent='Мои данные';$('shMsg').textContent='';
+  $('shForm').innerHTML='<label class="fl"><span class="lbl">Фамилия</span><input name="last" value="'+esc(m.last||'')+'" autocomplete="family-name"></label><label class="fl"><span class="lbl">Имя</span><input name="first" value="'+esc(m.first||'')+'" autocomplete="given-name"></label><button class="btn" type="submit">Сохранить</button>';
+  $('sheet').hidden=false;document.body.style.overflow='hidden';
+  $('shForm').onsubmit=function(e){e.preventDefault();var m2=get(KEYS.me)||{};m2.last=this.elements.last.value.trim();m2.first=this.elements.first.value.trim();put(KEYS.me,m2);renderMe();closeDoc();$('shForm').onsubmit=docSubmit};
+};
+var docSubmit=$('shForm').onsubmit;
+$('shClose').addEventListener('click',function(){$('shForm').onsubmit=docSubmit});
+
+/* ---------- сводки ---------- */
+function render(){
+  var now=new Date(),today=dkey(now);
+  $('today').textContent=DAYS[now.getDay()]+', '+now.getDate()+' '+MON[now.getMonth()];
+  renderMe();renderDocs();
+  var F=get(KEYS.fin);
+  if(F&&F.banks){
+    var R=F.rates||{},rate=function(c){return c==='RUB'||c==='JET'?1:num(R[c==='USDTTON'?'USDT':c])};
+    var banks=(F.banks||[]).reduce(function(s,b){return s+num(b.amount)*rate(b.cur)},0);
+    var cry=(F.crypto||[]).reduce(function(s,c){if(c.kind==='ton'){var f=c.fetched;return s+(f?f.ton*rate('TON')+f.usdt*rate('USDT')+(f.otherRub||0):0)}return s+num(c.amount)*rate(c.cur)},0);
+    var debts=(F.debts||[]).reduce(function(s,d){return s+num(d.bal)},0);
+    $('fNet').innerHTML=fmt(banks+cry-debts)+'<small>₽</small>';
+    var ym=now.getFullYear()+'-'+(now.getMonth()+1),mk=today.slice(0,7);
+    var pays=[].concat((F.debts||[]).filter(function(d){return num(d.pay)>0}).map(function(d){return {a:num(d.pay),day:d.day,p:d.paid}}),(F.exp||[]).map(function(e){return {a:num(e.amount),day:e.day,p:e.paid}}));
+    var obl=pays.reduce(function(s,p){return s+p.a},0),inc=(F.inc||[]).reduce(function(s,i){return s+num(i.amount)},0);
+    var spent=(F.spend||[]).filter(function(x){return x.date&&x.date.slice(0,7)===mk}).reduce(function(s,x){return s+num(x.amt)},0);
+    var dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),left=inc-obl-spent,perDay=inc&&left>0?left/(dim-now.getDate()+1):null,next=null;
+    pays.forEach(function(p){if(!p.day||p.p===ym)return;var diff=Math.min(p.day,dim)-now.getDate();if(diff<0)return;if(!next||diff<next)next=diff+0.0001});
+    $('fStats').innerHTML=stats([['В день',perDay?'≈ '+rub(perDay):'—'],['Платёж',next!=null?(next<1?'сегодня':next<2?'завтра':'через '+Math.floor(next)+' дн.'):'—'],['Долги',rub(debts)]]);
+  }else{$('fNet').textContent='—';$('fStats').innerHTML='<p class="sub" style="grid-column:1/-1;margin:0">Откройте финансы, чтобы начать.</p>'}
+  var H=get(KEYS.health);
+  if(H){
+    var ml=((H.water&&H.water[today])||[]).reduce(function(s,e){return s+num(e.ml)},0),goal=num(H.goal)||2250;
+    $('hWater').innerHTML=fmt(ml)+'<small>мл</small>';$('hBar').style.width=Math.min(100,ml/goal*100)+'%';
+    var wk=H.weight?Object.keys(H.weight).sort():[];
+    $('hSub').textContent='из '+fmt(goal)+(wk.length?' · '+num(H.weight[wk[wk.length-1]]).toFixed(1).replace('.',',')+' кг':'');
+  }else{$('hWater').textContent='—';$('hSub').textContent='Откройте здоровье'}
+  var T=get(KEYS.train),gw=(H&&num(H.wg))||3;
+  if(T&&T.w){var wkn=T.w.filter(function(x){return x.start>=Date.now()-7*864e5}).length,last=T.w.slice().sort(function(a,b){return b.start-a.start})[0];
+    $('tWeek').innerHTML=wkn+'<small>из '+gw+'</small>';$('tBar').style.width=Math.min(100,wkn/gw*100)+'%';
+    if(last){var dd=Math.round((new Date(today+'T00:00:00')-new Date(dkey(new Date(last.start))+'T00:00:00'))/864e5);$('tLast').textContent='последняя '+(dd===0?'сегодня':dd===1?'вчера':dd+' дн. назад')}else $('tLast').textContent='тренировок пока нет';
+  }else{$('tWeek').textContent='—';$('tLast').textContent='Откройте фитнес'}
+}
+
+/* ---------- копия всего ---------- */
+$('bkSave').onclick=async function(){
+  var data={};Object.keys(KEYS).forEach(function(k){data[KEYS[k]]=get(KEYS[k])});
+  var fn='ayra-копия-'+dkey(new Date())+'.json',txt=JSON.stringify({app:'ayra',v:2,date:new Date().toISOString(),data:data});
+  try{var file=new File([txt],fn,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});$('bkMsg').textContent='Выберите «Сохранить в Файлы».';return}
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();a.remove();
+    $('bkMsg').textContent='Копия скачана: ищите её в «Загрузках» приложения «Файлы».';
+  }catch(e){$('bkMsg').textContent=e&&e.name==='AbortError'?'Сохранение отменено.':'Не удалось сохранить копию.'}
+};
+var pend=null,NAMES={'health_v1':'здоровье','ayra_train_v1':'фитнес','ayra-finance-v2':'финансы','ayra_me_v1':'мои данные','ayra_docs_v1':'документы','ayra_pin_v1':'код-пароль документов'};
+function check(txt){
+  pend=null;$('bkGo').hidden=true;var o;
+  try{o=JSON.parse(txt)}catch(e){$('bkMsg').textContent='Это не похоже на копию ayra: не получилось прочитать текст.';return}
+  var p={};
+  if(o&&o.app==='ayra'&&o.data)Object.keys(o.data).forEach(function(k){if(NAMES[k]&&o.data[k])p[k]=o.data[k]});
+  else if(o&&o.app==='ayra-train'&&o.data)p['ayra_train_v1']=o.data;
+  else if(o&&Array.isArray(o.banks))p['ayra-finance-v2']=o;
+  else if(o&&(o.water||o.weight||o.food))p['health_v1']=o;
+  var ks=Object.keys(p);if(!ks.length){$('bkMsg').textContent='Не понял, от какого раздела эта копия.';return}
+  pend=p;$('bkMsg').textContent='В копии: '+ks.map(function(k){return NAMES[k]}).join(', ')+'. Эти данные на телефоне будут заменены, остальные не изменятся.';$('bkGo').hidden=false;
+}
+$('bkFile').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){check(String(r.result))};r.readAsText(f)};
+$('bkRead').onclick=function(){var t=$('bkText').value.trim();if(!t){$('bkMsg').textContent='Вставьте текст копии или выберите файл.';return}check(t)};
+$('bkGo').onclick=function(){if(!pend)return;var ok=Object.keys(pend).every(function(k){return put(k,pend[k])});$('bkMsg').textContent=ok?'Готово: данные загружены.':'Не удалось сохранить данные.';pend=null;$('bkGo').hidden=true;$('bkText').value='';$('bkFile').value='';render()};
+
+render();
+window.addEventListener('pageshow',render);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')render()});
+var sp=$('splash');if(sp){setTimeout(function(){if(sp.parentNode)sp.remove()},2600);sp.addEventListener('click',function(){sp.remove()})}
+})();
+</script>
+
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(function(){})}</script>
+</body>
+</html>

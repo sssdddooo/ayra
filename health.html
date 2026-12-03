@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ayra">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>ayra</title>
+<style>
+/* Дизайн-система: Premium Minimalism */
+:root{--bg:#fff;--soft:#f7f7f8;--card:#fff;--ink:#111;--mute:#777;--faint:#a0a0a0;--line:#eaeaea;--div:#f0f0f0;--acc:#222;--pill:#222;--pillink:#fff;--water:#cfcfd3;
+--r-s:8px;--r-m:12px;--r-l:16px;--r-xl:20px;--t:.2s cubic-bezier(.2,.7,.2,1);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f0f10;--soft:#1a1a1c;--card:#141415;--ink:#f2f2f3;--mute:#9a9aa0;--faint:#6e6e74;--line:#26262a;--div:#1e1e21;--acc:#f2f2f3;--pill:#f2f2f3;--pillink:#0f0f10;--water:#4a4a52;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f0f10;--soft:#1a1a1c;--card:#141415;--ink:#f2f2f3;--mute:#9a9aa0;--faint:#6e6e74;--line:#26262a;--div:#1e1e21;--acc:#f2f2f3;--pill:#f2f2f3;--pillink:#0f0f10;--water:#4a4a52;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 56px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.45;font-weight:400;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;min-height:100vh}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:21}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--div)}
+nav div{display:flex;gap:2px;max-width:960px;margin:0 auto;padding:0 8px;overflow-x:auto;scrollbar-width:none}
+nav div::-webkit-scrollbar{display:none}
+nav button{flex:none;min-height:48px;padding:0 14px;border:0;background:none;color:var(--mute);font:inherit;font-size:15px;font-weight:500;cursor:pointer;transition:color var(--t),box-shadow var(--t)}
+nav button.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+main{max-width:560px;margin:0 auto;padding:24px 16px 48px}
+section{display:none}
+section.on{display:flex;flex-direction:column;gap:12px;animation:fin .2s ease}
+@keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:28px;line-height:1.2;font-weight:600;letter-spacing:-.02em;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);padding:20px}
+.hero{border-radius:var(--r-xl);padding:24px}
+.lbl{font-size:13px;color:var(--mute);margin:0 0 6px}
+.card>.lbl:first-child{font-size:15px;font-weight:500;color:var(--ink);margin:0 0 14px}
+.sub{color:var(--mute);font-size:13px;margin:10px 0 0}
+.empty{color:var(--faint);font-size:14px;margin:0}
+.big{font-size:44px;line-height:1.1;font-weight:500;letter-spacing:-.03em}
+.big small{font-size:15px;font-weight:400;color:var(--mute);letter-spacing:0;margin-left:6px}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:20px;padding-top:16px;border-top:1px solid var(--div);text-align:left}
+.stats>div{padding:0 12px}.stats>div:first-child{padding-left:0}.stats>div+div{border-left:1px solid var(--div)}
+.stats .lbl{font-size:12px;margin:0 0 2px}.stats b{font-size:16px;font-weight:500}
+.btn{width:100%;min-height:48px;padding:0 24px;background:var(--pill);color:var(--pillink);border:0;border-radius:var(--r-m);font:inherit;font-size:15px;font-weight:500;cursor:pointer;transition:opacity var(--t),transform var(--t)}
+.btn:active{transform:scale(.98)}.btn:disabled{opacity:.4;cursor:not-allowed}
+@media (hover:hover){.btn:hover{opacity:.88}nav button:hover{color:var(--ink)}.x:hover{color:#c0392b}}
+.x{flex:none;width:40px;height:40px;border:0;background:none;color:var(--faint);font-size:20px;line-height:1;border-radius:var(--r-s);cursor:pointer;transition:color var(--t)}
+input[type=number],input[type=text],select{width:100%;min-height:48px;padding:0 14px;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-m);font:inherit;font-size:16px;transition:border-color var(--t),box-shadow var(--t)}
+select{appearance:none;-webkit-appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23a0a0a0' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+input:focus,select:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 10%,transparent)}
+input::placeholder{color:var(--faint)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;margin:8px 0 4px}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--line);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-12px;border-radius:50%;background:var(--ink);border:4px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+input[type=range]::-moz-range-track{height:4px;background:var(--line);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--ink);border:4px solid var(--card)}
+.scale{display:flex;justify-content:space-between;color:var(--faint);font-size:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g2 .lbl{font-size:12px;margin:0 0 6px}
+.bar{height:6px;background:var(--div);border-radius:3px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--ink);border-radius:3px;transition:width .4s cubic-bezier(.2,.7,.2,1)}
+.log{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--div);font-size:15px}
+.log>span:first-child{flex:1}
+.bottle{display:flex;align-items:center;gap:20px}.bottle svg{width:96px;flex:none}
+.goal{display:flex;align-items:center;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid var(--div);color:var(--mute);font-size:14px}
+.goal input{width:112px;min-height:40px;font-size:15px}
+details{margin-top:16px;border-top:1px solid var(--div);padding-top:12px}
+summary{cursor:pointer;font-size:15px;font-weight:500;min-height:32px}
+.glass svg line{stroke:var(--div)}.glass svg polyline{stroke:var(--ink)}
+.glass svg circle{fill:var(--ink);stroke:none}.glass svg circle:last-of-type{stroke:var(--line);stroke-width:7px}
+.glass svg text{fill:var(--faint)}
+@media (min-width:900px){main{max-width:960px;padding-top:32px}section.on{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}section.on>h1{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* финальная полировка */
+.hero{padding:24px 20px}
+#pct{display:none}
+nav div{padding-right:32px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}
+.goal{justify-content:space-between}
+.log .x{margin-right:-10px}
+#flog:empty,#blog:empty,#plist:empty{display:none}
+#mForm>div:last-child:nth-child(odd){grid-column:1/-1}
+summary{list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--faint);border-bottom:1.5px solid var(--faint);transform:rotate(45deg);transition:transform var(--t)}
+details[open] summary::after{transform:rotate(-135deg)}
+.glass svg circle:last-of-type{stroke:var(--line);stroke-width:9px;paint-order:stroke}
+#repR{margin:0 0 20px}
+#repA>div:last-child,#repB>div:last-child{margin-bottom:0}
+
+/* волна и свайп */
+#wv{transform:scaleY(.3);transform-origin:0 10px}
+#wv.go{animation:wave 1.8s ease-out}
+@keyframes wave{0%{transform:translateX(0) scaleY(1.7)}100%{transform:translateX(-40px) scaleY(.3)}}
+#lvl.t{transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+@keyframes fin{from{opacity:0;transform:translate(var(--dx,0px),6px)}to{opacity:1;transform:none}}
+
+/* плавный свайп */
+html{overflow-x:hidden}
+body{touch-action:pan-y pinch-zoom}
+main{position:relative;overflow-x:clip}
+section.peek{display:flex;flex-direction:column;gap:12px;position:absolute;top:24px;left:16px;right:16px;pointer-events:none}
+section.drag{will-change:transform}
+@media (min-width:900px){section.peek{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}}
+
+/* ayra: бренд-палитра #000 #fff #777 #e5e5e5, шрифт Outfit */
+:root{--bg:#fff;--soft:#fff;--card:#fff;--ink:#000;--mute:#777;--faint:#777;--line:#e5e5e5;--div:#e5e5e5;--acc:#000;--pill:#000;--pillink:#fff;--water:#e5e5e5;--r-s:4px;--r-m:8px;--r-l:12px;--r-xl:12px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--soft:#000;--card:#000;--ink:#fff;--mute:#777;--faint:#777;--line:rgba(255,255,255,.18);--div:rgba(255,255,255,.18);--acc:#fff;--pill:#fff;--pillink:#000;--water:rgba(255,255,255,.2)}}
+:root[data-theme="dark"]{--bg:#000;--soft:#000;--card:#000;--ink:#fff;--mute:#777;--faint:#777;--line:rgba(255,255,255,.18);--div:rgba(255,255,255,.18);--acc:#fff;--pill:#fff;--pillink:#000;--water:rgba(255,255,255,.2)}
+body{font-family:Outfit,-apple-system,"Helvetica Neue",Arial,sans-serif}
+h1{font-weight:500;letter-spacing:-.02em}
+.big{font-weight:400;letter-spacing:-.04em}
+input::placeholder{opacity:.7}
+@media (hover:hover){.x:hover{color:var(--ink)}}
+.brand{max-width:960px;margin:0 auto;padding:20px 16px 8px}
+.brand svg{display:block;height:26px;width:auto;color:var(--ink)}
+
+/* ayra: растр из точек (по референсу), только чёрный/белый/серый */
+.hero,.brand{position:relative;overflow:hidden;isolation:isolate}
+.hero::before,.brand::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,#fff,#000) 0 0/6px 6px,radial-gradient(65% 80% at 100% 6%,rgba(255,255,255,.85),transparent 70%),radial-gradient(60% 70% at 100% 100%,rgba(255,255,255,.62),transparent 70%),radial-gradient(45% 55% at 0% 100%,rgba(255,255,255,.08),transparent 70%),#000;background-blend-mode:screen,normal,normal,normal,normal;filter:brightness(.58) contrast(28)}
+.hero{background:#000;color:#fff;--card:#000;--bg:#000;--soft:#000;--ink:#fff;--mute:#949494;--faint:#949494;--line:rgba(255,255,255,.22);--div:rgba(255,255,255,.2);--pill:#fff;--pillink:#000;--water:rgba(255,255,255,.28);border-color:#000}
+.brand{max-width:none;margin:0;padding:18px max(16px,calc((100% - 928px)/2));background:#000;color:#fff}
+.brand svg{color:#fff;height:28px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hero{border-color:rgba(255,255,255,.18)}}
+:root[data-theme="dark"] .hero{border-color:rgba(255,255,255,.18)}
+
+/* полировка тёмных карточек и поля выбора файла */
+.hero{--mute:#b5b5b5;--faint:#b5b5b5}
+.hero .sub{color:#e5e5e5}
+#bk .card>.sub:not(:last-child){margin:0 0 16px}
+input[type=file]{font:inherit;font-size:14px;color:var(--mute);margin-top:4px;max-width:100%}
+input[type=file]::file-selector-button{font:inherit;font-weight:500;font-size:14px;padding:10px 16px;margin-right:12px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--bg);color:var(--ink);cursor:pointer}
+
+/* читаемость текста на тёмных карточках */
+.hero::before,.brand::before{opacity:.5;-webkit-mask-image:radial-gradient(75% 85% at 100% 0%,#000 0%,rgba(0,0,0,.55) 40%,rgba(0,0,0,.12) 75%);mask-image:radial-gradient(75% 85% at 100% 0%,#000 0%,rgba(0,0,0,.55) 40%,rgba(0,0,0,.12) 75%)}
+.brand::before{opacity:.6;-webkit-mask-image:none;mask-image:none}
+.hero{--mute:#d6d6d6;--faint:#d6d6d6;font-weight:500;text-shadow:0 0 6px #000,0 0 14px #000}
+.hero .lbl,.hero .sub,.hero .stats .lbl{color:#d6d6d6;font-weight:400}
+.hero .big{font-weight:500}
+.hero .big small{color:#d6d6d6}
+.hero .stats b{font-weight:600}
+.hero .btn,.hero input{text-shadow:none}
+.hero .btn{font-weight:600}
+
+@font-face{font-family:Outfit;font-weight:300 600;font-style:normal;font-display:swap;src:url(data:font/woff2;base64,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) format('woff2')}
+/* штрихкод */
+#bcOv{position:fixed;inset:0;z-index:9000;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
+#bcOv.on{display:flex}
+#bcVid{width:100%;max-width:520px;max-height:60vh;object-fit:cover;border-radius:18px;background:#111}
+.bcFrame{position:absolute;width:min(70vw,320px);height:110px;border:2px solid #fff;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.35);pointer-events:none}
+.bcHint{color:#d6d6d6;font-size:14px}
+#bcOv .btn{max-width:520px;width:100%}
+#bcCard .btn.ghost,.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line,#e5e5e5)}
+/* подпись «здоровье» */
+.brand .tag,#splash .tag{display:block;font-size:11px;letter-spacing:.42em;text-transform:uppercase;font-weight:500;color:#d6d6d6;line-height:1;white-space:nowrap}
+.brand .tag{margin-top:9px;color:#eee;text-shadow:0 0 5px #000,0 0 10px #000}
+#splash{flex-direction:column}
+#splash .tag{position:relative;margin-top:22px;font-size:12px;opacity:0;animation:spFade 1.4s ease-in-out 1.9s forwards}
+/* заставка при открытии */
+html.sp,html.sp body{background:#000!important}
+html.sp body>*:not(#splash){opacity:0!important;pointer-events:none}
+html.spin body>*:not(#splash){animation:appIn .8s ease both}
+@keyframes appIn{from{opacity:0}to{opacity:1}}
+#splash{position:fixed;inset:0;z-index:9999;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;animation:spOut 1.2s ease-in-out 2.9s forwards}
+#splash::before{content:"";position:absolute;inset:0;background:radial-gradient(closest-side,#fff,#000) 0 0/6px 6px;filter:brightness(.55) contrast(2.2);opacity:0;animation:spDots 2.4s ease-in-out .3s forwards;-webkit-mask-image:radial-gradient(60% 45% at 80% 10%,#000,transparent 70%),radial-gradient(60% 45% at 15% 95%,#000,transparent 70%);mask-image:radial-gradient(60% 45% at 80% 10%,#000,transparent 70%),radial-gradient(60% 45% at 15% 95%,#000,transparent 70%)}
+#splash svg{position:relative;width:min(62vw,300px);height:auto;overflow:visible;animation:spLogo 4s cubic-bezier(.2,.7,.2,1) both,spFade 1.4s ease-in-out .2s both}
+#splash svg g path{stroke-dasharray:260;stroke-dashoffset:260;animation:spDraw 1.5s ease-in-out .6s forwards}
+#splash svg g path:nth-child(3){animation-delay:.8s}
+#splash svg g path:nth-child(4){animation-delay:1s}
+#splash svg>path{opacity:0;animation:spWord 1.3s ease-in-out 1.3s forwards}
+@keyframes spDots{to{opacity:.45}}
+@keyframes spFade{from{opacity:0}to{opacity:1}}
+@keyframes spDraw{to{stroke-dashoffset:0}}
+@keyframes spWord{from{opacity:0;transform:translate(117.03px,99px) scale(.09583)}to{opacity:1;transform:translate(117.03px,95px) scale(.09583)}}
+@keyframes spLogo{0%{transform:scale(.94)}100%{transform:scale(1)}}
+@keyframes spOut{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#splash{display:none}html.spin body>*:not(#splash){animation:none}}
+</style>
+<style>
+.ayrabar{position:fixed;top:auto;margin:0;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;width:min(440px,calc(100% - 24px));display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;padding:5px;background:rgba(14,14,14,.9);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.14);border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.28);font-family:Outfit,-apple-system,"Helvetica Neue",Arial,sans-serif}
+.ayrabar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;border-radius:21px;color:#9a9a9a;text-decoration:none;font-size:11px;font-weight:500;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
+.ayrabar a.on{background:#fff;color:#000}
+.ayrabar a:active{transform:scale(.96)}
+.ayrabar svg{width:22px;height:22px}
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
+input[type=date]{width:100%;min-height:48px;padding:0 14px;background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-m);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;line-height:46px;text-align:left}
+.big small{margin-left:8px}
+.sc{margin-top:16px}.sc:first-child{margin-top:0}.sch{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px}.sch b{font-weight:600}
+.scb{position:relative;display:flex;gap:3px;height:8px;margin-top:8px}.scb i{display:block;height:100%;background:var(--ink);border-radius:4px}.scb u{position:absolute;top:-5px;width:4px;height:18px;margin-left:-2px;background:var(--ink);border:2px solid var(--card);border-radius:3px;box-sizing:content-box}
+</style>
+</head>
+<body>
+<header class="brand"><svg role="img" aria-label="ayra" viewBox="0 6 317.8 110.2" fill="currentColor"><g><rect x="6" y="88" width="88" height="7"/><path stroke="currentColor" d="M13.5 88V50A36.5 36.5 0 0 1 86.5 50V88" fill="none" stroke-width="7"/><path stroke="currentColor" d="M30 88V50A20 20 0 0 1 70 50V88" fill="none" stroke-width="7"/><path stroke="currentColor" d="M41.5 88V52A8.5 8.5 0 0 1 58.5 52V88Z"/></g><path transform="translate(117.03 95.00) scale(0.09583)" d="M262 10Q197 10 144.5 -23.0Q92 -56 61.5 -112.5Q31 -169 31 -239Q31 -310 61.5 -366.5Q92 -423 144.5 -456.5Q197 -490 262 -490Q317 -490 359.5 -466.5Q402 -443 427.0 -402.0Q452 -361 452 -309V-171Q452 -119 427.5 -78.0Q403 -37 360.0 -13.5Q317 10 262 10ZM280 -94Q341 -94 378.5 -135.0Q416 -176 416 -240Q416 -283 399.0 -316.0Q382 -349 351.5 -367.5Q321 -386 280 -386Q240 -386 209.5 -367.5Q179 -349 161.5 -316.0Q144 -283 144 -240Q144 -197 161.5 -164.0Q179 -131 209.5 -112.5Q240 -94 280 -94ZM409 0V-129L428 -246L409 -362V-480H519V0Z M782 5 577 -480H698L838 -124H803L951 -480H1073L850 5ZM639 200 788 -107 850 5 761 200Z M1139 0V-480H1249V0ZM1249 -267 1211 -286Q1211 -377 1251.5 -433.5Q1292 -490 1374 -490Q1410 -490 1439.0 -477.0Q1468 -464 1493 -435L1421 -361Q1408 -375 1392.0 -381.0Q1376 -387 1355 -387Q1309 -387 1279.0 -358.0Q1249 -329 1249 -267Z M1775 10Q1710 10 1657.5 -23.0Q1605 -56 1574.5 -112.5Q1544 -169 1544 -239Q1544 -310 1574.5 -366.5Q1605 -423 1657.5 -456.5Q1710 -490 1775 -490Q1830 -490 1872.5 -466.5Q1915 -443 1940.0 -402.0Q1965 -361 1965 -309V-171Q1965 -119 1940.5 -78.0Q1916 -37 1873.0 -13.5Q1830 10 1775 10ZM1793 -94Q1854 -94 1891.5 -135.0Q1929 -176 1929 -240Q1929 -283 1912.0 -316.0Q1895 -349 1864.5 -367.5Q1834 -386 1793 -386Q1753 -386 1722.5 -367.5Q1692 -349 1674.5 -316.0Q1657 -283 1657 -240Q1657 -197 1674.5 -164.0Q1692 -131 1722.5 -112.5Q1753 -94 1793 -94ZM1922 0V-129L1941 -246L1922 -362V-480H2032V0Z"/></svg><span class="tag">здоровье</span></header>
+<div id="splash" aria-hidden="true"></div>
+<script>
+(function(){var H=document.documentElement,done=false;
+function fin(){if(done)return;done=true;try{var sp=document.getElementById('splash');if(sp&&sp.parentNode)sp.parentNode.removeChild(sp);}catch(e){}
+H.classList.add('spin');H.classList.remove('sp');setTimeout(function(){H.classList.remove('spin')},900);}
+try{var sp=document.getElementById('splash'),lg=document.querySelector('header.brand svg');
+if(!sp){return}
+if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches){sp.parentNode.removeChild(sp);return}
+H.classList.add('sp');
+if(lg){var c=lg.cloneNode(true);c.removeAttribute('role');sp.appendChild(c);var tg=document.createElement('span');tg.className='tag';tg.textContent='здоровье';sp.appendChild(tg);}
+setTimeout(fin,4200);sp.addEventListener('click',fin);}catch(e){fin()}})();
+</script>
+
+<nav><div>
+  <button class="on" data-t="home">Главная</button>
+  <button data-t="water">Вода</button>
+  <button data-t="weight">Вес</button>
+  <button data-t="food">Еда</button>
+  <button data-t="sleep">Сон</button>
+  <button data-t="steps">Шаги</button>
+  <button data-t="meas">Замеры</button>
+  <button data-t="work">Тренировки</button>
+  <button data-t="rep">Неделя</button>
+  <button data-t="bk">Копия</button>
+  
+</div></nav>
+<main>
+<section id="home" class="on">
+  <h1>Моё тело</h1>
+  <div class="card hero">
+    <p class="lbl">Индекс массы тела</p>
+    <div class="big" id="pBmi">—</div>
+    <p class="lbl" style="margin-top:10px" id="pBmiTxt">Заполните данные ниже и запишите вес</p>
+    <div class="stats"><div><p class="lbl">Возраст</p><b id="pAge">—</b></div><div><p class="lbl">Рост</p><b id="pH">—</b></div><div><p class="lbl">Вес</p><b id="pW">—</b></div></div>
+  </div>
+  <div class="card">
+    <p class="lbl">Оценка тела</p>
+    <div id="pScales"></div>
+  </div>
+  <div class="card">
+    <p class="lbl">Мои данные</p>
+    <div class="g2">
+      <div><p class="lbl">Пол</p><select id="pSex"><option value="m">Мужской</option><option value="f">Женский</option></select></div>
+      <div><p class="lbl">Дата рождения</p><input type="date" id="pBirth"></div>
+      <div><p class="lbl">Рост, см</p><input type="number" id="pHeight" inputmode="decimal" placeholder="180"></div>
+      <div><p class="lbl">Обхват шеи, см</p><input type="number" id="pNeck" inputmode="decimal" placeholder="38"></div>
+    </div>
+    <button class="btn" id="pSave" style="margin-top:14px">Сохранить</button>
+    <p class="sub" id="pMsg" style="margin-bottom:0">Вес берётся из вкладки «Вес», талия и бёдра из «Замеров». Оценка ориентировочная, это не медицинский диагноз.</p>
+  </div>
+</section>
+
+<section id="water">
+  <h1>Вода</h1>
+  <div class="card hero">
+    <div class="bottle">
+      <svg viewBox="0 0 120 240" aria-hidden="true">
+        <defs><clipPath id="cp"><rect x="20" y="50" width="80" height="180" rx="24"/></clipPath></defs>
+        <rect x="20" y="50" width="80" height="180" rx="24" fill="none" stroke="var(--mute)" stroke-width="1.5"/>
+        <rect x="42" y="22" width="36" height="32" rx="6" fill="none" stroke="var(--mute)" stroke-width="1.5"/>
+        <rect x="38" y="6" width="44" height="16" rx="5" fill="var(--pill)"/>
+        <g clip-path="url(#cp)"><g id="lvl" fill="var(--water)" opacity=".9" style="transform:translateY(230px)"><path id="wv" d="M-80 0 q10 -4 20 0 t20 0 q10 -4 20 0 t20 0 q10 -4 20 0 t20 0 q10 -4 20 0 t20 0 q10 -4 20 0 t20 0 q10 -4 20 0 t20 0 q10 -4 20 0 t20 0 L200 10 L-80 10 Z"/><rect x="-80" y="8" width="280" height="240"/></g></g>
+        <text id="pct" x="60" y="146" text-anchor="middle" font-size="22" font-weight="300" fill="var(--ink)">0%</text>
+      </svg>
+      <div>
+        <p class="lbl">Выпито сегодня</p>
+        <div class="big" id="total">0<small>мл</small></div>
+        <p class="lbl" style="margin-top:10px">из <span id="goalTxt">2250</span> мл · <span id="pctTxt">0%</span></p>
+      </div>
+    </div>
+    <div class="stats"><div><p class="lbl">Осталось</p><b id="s1">0</b></div><div><p class="lbl">Приёмов</p><b id="s2">0</b></div><div><p class="lbl">Последний</p><b id="s3">—</b></div></div>
+    <div class="goal">Норма в день, мл <input type="number" id="goal" inputmode="numeric" min="500" max="6000" step="50"></div>
+  </div>
+  <div class="card">
+    <p class="lbl">Сколько добавить</p>
+    <div class="big" id="amt">300<small>мл</small></div>
+    <input type="range" id="slider" min="100" max="1000" step="50" value="300" aria-label="Количество воды в миллилитрах">
+    <div class="scale"><span>100 мл</span><span>500 мл</span><span>1 л</span></div>
+    <button class="btn" id="addWater" style="margin-top:18px">Сохранить</button>
+  </div>
+  <div class="card">
+    <p class="lbl">Сегодня</p>
+    <div id="wlog"></div>
+  </div>
+</section>
+
+<section id="weight">
+  <h1>Вес</h1>
+  <div class="card hero">
+    <p class="lbl">Последний вес</p>
+    <div class="big" id="wNow">—<small>кг</small></div>
+    <p class="lbl" style="margin-top:12px" id="wDiff">Запишите первое взвешивание</p>
+    <div class="stats"><div><p class="lbl">Минимум</p><b id="s4">—</b></div><div><p class="lbl">Максимум</p><b id="s5">—</b></div><div><p class="lbl">Записей</p><b id="s6">0</b></div></div>
+  </div>
+  <div class="card">
+    <p class="lbl">Вес сегодня, кг</p>
+    <div class="row"><input type="number" id="wIn" inputmode="decimal" step="0.1" min="20" max="400" placeholder="например, 72.5"></div>
+    <button class="btn" id="saveW" style="margin-top:14px">Сохранить</button>
+  </div>
+  <div class="card glass">
+    <p class="lbl">Последние 30 дней</p>
+    <div id="chart"></div>
+  </div>
+  <div class="card">
+    <p class="lbl">Записи</p>
+    <div id="wlist"></div>
+  </div>
+</section>
+
+<section id="food">
+  <h1>Еда</h1>
+  <div class="card hero">
+    <p class="lbl">Калории сегодня</p>
+    <div class="big" id="fK">0<small>ккал</small></div>
+    <div class="stats"><div><p class="lbl">Съедено</p><b id="fE">0</b></div><div><p class="lbl">Сожжено</p><b id="fB">0</b></div><div><p class="lbl">Осталось</p><b id="fL">0</b></div></div>
+    <div id="macros" style="margin-top:22px"></div>
+  </div>
+  <div class="card" id="bcCard">
+    <p class="lbl">Штрихкод продукта</p>
+    <button class="btn" id="bcScan">Сканировать камерой</button>
+    <label class="btn ghost" id="bcPhotoL" style="margin-top:10px;display:flex;align-items:center;justify-content:center;text-align:center">Сфотографировать штрихкод<input type="file" id="bcPhoto" accept="image/*" capture="environment" hidden></label>
+    <div class="g2" style="margin-top:10px"><input type="text" id="bcNum" inputmode="numeric" placeholder="Или номер под штрихкодом"><button class="btn ghost" id="bcFind">Найти</button></div>
+    <p class="sub" id="bcMsg" style="margin-top:10px"></p>
+    <div id="bcRes" hidden>
+      <p class="lbl" style="margin-top:14px">Название</p><input type="text" id="bcN">
+      <p class="lbl" style="margin-top:10px">На 100 г</p>
+      <div class="g2"><div><p class="lbl">Ккал</p><input type="number" id="bcK" inputmode="decimal"></div><div><p class="lbl">Белки, г</p><input type="number" id="bcP" inputmode="decimal"></div><div><p class="lbl">Жиры, г</p><input type="number" id="bcF" inputmode="decimal"></div><div><p class="lbl">Углеводы, г</p><input type="number" id="bcC" inputmode="decimal"></div></div>
+      <p class="lbl" style="margin-top:10px">Сколько съели, г</p><input type="number" id="bcG" inputmode="decimal" value="100">
+      <button class="btn" id="bcAdd" style="margin-top:12px">Добавить в дневник</button>
+      <button class="btn ghost" id="bcSave" style="margin-top:10px">Только сохранить в мои продукты</button>
+    </div>
+  </div>
+  <div id="bcOv"><video id="bcVid" playsinline muted></video><div class="bcFrame"></div><p class="bcHint">Наведите камеру на штрихкод</p><button class="btn" id="bcClose">Закрыть</button></div>
+  <div class="card">
+    <p class="lbl">Добавить в дневник</p>
+    <select id="fSel"></select>
+    <input type="number" id="fAmt" inputmode="decimal" placeholder="Граммы" style="margin-top:10px">
+    <button class="btn" id="fAdd" style="margin-top:12px">Добавить</button>
+    <div id="flog" style="margin-top:14px"></div>
+  </div>
+  <div class="card">
+    <p class="lbl">Сожжённые калории</p>
+    <div class="g2"><input type="text" id="bN" placeholder="Что делали"><input type="number" id="bK" inputmode="numeric" placeholder="ккал"></div>
+    <button class="btn" id="bAdd" style="margin-top:12px">Добавить</button>
+    <div id="blog" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <p class="lbl">Мои продукты и блюда</p>
+    <input type="text" id="pN" placeholder="Название">
+    <select id="pT" style="margin-top:10px"><option value="g">Продукт: значения на 100 г</option><option value="p">Блюдо: значения на 1 порцию</option></select>
+    <div class="g2" style="margin-top:10px"><div><p class="lbl">Ккал</p><input type="number" id="pK" inputmode="decimal"></div><div><p class="lbl">Белки, г</p><input type="number" id="pP" inputmode="decimal"></div><div><p class="lbl">Жиры, г</p><input type="number" id="pF" inputmode="decimal"></div><div><p class="lbl">Углеводы, г</p><input type="number" id="pC" inputmode="decimal"></div></div>
+    <button class="btn" id="pAdd" style="margin-top:12px">Сохранить</button>
+    <div id="plist" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <p class="lbl">Моя норма в день</p>
+    <div class="g2"><div><p class="lbl">Ккал</p><input type="number" id="nK" inputmode="numeric"></div><div><p class="lbl">Белки, г</p><input type="number" id="nP" inputmode="numeric"></div><div><p class="lbl">Жиры, г</p><input type="number" id="nF" inputmode="numeric"></div><div><p class="lbl">Углеводы, г</p><input type="number" id="nC" inputmode="numeric"></div></div>
+    <button class="btn" id="nSave" style="margin-top:12px">Сохранить норму</button>
+    <details><summary>Рассчитать норму за меня</summary>
+      <div class="g2" style="margin-top:10px"><div><p class="lbl">Пол</p><select id="cS"><option value="m">Мужской</option><option value="f">Женский</option></select></div><div><p class="lbl">Возраст</p><input type="number" id="cA" inputmode="numeric"></div><div><p class="lbl">Рост, см</p><input type="number" id="cH" inputmode="numeric"></div><div><p class="lbl">Вес, кг</p><input type="number" id="cW" inputmode="decimal"></div></div>
+      <p class="lbl" style="margin-top:10px">Активность</p>
+      <select id="cAct"><option value="1.2">Сидячий образ жизни</option><option value="1.375">Тренировки 1–3 раза в неделю</option><option value="1.55">Тренировки 3–5 раз в неделю</option><option value="1.725">Тренировки почти каждый день</option></select>
+      <p class="lbl" style="margin-top:10px">Цель</p>
+      <select id="cG"><option value="0.85">Снизить вес</option><option value="1">Держать вес</option><option value="1.1">Набрать вес</option></select>
+      <button class="btn" id="nCalc" style="margin-top:12px">Рассчитать</button>
+      <p class="sub" id="cMsg"></p>
+    </details>
+  </div>
+</section>
+
+<section id="sleep">
+  <h1>Сон</h1>
+  <div class="card hero">
+    <p class="lbl">Последняя запись</p>
+    <div class="big" id="slNow" style="font-size:44px">—</div>
+    <p class="lbl" style="margin-top:12px" id="slDate">Запишите первую ночь</p>
+    <div class="stats"><div><p class="lbl">Среднее, 7 дн.</p><b id="sl1">—</b></div><div><p class="lbl">Минимум</p><b id="sl2">—</b></div><div><p class="lbl">Записей</p><b id="sl3">0</b></div></div>
+  </div>
+  <div class="card">
+    <p class="lbl">Сколько спали этой ночью</p>
+    <div class="g2"><div><p class="lbl">Часы</p><input type="number" id="slH" inputmode="numeric" min="0" max="24"></div><div><p class="lbl">Минуты</p><input type="number" id="slM" inputmode="numeric" min="0" max="59"></div></div>
+    <button class="btn" id="slSave" style="margin-top:14px">Сохранить</button>
+  </div>
+  <div class="card glass"><p class="lbl">Последние 30 дней, ч</p><div id="slChart"></div></div>
+  <div class="card"><p class="lbl">Записи</p><div id="slList"></div></div>
+</section>
+
+<section id="steps">
+  <h1>Шаги</h1>
+  <div class="card hero">
+    <p class="lbl">Шаги сегодня</p>
+    <div class="big" id="stNow">0<small>шагов</small></div>
+    <div class="bar" style="margin-top:14px"><i id="stBar" style="width:0"></i></div>
+    <div class="stats"><div><p class="lbl">Среднее, 7 дн.</p><b id="st1">—</b></div><div><p class="lbl">Лучший день</p><b id="st2">—</b></div><div><p class="lbl">Записей</p><b id="st3">0</b></div></div>
+    <div class="goal">Цель в день, шагов <input type="number" id="stG" inputmode="numeric" min="1000" max="100000" step="500"></div>
+  </div>
+  <div class="card">
+    <p class="lbl">Сколько шагов сегодня</p>
+    <input type="number" id="stIn" inputmode="numeric" placeholder="например, 8500">
+    <button class="btn" id="stSave" style="margin-top:14px">Сохранить</button>
+    <p class="sub" style="margin-bottom:0">Веб-приложение не может читать Apple Здоровье. Посмотрите число в приложении «Здоровье» и введите здесь.</p>
+  </div>
+  <div class="card glass"><p class="lbl">Последние 30 дней</p><div id="stChart"></div></div>
+</section>
+
+<section id="meas">
+  <h1>Замеры</h1>
+  <div class="card">
+    <p class="lbl">Замеры сегодня, см</p>
+    <div class="g2" id="mForm"></div>
+    <button class="btn" id="mSave" style="margin-top:14px">Сохранить</button>
+  </div>
+  <div class="card"><p class="lbl">Динамика</p><div id="mDyn"></div></div>
+  <div class="card"><p class="lbl">Записи</p><div id="mList"></div></div>
+</section>
+
+<section id="work">
+  <h1>Тренировки</h1>
+  <div class="card hero">
+    <p class="lbl">За 7 дней</p>
+    <div class="big" id="wkN">0<small>из 3</small></div>
+    <div class="bar" style="margin-top:14px"><i id="wkBar" style="width:0"></i></div>
+    <div class="stats"><div><p class="lbl">Минут</p><b id="wk1">0</b></div><div><p class="lbl">Ккал</p><b id="wk2">0</b></div><div><p class="lbl">Сегодня</p><b id="wk3">0</b></div></div>
+    <div class="goal">Цель в неделю, раз <input type="number" id="wkG" inputmode="numeric" min="1" max="21"></div>
+  </div>
+  <div class="card">
+    <p class="lbl">Новая тренировка</p>
+    <select id="wT"><option>Силовая</option><option>Кардио</option><option>Бег</option><option>Ходьба</option><option>Велосипед</option><option>Плавание</option><option>Йога</option><option>Другое</option></select>
+    <div class="g2" style="margin-top:10px"><div><p class="lbl">Минуты</p><input type="number" id="wM" inputmode="numeric"></div><div><p class="lbl">Сожжено, ккал</p><input type="number" id="wK" inputmode="numeric"></div></div>
+    <input type="text" id="wNote" placeholder="Заметка (необязательно)" style="margin-top:10px">
+    <button class="btn" id="wAdd" style="margin-top:14px">Сохранить</button>
+    <p class="sub" style="margin-bottom:0">Сожжённые калории автоматически учтутся в балансе на вкладке «Еда».</p>
+  </div>
+  <div class="card"><p class="lbl">Записи</p><div id="wkList"></div></div>
+</section>
+
+<section id="rep">
+  <h1>Неделя</h1>
+  <div class="card hero"><p class="lbl">Питание и вода</p><p class="sub" id="repR"></p><div id="repA"></div></div>
+  <div class="card"><p class="lbl">Активность и тело</p><div id="repB" style="margin-top:14px"></div></div>
+</section>
+
+<section id="bk">
+  <h1>Копия данных</h1>
+  <div class="card hero">
+    <p class="lbl">Сохранить копию</p>
+    <p class="sub" style="font-size:15px">Файл со всеми записями. Сохраните его в «Файлы» или iCloud. Если данные в Safari пропадут, их можно вернуть из копии.</p>
+    <button class="btn" id="bkSave">Сохранить копию</button>
+    <p class="sub" id="bkMsg"></p>
+  </div>
+  <div class="card">
+    <p class="lbl">Загрузить копию</p>
+    <p class="sub" style="font-size:15px">Выберите файл копии. Текущие записи будут заменены.</p>
+    <input type="file" id="bkFile" accept=".json,application/json" style="font:inherit;max-width:100%">
+    <p class="sub" id="bkInfo"></p>
+    <button class="btn" id="bkGo" style="display:none">Заменить данные</button>
+  </div>
+</section>
+
+<section id="more">
+  <h1>Скоро</h1>
+  <div class="card">
+    
+    
+    
+    
+    
+    
+  </div>
+</section>
+</main>
+
+
+
+<script>
+var S = load();
+function load(){
+  var d = {goal:2250, water:{}, weight:{}, sleep:{}, steps:{}, sg:10000, meas:{}, work:{}, wg:3, food:{items:[], log:{}, burn:{}, norm:{k:2000, p:100, f:70, c:250}}};
+  try { var r = localStorage.getItem('health_v1'); if (r) { var p = JSON.parse(r); d.goal = p.goal || d.goal; d.water = p.water || {}; d.weight = p.weight || {}; d.food = p.food || d.food; d.sleep = p.sleep || {}; d.steps = p.steps || {}; d.sg = p.sg || d.sg; d.meas = p.meas || {}; d.work = p.work || {}; d.wg = p.wg || d.wg; } } catch(e) {}
+  return d;
+}
+function save(){ try { localStorage.setItem('health_v1', JSON.stringify(S)); } catch(e) {} }
+function pad(n){ return n < 10 ? '0' + n : '' + n; }
+function key(d){ d = d || new Date(); return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+function $(id){ return document.getElementById(id); }
+
+/* вкладки */
+document.querySelectorAll('nav button').forEach(function(b){
+  b.onclick = function(){
+    document.querySelectorAll('nav button').forEach(function(x){ x.classList.remove('on'); });
+    document.querySelectorAll('section').forEach(function(x){ x.classList.remove('on'); x.style.animation = ''; });
+    b.classList.add('on'); $(b.dataset.t).classList.add('on'); window.scrollTo(0,0); if (b.dataset.t === 'rep') renderRep();
+    var nv = b.parentNode; nv.scrollTo({left: b.offsetLeft - (nv.clientWidth - b.offsetWidth) / 2, behavior: 'smooth'});
+  };
+});
+
+/* вода */
+function renderWater(){
+  var list = S.water[key()] || [], total = 0;
+  list.forEach(function(e){ total += e.ml; });
+  var pct = Math.min(100, Math.round(total / S.goal * 100));
+  var h = 180 * pct / 100;
+  var lv = $('lvl'), ty = 230 - h, first = !lv.dataset.r, prev = lv.dataset.y;
+  lv.style.transform = 'translateY(' + ty + 'px)'; lv.dataset.y = ty;
+  if (first){ lv.dataset.r = '1'; requestAnimationFrame(function(){ requestAnimationFrame(function(){ lv.classList.add('t'); }); }); }
+  else if (prev != ty){ var wv = $('wv'); wv.classList.remove('go'); void wv.getBoundingClientRect(); wv.classList.add('go'); }
+  $('pct').textContent = pct + '%'; $('pctTxt').textContent = pct + '%';
+  $('total').innerHTML = total + '<small>мл</small>';
+  $('goalTxt').textContent = S.goal;
+  $('s1').textContent = Math.max(0, S.goal - total) + ' мл'; $('s2').textContent = list.length; $('s3').textContent = list.length ? list[list.length-1].t : '—';
+  $('goal').value = S.goal;
+  var html = '';
+  list.slice().reverse().forEach(function(e, i){
+    var idx = list.length - 1 - i;
+    html += '<div class="log"><span>' + e.t + '</span><span>+' + e.ml + ' мл</span><button class="x" data-i="' + idx + '" aria-label="Удалить">×</button></div>';
+  });
+  $('wlog').innerHTML = html || '<p class="empty">Пока ничего. Выберите количество и нажмите «Сохранить».</p>';
+  document.querySelectorAll('#wlog .x').forEach(function(b){
+    b.onclick = function(){ S.water[key()].splice(+b.dataset.i, 1); save(); renderWater(); };
+  });
+}
+$('slider').oninput = function(){ $('amt').innerHTML = this.value + '<small>мл</small>'; };
+$('addWater').onclick = function(){
+  var k = key(), n = new Date();
+  (S.water[k] = S.water[k] || []).push({t: pad(n.getHours()) + ':' + pad(n.getMinutes()), ml: +$('slider').value});
+  save(); renderWater();
+};
+$('goal').onchange = function(){
+  var v = Math.round(+this.value);
+  if (v >= 500 && v <= 6000) { S.goal = v; save(); }
+  renderWater();
+};
+
+/* вес */
+function renderWeight(){
+  var keys = Object.keys(S.weight).sort();
+  var today = key();
+  if (S.weight[today] != null) $('wIn').value = S.weight[today];
+  if (!keys.length) {
+    $('wNow').innerHTML = '—<small>кг</small>';
+    $('wDiff').textContent = 'Запишите первое взвешивание';
+  } else {
+    var last = S.weight[keys[keys.length-1]];
+    $('wNow').innerHTML = last.toFixed(1) + '<small>кг</small>';
+    var from = new Date(); from.setDate(from.getDate() - 29);
+    var fk = key(from), win = keys.filter(function(k){ return k >= fk; });
+    if (win.length > 1) {
+      var d = last - S.weight[win[0]];
+      $('wDiff').textContent = sgn(d, 1) + ' кг за 30 дней';
+    } else $('wDiff').textContent = 'Для динамики нужно ещё одно взвешивание';
+  }
+  drawChart(); 
+  var html = '';
+  keys.slice().reverse().slice(0, 10).forEach(function(k){
+    var p = k.split('-');
+    html += '<div class="log"><span>' + p[2] + '.' + p[1] + '.' + p[0] + '</span><span>' + S.weight[k].toFixed(1) + ' кг</span><button class="x" data-k="' + k + '" aria-label="Удалить">×</button></div>';
+  });
+  $('wlist').innerHTML = html || '<p class="empty">Записей пока нет.</p>';
+  document.querySelectorAll('#wlist .x').forEach(function(b){
+    b.onclick = function(){ delete S.weight[b.dataset.k]; save(); if (b.dataset.k === key()) $('wIn').value = ''; renderWeight(); };
+  });
+}
+function drawChart(){
+  var W = 340, H = 190, L = 40, R = 10, T = 14, B = 28, N = 30;
+  var days = [], i;
+  for (i = N - 1; i >= 0; i--) { var d = new Date(); d.setDate(d.getDate() - i); days.push(d); }
+  var vals = days.map(function(d){ return S.weight[key(d)]; });
+  var have = vals.filter(function(v){ return v != null; });
+  $('s4').textContent = have.length ? Math.min.apply(null, have).toFixed(1) : '—'; $('s5').textContent = have.length ? Math.max.apply(null, have).toFixed(1) : '—'; $('s6').textContent = have.length;
+  if (!have.length) { $('chart').innerHTML = '<p class="empty">График появится после первой записи.</p>'; return; }
+  var mn = Math.min.apply(null, have), mx = Math.max.apply(null, have);
+  if (mx - mn < 1) { mn -= 0.5; mx += 0.5; } else { mn -= 0.3; mx += 0.3; }
+  var X = function(i){ return L + i * (W - L - R) / (N - 1); };
+  var Y = function(v){ return T + (mx - v) / (mx - mn) * (H - T - B); };
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="График веса за 30 дней">';
+  [T, (T + H - B) / 2, H - B].forEach(function(y){ s += '<line x1="' + L + '" y1="' + y + '" x2="' + (W - R) + '" y2="' + y + '" stroke-width="1"/>'; });
+  var pts = [];
+  vals.forEach(function(v, i){ if (v != null) pts.push([X(i), Y(v)]); });
+  if (pts.length > 1) s += '<polyline fill="none" stroke="var(--ink)" stroke-width="1.5" points="' + pts.map(function(p){ return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '"/>';
+  pts.forEach(function(p, j){ s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.5" fill="' + (j === pts.length - 1 ? 'var(--acc)' : 'var(--card)') + '" stroke="var(--ink)" stroke-width="1.5"/>'; });
+  s += '<text x="0" y="' + (T + 4) + '" font-size="12" fill="var(--mute)">' + mx.toFixed(1) + '</text>';
+  s += '<text x="0" y="' + (H - B) + '" font-size="12" fill="var(--mute)">' + mn.toFixed(1) + '</text>';
+  s += '<text x="' + L + '" y="' + (H - 6) + '" font-size="12" fill="var(--mute)">' + pad(days[0].getDate()) + '.' + pad(days[0].getMonth()+1) + '</text>';
+  s += '<text x="' + (W - R) + '" y="' + (H - 6) + '" font-size="12" text-anchor="end" fill="var(--mute)">сегодня</text></svg>';
+  $('chart').innerHTML = s;
+}
+$('saveW').onclick = function(){
+  var v = parseFloat(String($('wIn').value).replace(',', '.'));
+  if (!(v >= 20 && v <= 400)) { $('wIn').focus(); return; }
+  S.weight[key()] = Math.round(v * 10) / 10; save(); renderWeight();
+};
+
+/* еда */
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function num(id){ var v = parseFloat(String($(id).value).replace(',', '.')); return isNaN(v) ? 0 : v; }
+function r1(x){ return Math.round(x * 10) / 10; }
+function renderFood(){
+  var F = S.food, k = key(), log = F.log[k] || [], bn = F.burn[k] || [], t = {k:0,p:0,f:0,c:0}, b = 0, h = '', N = F.norm;
+  log.forEach(function(e){ t.k += e.k; t.p += e.p; t.f += e.f; t.c += e.c; });
+  bn.forEach(function(e){ b += e.k; }); (S.work[k] || []).forEach(function(e){ b += e.k || 0; });
+  $('fK').innerHTML = Math.round(t.k) + '<small>из ' + N.k + ' ккал</small>';
+  $('fE').textContent = Math.round(t.k); $('fB').textContent = Math.round(b); $('fL').textContent = Math.round(N.k + b - t.k);
+  [['Белки','p'],['Жиры','f'],['Углеводы','c']].forEach(function(m){
+    var v = t[m[1]], g = N[m[1]], w = g ? Math.min(100, v / g * 100) : 0;
+    h += '<div style="margin-bottom:14px"><div class="row"><span>' + m[0] + '</span><span class="lbl" style="margin:0">' + r1(v) + ' / ' + g + ' г</span></div><div class="bar"><i style="width:' + w + '%"></i></div></div>';
+  });
+  $('macros').innerHTML = h;
+  var cur = $('fSel').value;
+  $('fSel').innerHTML = F.items.length ? F.items.map(function(it, i){ return '<option value="' + i + '">' + esc(it.n) + (it.t === 'g' ? ' (на 100 г)' : ' (порция)') + '</option>'; }).join('') : '<option value="">Сначала сохраните продукт ниже</option>';
+  if (cur !== '' && F.items[cur]) $('fSel').value = cur;
+  fUnit();
+  $('flog').innerHTML = log.map(function(e, i){ return '<div class="log"><span>' + esc(e.n) + '<br><span class="sub">' + e.a + (e.t === 'g' ? ' г' : ' порц.') + '</span></span><span>' + Math.round(e.k) + ' ккал</span><button class="x" data-d="l' + i + '" aria-label="Удалить">×</button></div>'; }).join('') || '<p class="empty">Сегодня пока пусто.</p>';
+  $('blog').innerHTML = bn.map(function(e, i){ return '<div class="log"><span>' + esc(e.n) + '</span><span>' + Math.round(e.k) + ' ккал</span><button class="x" data-d="b' + i + '" aria-label="Удалить">×</button></div>'; }).join('');
+  $('plist').innerHTML = F.items.map(function(it, i){ return '<div class="log"><span>' + esc(it.n) + '<br><span class="sub">' + (it.t === 'g' ? 'на 100 г' : 'на порцию') + ': ' + it.k + ' ккал · Б ' + it.p + ' · Ж ' + it.f + ' · У ' + it.c + '</span></span><button class="x" data-d="p' + i + '" aria-label="Удалить">×</button></div>'; }).join('');
+  document.querySelectorAll('#flog .x,#blog .x,#plist .x').forEach(function(x){
+    x.onclick = function(){
+      var c = x.dataset.d.charAt(0), i = +x.dataset.d.slice(1);
+      if (c === 'l') F.log[k].splice(i, 1); else if (c === 'b') F.burn[k].splice(i, 1); else F.items.splice(i, 1);
+      save(); renderFood();
+    };
+  });
+}
+function fUnit(){ var it = S.food.items[$('fSel').value]; $('fAmt').placeholder = it && it.t === 'p' ? 'Сколько порций' : 'Граммы'; }
+$('fSel').onchange = fUnit;
+$('fAdd').onclick = function(){
+  var it = S.food.items[$('fSel').value], a = num('fAmt');
+  if (!it) return;
+  if (!(a > 0)) { $('fAmt').focus(); return; }
+  var m = it.t === 'g' ? a / 100 : a, k = key();
+  (S.food.log[k] = S.food.log[k] || []).push({n: it.n, a: a, t: it.t, k: r1(it.k * m), p: r1(it.p * m), f: r1(it.f * m), c: r1(it.c * m)});
+  $('fAmt').value = ''; save(); renderFood();
+};
+$('bAdd').onclick = function(){
+  var v = num('bK'), k = key();
+  if (!(v > 0)) { $('bK').focus(); return; }
+  (S.food.burn[k] = S.food.burn[k] || []).push({n: $('bN').value.trim() || 'Активность', k: v});
+  $('bN').value = ''; $('bK').value = ''; save(); renderFood();
+};
+$('pAdd').onclick = function(){
+  var n = $('pN').value.trim();
+  if (!n) { $('pN').focus(); return; }
+  S.food.items.push({n: n, t: $('pT').value, k: num('pK'), p: num('pP'), f: num('pF'), c: num('pC')});
+  ['pN','pK','pP','pF','pC'].forEach(function(id){ $(id).value = ''; }); save(); renderFood();
+};
+$('nSave').onclick = function(){
+  var k = Math.round(num('nK'));
+  if (!(k > 0)) { $('nK').focus(); return; }
+  S.food.norm = {k: k, p: Math.round(num('nP')), f: Math.round(num('nF')), c: Math.round(num('nC'))};
+  save(); renderFood();
+};
+$('nCalc').onclick = function(){
+  var w = num('cW'), h = num('cH'), a = num('cA');
+  if (!(w > 0 && h > 0 && a > 0)) { $('cMsg').textContent = 'Заполните возраст, рост и вес.'; return; }
+  var bmr = 10 * w + 6.25 * h - 5 * a + ($('cS').value === 'm' ? 5 : -161);
+  var k = Math.max(1200, Math.round(bmr * parseFloat($('cAct').value) * parseFloat($('cG').value) / 10) * 10);
+  var p = Math.round(w * 1.8), f = Math.round(w * 0.9), c = Math.max(0, Math.round((k - p * 4 - f * 9) / 4));
+  $('nK').value = k; $('nP').value = p; $('nF').value = f; $('nC').value = c;
+  $('cMsg').textContent = 'Подставил в поля выше. Нажмите «Сохранить норму». Это ориентир, а не медицинская рекомендация.';
+};
+(function(){
+  var N = S.food.norm; $('nK').value = N.k; $('nP').value = N.p; $('nF').value = N.f; $('nC').value = N.c;
+  var wk = Object.keys(S.weight).sort(); if (wk.length) $('cW').value = S.weight[wk[wk.length - 1]];
+})();
+
+/* штрихкод: поиск в Open Food Facts + свои продукты */
+var bcCode = '', bcCtl = null;
+function bcMsg(t){ $('bcMsg').textContent = t; }
+function bcFill(code, n, k, p, f, c, note){
+  bcCode = code; $('bcRes').hidden = false;
+  $('bcN').value = n || ''; $('bcK').value = k || ''; $('bcP').value = p || ''; $('bcF').value = f || ''; $('bcC').value = c || '';
+  bcMsg(note); $('bcRes').scrollIntoView({behavior: 'smooth', block: 'center'});
+}
+function bcLookup(code){
+  code = String(code).replace(/\D/g, '');
+  if (code.length < 8 || code.length > 14) { bcMsg('Номер должен состоять из 8–14 цифр.'); return; }
+  var loc = S.food.items.filter(function(it){ return it.bc === code && it.t === 'g'; })[0];
+  if (loc) { bcFill(code, loc.n, loc.k, loc.p, loc.f, loc.c, 'Нашёл в ваших продуктах. Значения на 100 г.'); return; }
+  bcMsg('Ищу ' + code + '…');
+  var ctl = new AbortController(), tm = setTimeout(function(){ ctl.abort(); }, 12000);
+  fetch('https://world.openfoodfacts.org/api/v2/product/' + code + '.json?fields=product_name,product_name_ru,brands,nutriments', {signal: ctl.signal})
+    .then(function(r){ if (!r.ok) throw new Error('http'); return r.json(); })
+    .then(function(d){
+      clearTimeout(tm);
+      var p = d && d.product, nu = p && p.nutriments;
+      if (!p || d.status === 0 || !nu) { bcFill(code, '', '', '', '', '', 'Этого товара нет в базе. Заполните значения с упаковки (на 100 г), и в следующий раз он найдётся сам.'); return; }
+      var kc = nu['energy-kcal_100g']; if (kc == null && nu['energy_100g'] != null) kc = nu['energy_100g'] / 4.184;
+      var name = (p.product_name_ru || p.product_name || '') + (p.brands ? ' (' + String(p.brands).split(',')[0] + ')' : '');
+      var ok = kc != null || nu.proteins_100g != null;
+      bcFill(code, name, kc != null ? Math.round(kc) : '', nu.proteins_100g != null ? r1(nu.proteins_100g) : '', nu.fat_100g != null ? r1(nu.fat_100g) : '', nu.carbohydrates_100g != null ? r1(nu.carbohydrates_100g) : '',
+        ok ? 'Данные из Open Food Facts (на 100 г). Сверьте с упаковкой: базу пополняют пользователи.' : 'В базе нет данных о питательности. Заполните с упаковки.');
+    })
+    .catch(function(){ clearTimeout(tm); bcMsg('Не удалось связаться с базой продуктов. Проверьте интернет или VPN. Вы можете ввести значения вручную.'); bcFill(code, '', '', '', '', '', 'Не удалось связаться с базой продуктов. Введите значения с упаковки вручную.'); });
+}
+function bcLoadLib(cb){
+  if (window.ZXing) return cb(null);
+  var s = document.createElement('script'); s.src = 'zxing.min.js';
+  s.onload = function(){ cb(null); }; s.onerror = function(){ cb('err'); }; document.head.appendChild(s);
+}
+function bcMake(){
+  var Z = window.ZXing, h = new Map();
+  h.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.UPC_E]);
+  h.set(Z.DecodeHintType.TRY_HARDER, true);
+  return new Z.BrowserMultiFormatReader(h, 250);
+}
+function bcStop(){ try { if (bcCtl) bcCtl.stop(); } catch (e) {} bcCtl = null; $('bcOv').classList.remove('on'); }
+$('bcClose').onclick = bcStop;
+$('bcScan').onclick = function(){
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { bcMsg('Камера недоступна. Сфотографируйте штрихкод или введите номер.'); return; }
+  bcMsg('Загружаю сканер…');
+  bcLoadLib(function(err){
+    if (err) { bcMsg('Сканер не загрузился. Один раз нужен интернет. Можно ввести номер вручную.'); return; }
+    bcMsg(''); $('bcOv').classList.add('on');
+    bcMake().decodeFromConstraints({video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}}}, $('bcVid'), function(res){
+      if (res) { var c = res.getText(); bcStop(); bcLookup(c); }
+    }).then(function(ctl){ bcCtl = ctl; if (!$('bcOv').classList.contains('on')) bcStop(); })
+      .catch(function(){ bcStop(); bcMsg('Нет доступа к камере. Разрешите её в настройках Safari или сфотографируйте штрихкод.'); });
+  });
+};
+$('bcPhoto').onchange = function(){
+  var f = this.files && this.files[0]; this.value = '';
+  if (!f) return;
+  bcMsg('Распознаю штрихкод…');
+  bcLoadLib(function(err){
+    if (err) { bcMsg('Сканер не загрузился. Один раз нужен интернет. Можно ввести номер вручную.'); return; }
+    var img = new Image(), u = URL.createObjectURL(f);
+    img.onload = function(){
+      var sc = Math.min(1, 1600 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+      cv.width = Math.round(img.width * sc); cv.height = Math.round(img.height * sc);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u);
+      bcMake().decodeFromImageUrl(cv.toDataURL('image/jpeg', .92)).then(function(r){ bcLookup(r.getText()); })
+        .catch(function(){ bcMsg('Не удалось прочитать штрихкод. Снимите ближе и ровнее или введите номер вручную.'); });
+    };
+    img.onerror = function(){ bcMsg('Не удалось открыть фото.'); };
+    img.src = u;
+  });
+};
+$('bcFind').onclick = function(){ bcLookup($('bcNum').value); };
+function bcSaveItem(){
+  var n = $('bcN').value.trim();
+  if (!n) { $('bcN').focus(); return null; }
+  var it = {n: n, t: 'g', k: num('bcK'), p: num('bcP'), f: num('bcF'), c: num('bcC')};
+  if (bcCode) it.bc = bcCode;
+  var ex = bcCode ? S.food.items.filter(function(x){ return x.bc === bcCode && x.t === 'g'; })[0] : null;
+  if (ex) { ex.n = it.n; ex.k = it.k; ex.p = it.p; ex.f = it.f; ex.c = it.c; } else S.food.items.push(it);
+  return it;
+}
+$('bcSave').onclick = function(){ if (bcSaveItem()) { save(); renderFood(); bcMsg('Сохранено в «Мои продукты».'); } };
+$('bcAdd').onclick = function(){
+  var g = num('bcG'); if (!(g > 0)) { $('bcG').focus(); return; }
+  var it = bcSaveItem(); if (!it) return;
+  var m = g / 100, k = key();
+  (S.food.log[k] = S.food.log[k] || []).push({n: it.n, a: g, t: 'g', k: r1(it.k * m), p: r1(it.p * m), f: r1(it.f * m), c: r1(it.c * m)});
+  save(); renderFood(); $('bcRes').hidden = true; $('bcNum').value = ''; bcMsg('Добавлено в дневник.');
+};
+
+/* доп. методы */
+function sgn(x, dec){ var v = dec != null ? Math.abs(x).toFixed(dec) : String(Math.abs(x)); return (x > 0 ? '+' : x < 0 ? '\u2212' : '') + v; }
+function dm(k){ var p = k.split('-'); return p[2] + '.' + p[1]; }
+function fm(m){ m = Math.round(m); var h = Math.floor(m / 60), r = m % 60; return !h ? r + ' мин' : !r ? h + ' ч' : h + ' ч ' + r + ' мин'; }
+function last7(map){ var s = 0, n = 0, i; for (i = 0; i < 7; i++){ var d = new Date(); d.setDate(d.getDate() - i); var v = map[key(d)]; if (v != null){ s += v; n++; } } return n ? s / n : null; }
+function chart30(id, map, dec, zero){
+  var W = 340, H = 190, L = 40, R = 10, T = 14, B = 28, N = 30, days = [], i;
+  for (i = N - 1; i >= 0; i--){ var d = new Date(); d.setDate(d.getDate() - i); days.push(d); }
+  var vals = days.map(function(d){ return map[key(d)]; }), have = vals.filter(function(v){ return v != null; });
+  if (!have.length){ $(id).innerHTML = '<p class="empty">График появится после первой записи.</p>'; return; }
+  var mn = Math.min.apply(null, have), mx = Math.max.apply(null, have);
+  if (zero){ mn = 0; mx = mx * 1.1 || 1; } else if (mx - mn < 1){ mn -= 0.5; mx += 0.5; } else { var pd = (mx - mn) * 0.1; mn -= pd; mx += pd; }
+  var X = function(i){ return L + i * (W - L - R) / (N - 1); }, Y = function(v){ return T + (mx - v) / (mx - mn) * (H - T - B); };
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="График за 30 дней">', pts = [];
+  [T, (T + H - B) / 2, H - B].forEach(function(y){ s += '<line x1="' + L + '" y1="' + y + '" x2="' + (W - R) + '" y2="' + y + '" stroke-width="1"/>'; });
+  vals.forEach(function(v, i){ if (v != null) pts.push([X(i), Y(v)]); });
+  if (pts.length > 1) s += '<polyline fill="none" stroke-width="1.5" points="' + pts.map(function(p){ return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '"/>';
+  pts.forEach(function(p){ s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.5"/>'; });
+  s += '<text x="0" y="' + (T + 4) + '" font-size="12">' + mx.toFixed(dec) + '</text><text x="0" y="' + (H - B) + '" font-size="12">' + mn.toFixed(dec) + '</text>';
+  s += '<text x="' + L + '" y="' + (H - 6) + '" font-size="12">' + pad(days[0].getDate()) + '.' + pad(days[0].getMonth() + 1) + '</text><text x="' + (W - R) + '" y="' + (H - 6) + '" font-size="12" text-anchor="end">сегодня</text></svg>';
+  $(id).innerHTML = s;
+}
+/* сон */
+function renderSleep(){
+  var ks = Object.keys(S.sleep).sort(), hrs = {}, h = '';
+  ks.forEach(function(k){ hrs[k] = S.sleep[k] / 60; });
+  if (ks.length){
+    var l = ks[ks.length - 1]; $('slNow').textContent = fm(S.sleep[l]); $('slDate').textContent = dm(l);
+    var a = last7(S.sleep); $('sl1').textContent = a == null ? '—' : fm(a);
+    $('sl2').textContent = fm(Math.min.apply(null, ks.map(function(k){ return S.sleep[k]; })));
+  } else { $('slNow').textContent = '—'; $('slDate').textContent = 'Запишите первую ночь'; $('sl1').textContent = '—'; $('sl2').textContent = '—'; }
+  $('sl3').textContent = ks.length;
+  var t = S.sleep[key()]; if (t != null){ $('slH').value = Math.floor(t / 60); $('slM').value = t % 60; }
+  chart30('slChart', hrs, 1, false);
+  ks.slice().reverse().slice(0, 10).forEach(function(k){ h += '<div class="log"><span>' + dm(k) + '</span><span>' + fm(S.sleep[k]) + '</span><button class="x" data-k="' + k + '" aria-label="Удалить">×</button></div>'; });
+  $('slList').innerHTML = h || '<p class="empty">Записей пока нет.</p>';
+  document.querySelectorAll('#slList .x').forEach(function(b){ b.onclick = function(){ delete S.sleep[b.dataset.k]; save(); renderSleep(); }; });
+}
+$('slSave').onclick = function(){
+  var m = Math.round(num('slH')) * 60 + Math.round(num('slM'));
+  if (!(m > 0 && m <= 1440)){ $('slH').focus(); return; }
+  S.sleep[key()] = m; save(); renderSleep();
+};
+/* шаги */
+function renderSteps(){
+  var t = S.steps[key()] || 0, ks = Object.keys(S.steps);
+  $('stNow').innerHTML = t + '<small>из ' + S.sg + '</small>';
+  $('stBar').style.width = Math.min(100, t / S.sg * 100) + '%'; $('stG').value = S.sg;
+  if (t) $('stIn').value = t;
+  var a = last7(S.steps); $('st1').textContent = a == null ? '—' : Math.round(a);
+  $('st2').textContent = ks.length ? Math.max.apply(null, ks.map(function(k){ return S.steps[k]; })) : '—'; $('st3').textContent = ks.length;
+  chart30('stChart', S.steps, 0, true);
+}
+$('stSave').onclick = function(){
+  var v = Math.round(num('stIn'));
+  if (!(v > 0 && v < 200000)){ $('stIn').focus(); return; }
+  S.steps[key()] = v; save(); renderSteps();
+};
+$('stG').onchange = function(){ var v = Math.round(+this.value); if (v >= 1000 && v <= 100000){ S.sg = v; save(); } renderSteps(); };
+/* замеры */
+var MP = [['chest','Грудь'],['waist','Талия'],['hips','Бёдра'],['arm','Бицепс'],['leg','Бедро']];
+$('mForm').innerHTML = MP.map(function(p){ return '<div><p class="lbl">' + p[1] + '</p><input type="number" id="m_' + p[0] + '" inputmode="decimal" step="0.1"></div>'; }).join('');
+function renderMeas(){
+  var ks = Object.keys(S.meas).sort(), h = '', dyn = '';
+  var ref = S.meas[key()] || (ks.length ? S.meas[ks[ks.length - 1]] : {});
+  MP.forEach(function(p){ $('m_' + p[0]).value = ref[p[0]] != null ? ref[p[0]] : ''; });
+  MP.forEach(function(p){
+    var f = ks.filter(function(k){ return S.meas[k][p[0]] != null; });
+    if (!f.length) return;
+    var a = S.meas[f[0]][p[0]], b = S.meas[f[f.length - 1]][p[0]], d = r1(b - a);
+    dyn += '<div class="log" style="border-top:0"><span>' + p[1] + '</span><span>' + b + ' см' + (f.length > 1 ? ' <span class="sub">(' + sgn(d) + ' с ' + dm(f[0]) + ')</span>' : '') + '</span></div>';
+  });
+  $('mDyn').innerHTML = dyn || '<p class="empty">Сохраните первые замеры.</p>';
+  ks.slice().reverse().slice(0, 10).forEach(function(k){
+    var e = S.meas[k];
+    h += '<div class="log"><span>' + dm(k) + '<br><span class="sub">' + MP.filter(function(p){ return e[p[0]] != null; }).map(function(p){ return p[1] + ' ' + e[p[0]]; }).join(' · ') + '</span></span><button class="x" data-k="' + k + '" aria-label="Удалить">×</button></div>';
+  });
+  $('mList').innerHTML = h || '<p class="empty">Записей пока нет.</p>';
+  document.querySelectorAll('#mList .x').forEach(function(b){ b.onclick = function(){ delete S.meas[b.dataset.k]; save(); renderMeas(); }; });
+}
+$('mSave').onclick = function(){
+  var e = {}, any = false;
+  MP.forEach(function(p){ var v = num('m_' + p[0]); if (v > 0 && v < 400){ e[p[0]] = r1(v); any = true; } });
+  if (!any) return;
+  S.meas[key()] = e; save(); renderMeas();
+};
+
+/* тренировки */
+function renderWork(){
+  var ks = Object.keys(S.work).sort().reverse(), h = '', c = 0, wn = 0, wm = 0, wc = 0, i;
+  for (i = 0; i < 7; i++){ var d = new Date(); d.setDate(d.getDate() - i); (S.work[key(d)] || []).forEach(function(e){ wn++; wm += e.m; wc += e.k || 0; }); }
+  $('wkN').innerHTML = wn + '<small>из ' + S.wg + '</small>'; $('wkBar').style.width = Math.min(100, wn / S.wg * 100) + '%';
+  $('wk1').textContent = wm; $('wk2').textContent = Math.round(wc); $('wk3').textContent = (S.work[key()] || []).length; $('wkG').value = S.wg;
+  ks.forEach(function(k){ var l = S.work[k], j; for (j = l.length - 1; j >= 0 && c < 15; j--, c++){ var e = l[j];
+    h += '<div class="log"><span>' + dm(k) + ' · ' + esc(e.t) + '<br><span class="sub">' + e.m + ' мин' + (e.k ? ' · ' + e.k + ' ккал' : '') + (e.n ? ' · ' + esc(e.n) : '') + '</span></span><button class="x" data-k="' + k + '" data-j="' + j + '" aria-label="Удалить">×</button></div>'; } });
+  $('wkList').innerHTML = h || '<p class="empty">Записей пока нет.</p>';
+  document.querySelectorAll('#wkList .x').forEach(function(b){ b.onclick = function(){
+    var l = S.work[b.dataset.k]; l.splice(+b.dataset.j, 1); if (!l.length) delete S.work[b.dataset.k];
+    save(); renderWork(); renderFood(); }; });
+}
+$('wAdd').onclick = function(){
+  var m = Math.round(num('wM')), k = key();
+  if (!(m > 0)){ $('wM').focus(); return; }
+  (S.work[k] = S.work[k] || []).push({t: $('wT').value, m: m, k: Math.round(num('wK')), n: $('wNote').value.trim()});
+  ['wM','wK','wNote'].forEach(function(id){ $(id).value = ''; }); save(); renderWork(); renderFood();
+};
+$('wkG').onchange = function(){ var v = Math.round(+this.value); if (v >= 1 && v <= 21){ S.wg = v; save(); } renderWork(); };
+/* недельный отчёт */
+function wk(off, get){ var s = 0, n = 0, i; for (i = off; i < off + 7; i++){ var d = new Date(); d.setDate(d.getDate() - i); var v = get(key(d)); if (v != null){ s += v; n++; } } return {avg: n ? s / n : null, n: n, sum: s}; }
+function sm(l, f){ return l && l.length ? l.reduce(function(a, e){ return a + f(e); }, 0) : null; }
+function dl(cur, prev, fmt, tail){ if (cur == null || prev == null) return ''; var d = cur - prev; return ' · ' + (d > 0 ? '+' : d < 0 ? '−' : '') + fmt(Math.abs(d)) + ' ' + tail; }
+function bar(v, g){ return g ? '<div class="bar"><i style="width:' + Math.min(100, v / g * 100) + '%"></i></div>' : ''; }
+function rrow(name, v, sub, b){ return '<div style="margin-bottom:16px"><div class="row"><span>' + name + '</span><span>' + v + '</span></div><div class="sub">' + sub + '</div>' + (b || '') + '</div>'; }
+function renderRep(){
+  var gw = function(k){ return sm(S.water[k], function(e){ return e.ml; }); }, gk = function(k){ return sm(S.food.log[k], function(e){ return e.k; }); }, gp = function(k){ return sm(S.food.log[k], function(e){ return e.p; }); };
+  var gc = function(k){ return (S.work[k] || []).length; }, gm = function(k){ return sm(S.work[k], function(e){ return e.m; }) || 0; };
+  var f0 = Math.round, ml = function(x){ return Math.round(x) + ' мл'; }, kc = function(x){ return Math.round(x) + ' ккал'; }, gr = function(x){ return r1(x) + ' г'; }, sp = function(x){ return '' + Math.round(x); };
+  var d0 = new Date(); d0.setDate(d0.getDate() - 6); $('repR').textContent = dm(key(d0)) + ' – ' + dm(key()) + '. Среднее за день по дням с записями и разница с прошлой неделей.';
+  function avgRow(name, g, fmt, goal, tail){ var c = wk(0, g), p = wk(7, g); return rrow(name, c.avg == null ? '—' : fmt(c.avg), c.n + ' из 7 дней' + dl(c.avg, p.avg, fmt, 'к прошлой'), c.avg == null ? '' : bar(c.avg, goal)); }
+  $('repA').innerHTML = avgRow('Вода', gw, ml, S.goal) + avgRow('Калории', gk, kc, S.food.norm.k) + avgRow('Белки', gp, gr, S.food.norm.p);
+  var wv = [], i; for (i = 6; i >= 0; i--){ var d = new Date(); d.setDate(d.getDate() - i); if (S.weight[key(d)] != null) wv.push(S.weight[key(d)]); }
+  var wr = wv.length > 1 ? rrow('Вес', sgn(r1(wv[wv.length - 1] - wv[0])) + ' кг', wv.length + ' записей, сейчас ' + wv[wv.length - 1].toFixed(1) + ' кг') : rrow('Вес', '—', 'нужно минимум 2 записи за неделю');
+  var tc = wk(0, gc).sum, pc = wk(7, gc).sum, tm = wk(0, gm).sum, pm = wk(7, gm).sum;
+  $('repB').innerHTML = avgRow('Шаги', function(k){ return S.steps[k]; }, sp, S.sg) + avgRow('Сон', function(k){ return S.sleep[k]; }, fm, 0) + wr +
+    rrow('Тренировки', tc + ' из ' + S.wg, 'Всего ' + tm + ' мин' + dl(tc, pc, sp, 'к прошлой'), bar(tc, S.wg));
+}
+
+/* свайп между вкладками: страница следует за пальцем */
+(function(){
+  var st = null, busy = false, main = document.querySelector('main');
+  function btns(){ return Array.prototype.slice.call(document.querySelectorAll('nav button')); }
+  function reset(el){ el.style.transform = ''; el.style.transition = ''; el.style.top = ''; el.classList.remove('drag'); }
+  function setNb(dir){
+    if (st.nb){ st.nb.classList.remove('peek'); reset(st.nb); st.nb = null; }
+    st.dir = dir; st.nbBtn = btns()[st.i + dir] || null;
+    if (!st.nbBtn) return;
+    var sec = document.getElementById(st.nbBtn.dataset.t);
+    if (st.nbBtn.dataset.t === 'rep') renderRep();
+    sec.classList.add('peek'); sec.classList.add('drag'); sec.style.top = (window.scrollY + 24) + 'px';
+    st.nb = sec;
+  }
+  function apply(dx){
+    var dir = dx < 0 ? 1 : -1, W = window.innerWidth;
+    if (st.dir !== dir) setNb(dir);
+    if (st.nb){ st.cur.style.transform = 'translateX(' + dx + 'px)'; st.nb.style.transform = 'translateX(' + (dir * W + dx) + 'px)'; }
+    else st.cur.style.transform = 'translateX(' + dx * 0.22 + 'px)';
+  }
+  document.addEventListener('touchstart', function(e){
+    if (busy) return;
+    var t = e.touches[0];
+    if (e.touches.length !== 1 || t.clientX <= 24 || t.clientX >= window.innerWidth - 24 || e.target.closest('nav,input,select,textarea')){ st = null; return; }
+    st = {x: t.clientX, y: t.clientY, t: Date.now(), lock: null, dx: 0, dir: 0, nb: null, nbBtn: null, cur: document.querySelector('section.on'), i: btns().findIndex(function(b){ return b.classList.contains('on'); })};
+  }, {passive: true});
+  document.addEventListener('touchmove', function(e){
+    if (!st || busy) return;
+    var t = e.touches[0], dx = t.clientX - st.x, dy = t.clientY - st.y;
+    if (!st.lock){
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      st.lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'h' : 'v';
+      if (st.lock === 'h') st.cur.classList.add('drag');
+    }
+    if (st.lock !== 'h') return;
+    st.dx = dx; apply(dx);
+  }, {passive: true});
+  function end(e){
+    if (!st) return;
+    var s = st; st = null;
+    if (s.lock !== 'h') return;
+    var W = window.innerWidth, v = Math.abs(s.dx) / Math.max(1, Date.now() - s.t);
+    var go = !!s.nb && e.type !== 'touchcancel' && (Math.abs(s.dx) > W * 0.28 || (v > 0.45 && Math.abs(s.dx) > 30));
+    var ease = 'transform .28s cubic-bezier(.2,.7,.2,1)';
+    busy = true; s.cur.style.transition = ease; if (s.nb) s.nb.style.transition = ease;
+    if (go){ s.cur.style.transform = 'translateX(' + (-s.dir * W) + 'px)'; s.nb.style.transform = 'translateX(0px)'; }
+    else { s.cur.style.transform = 'translateX(0px)'; if (s.nb) s.nb.style.transform = 'translateX(' + (s.dir * W) + 'px)'; }
+    setTimeout(function(){
+      reset(s.cur);
+      if (s.nb){ s.nb.classList.remove('peek'); reset(s.nb); }
+      if (go){ s.nbBtn.click(); s.nb.style.animation = 'none'; }
+      busy = false;
+    }, 300);
+  }
+  document.addEventListener('touchend', end, {passive: true});
+  document.addEventListener('touchcancel', end, {passive: true});
+})();
+/* офлайн-режим */
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+}
+/* копия данных */
+$('bkSave').onclick = async function(){
+  var m = $('bkMsg');
+  try {
+    var dl = (typeof claude !== 'undefined' && claude.use) ? await claude.use('downloads') : null;
+    if (!dl){
+      var fn = 'ayra-' + key() + '.json', txt = JSON.stringify(S), file = new File([txt], fn, {type: 'application/json'});
+      if (navigator.canShare && navigator.canShare({files: [file]})){ await navigator.share({files: [file]}); m.textContent = 'Выберите «Сохранить в Файлы».'; return; }
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type: 'application/json'})); a.download = fn; document.body.appendChild(a); a.click(); a.remove();
+      m.textContent = 'Копия скачана. Найдите её в «Загрузках» в приложении «Файлы».'; return;
+    }
+    var r = await dl.save({filename: 'ayra-' + key() + '.json', data: JSON.stringify(S)});
+    m.textContent = r.status === 'saved' ? 'Копия сохранена.' : 'Готово.';
+  } catch (e){ m.textContent = e && (e.code === 'declined' || e.name === 'AbortError') ? 'Сохранение отменено.' : 'Не удалось сохранить копию.'; }
+};
+var pend = null;
+$('bkFile').onchange = function(){
+  var f = this.files[0]; pend = null; $('bkGo').style.display = 'none'; $('bkInfo').textContent = '';
+  if (!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    try {
+      var p = JSON.parse(r.result);
+      if (!p || typeof p !== 'object' || !p.food || !p.water) throw 0;
+      pend = p;
+      var n = Object.keys(p.water || {}).length + Object.keys(p.weight || {}).length + Object.keys(p.sleep || {}).length + Object.keys(p.steps || {}).length;
+      $('bkInfo').textContent = 'Копия прочитана. Записей по дням: ' + n + '. Текущие данные будут заменены.'; $('bkGo').style.display = 'block';
+    } catch (e){ $('bkInfo').textContent = 'Это не файл копии из этого приложения.'; }
+  };
+  r.readAsText(f);
+};
+$('bkGo').onclick = function(){
+  if (!pend) return;
+  var p = pend, d = load();
+  ['water','weight','sleep','steps','meas','work'].forEach(function(k){ d[k] = p[k] && typeof p[k] === 'object' ? p[k] : {}; });
+  ['goal','sg','wg'].forEach(function(k){ if (typeof p[k] === 'number') d[k] = p[k]; });
+  if (p.food && p.food.items && p.food.log && p.food.burn && p.food.norm) d.food = p.food;
+  S = d; save(); pend = null; $('bkGo').style.display = 'none'; $('bkFile').value = '';
+  var N = S.food.norm; $('nK').value = N.k; $('nP').value = N.p; $('nF').value = N.f; $('nC').value = N.c;
+  renderWater(); renderWeight(); renderFood(); renderSleep(); renderSteps(); renderMeas(); renderWork(); renderRep();
+  $('bkInfo').textContent = 'Данные восстановлены.';
+};
+
+renderWater(); renderWeight(); renderFood(); renderSleep(); renderSteps(); renderMeas(); renderWork(); renderRep();
+</script>
+<script>
+/* главный экран здоровья: возраст, рост, вес, оценка тела */
+(function(){
+  var ME='ayra_me_v1';
+  function me(){try{return JSON.parse(localStorage.getItem(ME)||'{}')||{}}catch(e){return {}}}
+  function setMe(o){try{localStorage.setItem(ME,JSON.stringify(o))}catch(e){}}
+  function g(id){return document.getElementById(id)}
+  function n(v){var x=parseFloat(String(v==null?'':v).replace(',','.'));return isFinite(x)?x:0}
+  function f1(x){return (Math.round(x*10)/10).toString().replace('.',',')}
+  function lastOf(map,field){if(!map)return 0;var ks=Object.keys(map).sort();for(var i=ks.length-1;i>=0;i--){var v=field?(map[ks[i]]||{})[field]:map[ks[i]];if(n(v)>0)return n(v)}return 0}
+  function age(b){if(!b)return 0;var d=new Date(b+'T00:00:00'),t=new Date(),a=t.getFullYear()-d.getFullYear();if(t.getMonth()<d.getMonth()||(t.getMonth()===d.getMonth()&&t.getDate()<d.getDate()))a--;return a>0&&a<120?a:0}
+  function years(a){var m=a%10,h=a%100;return a+' '+(m===1&&h!==11?'год':m>=2&&m<=4&&(h<12||h>14)?'года':'лет')}
+  function scale(title,val,txt,min,max,segs,v){
+    var pos=Math.max(0,Math.min(100,(v-min)/(max-min)*100)),w=0;
+    var bars=segs.map(function(s,i){var from=Math.max(min,i?segs[i-1][0]:min),to=Math.min(max,s[0]);var width=(to-from)/(max-min)*100;w+=width;return '<i style="width:'+width+'%;opacity:'+(0.25+0.25*(i%4))+'"></i>'}).join('');
+    return '<div class="sc"><div class="sch"><span>'+title+'</span><b>'+val+'</b></div><div class="scb">'+bars+'<u style="left:'+pos+'%"></u></div><p class="sub" style="margin:6px 0 0">'+txt+'</p></div>';
+  }
+  function render(){
+    var p=me(),H=n(p.height),W=lastOf(typeof S!=='undefined'&&S.weight),A=age(p.birth);
+    var waist=lastOf(S&&S.meas,'waist'),hips=lastOf(S&&S.meas,'hips'),neck=n(p.neck);
+    g('pAge').textContent=A?years(A):'—';g('pH').textContent=H?Math.round(H)+' см':'—';g('pW').textContent=W?f1(W)+' кг':'—';
+    var out='';
+    if(H&&W){
+      var bmi=W/Math.pow(H/100,2),cat=bmi<18.5?'недостаток веса':bmi<25?'норма':bmi<30?'избыточный вес':'ожирение';
+      g('pBmi').innerHTML=f1(bmi)+'<small>'+cat+'</small>';
+      var lo=18.5*Math.pow(H/100,2),hi=24.9*Math.pow(H/100,2);
+      g('pBmiTxt').textContent='Нормальный вес при вашем росте: '+Math.round(lo)+'–'+Math.round(hi)+' кг';
+      out+=scale('Индекс массы тела',f1(bmi),cat,15,40,[[18.5],[25],[30],[40]],bmi);
+    }else{g('pBmi').textContent='—';g('pBmiTxt').textContent='Укажите рост ниже и запишите вес во вкладке «Вес»'}
+    if(H&&waist&&neck&&(p.sex!=='f'||hips)){
+      var bf=p.sex==='f'?495/(1.29579-0.35004*Math.log10(waist+hips-neck)+0.221*Math.log10(H))-450:495/(1.0324-0.19077*Math.log10(waist-neck)+0.15456*Math.log10(H))-450;
+      if(isFinite(bf)&&bf>2&&bf<60){
+        var c=p.sex==='f'?[[14,'очень мало'],[21,'спортивная форма'],[25,'хорошая форма'],[32,'средний уровень'],[50,'много']]:[[6,'очень мало'],[14,'спортивная форма'],[18,'хорошая форма'],[25,'средний уровень'],[45,'много']];
+        var lab=c.filter(function(x){return bf<x[0]})[0]||c[c.length-1];
+        out+=scale('Процент жира',f1(bf)+'%',lab[1]+' · примерная оценка по обхватам',3,p.sex==='f'?50:45,c,bf);
+      }
+    }else out+='<p class="sub" style="margin:10px 0 0">Процент жира: укажите обхват шеи'+(p.sex==='f'?', а в «Замерах» талию и бёдра.':' и запишите талию в «Замерах».')+'</p>';
+    if(H&&waist){
+      var r=waist/H,rl=r<0.4?'ниже обычного':r<0.5?'норма':r<0.6?'повышенный риск для здоровья':'высокий риск для здоровья';
+      out+=scale('Талия к росту',(Math.round(r*100)/100).toString().replace('.',','),rl,0.3,0.7,[[0.4],[0.5],[0.6],[0.7]],r);
+    }
+    if(H&&W&&A){var bmr=10*W+6.25*H-5*A+(p.sex==='f'?-161:5);out+='<p class="sub" style="margin:14px 0 0">Обмен веществ в покое ≈ '+Math.round(bmr)+' ккал в день</p>'}
+    g('pScales').innerHTML=out||'<p class="empty">Заполните данные ниже, и здесь появится оценка.</p>';
+  }
+  var p=me();g('pSex').value=p.sex||'m';g('pBirth').value=p.birth||'';g('pHeight').value=p.height||'';g('pNeck').value=p.neck||'';
+  g('pSave').onclick=function(){var o=me();o.sex=g('pSex').value;o.birth=g('pBirth').value;o.height=n(g('pHeight').value)||'';o.neck=n(g('pNeck').value)||'';setMe(o);render();g('pMsg').textContent='Сохранено.'};
+  render();
+  document.querySelectorAll('nav button').forEach(function(b){b.addEventListener('click',function(){if(b.dataset.t==='home')render()})});
+})();
+</script>
+
+<div class="ayrabar" role="navigation" aria-label="Приложения ayra"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.5 12 4l8.5 6.5V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></svg><span>Главная</span></a><a href="finance.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 16h11M5 12h11M8 8h11"/></svg><span>Финансы</span></a><a href="health.html" class="on" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg><span>Здоровье</span></a><a href="train.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/></svg><span>Фитнес</span></a></div>
+</body>
+</html>
