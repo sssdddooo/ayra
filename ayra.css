@@ -110,7 +110,28 @@ main,.wrap{padding-bottom:calc(var(--ay-nav) + 24px)!important}
 .ay-empty b{display:block;font-size:16px;font-weight:600;letter-spacing:-.01em;color:#FFF}
 .ay-empty p{margin:4px 0 12px;font-size:14px;line-height:1.4;color:#707070}
 
-/* 11. Узкие экраны (iPhone SE и т.п.) ---------------------- */
+/* 11. Компоненты фитнеса → общая система -------------------- */
+h2{font-size:20px!important;font-weight:700!important;letter-spacing:-.02em!important}
+h3{font-size:17px!important;font-weight:600!important;letter-spacing:-.015em!important}
+.muted{color:#707070!important;font-size:13px!important}
+.stat span{font-size:12px!important;color:#707070!important}
+.stat span::first-letter{text-transform:uppercase}
+.stat b{font-weight:600!important;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.stat+.stat,.pr .stat:nth-child(even){border-left-color:#292929!important}
+.pr{border-top-color:#292929!important}
+.month{font-size:12px!important;color:#707070!important;letter-spacing:.08em!important;font-weight:600}
+.li{border-top-color:#1D1D1D!important}
+.li .r,.prev{color:#707070!important}
+.empty{text-align:left!important;padding:16px 0!important;font-size:14px!important;line-height:1.4;color:#707070!important;background:none!important;border:0!important}
+.card .empty{padding:4px 0!important}
+.set input,.search,.reps,textarea.f{background:#111!important;border-color:#292929!important;border-radius:12px!important;color:#fff!important}
+.set.done input{background:#1D1D1D!important;color:#A0A0A0!important}
+.set .n{color:#707070!important}
+.ov .sheet,.ov>.sheet{background:#0A0A0A!important;border-top:1px solid #292929!important;border-radius:22px 22px 0 0!important}
+.day{border-radius:12px!important;background:#0A0A0A}
+.day.today{box-shadow:inset 0 0 0 1px #fff!important}
+
+/* 12. Узкие экраны (iPhone SE и т.п.) ---------------------- */
 html,body{overflow-x:clip}
 @media (max-width:360px){
   .head{flex-wrap:wrap;gap:2px 12px}
@@ -120,5 +141,5 @@ html,body{overflow-x:clip}
   h1{font-size:26px!important}
 }
 
-/* 12. Движение --------------------------------------------- */
+/* 13. Движение --------------------------------------------- */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
