@@ -1,0 +1,124 @@
+/* ==========================================================
+   AYRA DESIGN SYSTEM · Luxury Tech × Architectural Editorial
+   Один файл для всех разделов. Подключается последним и
+   приводит компоненты к единой системе. Логику не трогает.
+   ========================================================== */
+
+/* 1. Токены ------------------------------------------------ */
+:root{
+  /* палитра */
+  --ay-bg:#000;--ay-bg2:#0A0A0A;--ay-el:#111;
+  --ay-tx:#FFF;--ay-tx2:#A0A0A0;--ay-tx3:#707070;
+  --ay-b1:#292929;--ay-b2:#1D1D1D;
+  /* шрифт: SF Pro на iPhone, Inter как запасной */
+  --ay-font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",Inter,"Helvetica Neue",Arial,sans-serif;
+  /* сетка 4 pt */
+  --ay-s1:4px;--ay-s2:8px;--ay-s3:12px;--ay-s4:16px;--ay-s5:20px;--ay-s6:24px;--ay-s8:32px;
+  /* радиусы */
+  --ay-r1:8px;--ay-r2:12px;--ay-r3:16px;--ay-r4:22px;
+  /* высота нижней панели вместе с отступом */
+  --ay-nav:calc(84px + env(safe-area-inset-bottom,0px));
+
+  /* переменные разделов → токены AYRA */
+  --bg:#000!important;--soft:#111!important;--card:#0A0A0A!important;--panel:#111!important;
+  --ink:#FFF!important;--mute:#A0A0A0!important;--faint:#707070!important;
+  --line:#292929!important;--div:#1D1D1D!important;--acc:#FFF!important;
+  --pill:#FFF!important;--pillink:#000!important;--water:#3A3A3A!important;
+  --g1:#FFF!important;--g2:#8A8A8A!important;--g3:#3A3A3A!important;
+  --r-s:8px!important;--r-m:12px!important;--r-l:16px!important;--r-xl:20px!important;
+  color-scheme:dark!important;
+}
+html,body{background:#000!important;color:#FFF!important}
+body,button,input,select,textarea{font-family:var(--ay-font)!important}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter-spacing:-.005em;font-feature-settings:"tnum" 0}
+::selection{background:#FFF;color:#000}
+
+/* 2. Типографика -------------------------------------------
+   Display · Heading · Subheading · Body · Caption · Numeric  */
+h1{font-size:28px!important;line-height:1.12!important;font-weight:700!important;letter-spacing:-.028em!important;margin:4px 0 6px!important}
+.big{font-weight:600!important;letter-spacing:-.04em!important;font-variant-numeric:tabular-nums}
+.big small{color:#707070!important;font-weight:500!important;letter-spacing:-.01em!important}
+.mid{font-variant-numeric:tabular-nums}
+.lbl{color:#A0A0A0!important}
+.sub,.empty{color:#707070!important}
+.card>.lbl:first-child,.head,.dt,.shead b{font-size:17px!important;font-weight:600!important;letter-spacing:-.015em!important;color:#FFF!important}
+.stats .lbl{font-size:12px!important;color:#707070!important}
+.stats b,.val,.vb,.tile b{font-weight:600!important;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+
+/* 3. Поверхности: карточки без лишних рамок ----------------- */
+.card{background:#0A0A0A!important;border:1px solid #1D1D1D!important;border-radius:var(--ay-r3)!important;box-shadow:none!important}
+.hero{background:#111!important;border:1px solid #292929!important;color:#FFF!important;text-shadow:none!important;--mute:#A0A0A0;--line:#292929;--div:#292929}
+.hero .lbl,.hero .sub{color:#A0A0A0!important;font-weight:400!important}
+/* halftone — только в шапках и ключевых карточках */
+.card::before,.hero::before,.card.dots::before,.dots.card::before{display:none!important}
+.card.ay-key::before{display:block!important}
+.stats{border-top-color:#292929!important}
+.stats>div+div{border-left-color:#292929!important}
+.log{border-top-color:#1D1D1D!important}
+.bar{background:#1D1D1D!important}
+.bar i{background:#FFF!important}
+
+/* 4. Кнопки ------------------------------------------------ */
+.btn{background:#FFF!important;color:#000!important;border:0!important;border-radius:var(--ay-r2)!important;min-height:50px;font-weight:600!important;font-size:16px!important;letter-spacing:-.01em;text-shadow:none!important;transition:transform .15s ease,opacity .15s ease}
+.btn:active{transform:scale(.98)}
+.btn.ghost,.btn.line{background:transparent!important;color:#FFF!important;border:1px solid #292929!important}
+.btn.sm{min-height:36px!important;font-size:14px!important;border-radius:10px!important}
+.btn:disabled{opacity:.35}
+.chip{background:transparent!important;color:#A0A0A0!important;border:1px solid #292929!important}
+.chip.on{background:#FFF!important;color:#000!important;border-color:#FFF!important}
+.x{color:#707070!important}
+
+/* 5. Поля ввода -------------------------------------------- */
+input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{background:#111!important;color:#FFF!important;border:1px solid #292929!important;border-radius:var(--ay-r2)!important;box-shadow:none!important}
+input:focus,select:focus,textarea:focus{border-color:#FFF!important;outline:0!important}
+input::placeholder,textarea::placeholder{color:#5A5A5A!important;opacity:1!important}
+input[type=range]::-webkit-slider-runnable-track{background:#292929!important}
+input[type=range]::-webkit-slider-thumb{background:#FFF!important;border-color:#000!important}
+
+/* 6. Табы и переключатели ---------------------------------- */
+nav{background:rgba(0,0,0,.94)!important;border-bottom:1px solid #1D1D1D!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+nav button{color:#707070!important;font-weight:500!important}
+nav button.on{color:#FFF!important;box-shadow:inset 0 -2px 0 #FFF!important}
+.seg{background:#0A0A0A!important;border:1px solid #292929!important;border-radius:var(--ay-r2)!important}
+.seg button{color:#A0A0A0!important}
+.seg button.on{background:#FFF!important;color:#000!important;border-radius:9px!important}
+.day{border-color:#292929!important;color:#707070!important}
+.day.on{background:#FFF!important;border-color:#FFF!important;color:#000!important}
+
+/* 7. Модальные окна ---------------------------------------- */
+.sheet .sbox,.sbox{background:#0A0A0A!important;border-top:1px solid #292929;border-radius:22px 22px 0 0!important}
+.ov>div,.ov .box{background:#0A0A0A}
+
+/* 8. Шапка раздела (единая для всех) ----------------------- */
+header.brand{display:none!important}
+.ay-head{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#000;padding:calc(env(safe-area-inset-top,0px) + 14px) max(20px,env(safe-area-inset-right,0px)) 12px max(20px,env(safe-area-inset-left,0px));border-bottom:1px solid #1D1D1D}
+.ay-head::before{content:"";position:absolute;right:0;top:0;width:55%;height:100%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,#fff,#000) 0 0/6px 6px;filter:brightness(.5) contrast(4);opacity:.22;-webkit-mask-image:linear-gradient(90deg,transparent,#000);mask-image:linear-gradient(90deg,transparent,#000)}
+.ay-logo{display:flex;align-items:center;gap:12px;color:#FFF;text-decoration:none}
+.ay-logo svg{height:22px;width:auto;display:block}
+.ay-sec{font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#A0A0A0;padding-left:12px;border-left:1px solid #292929;line-height:22px}
+
+/* 9. Нижняя навигация: удобно одной рукой, не перекрывает -- */
+.ayrabar{background:#0A0A0A!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid #292929!important;box-shadow:0 12px 32px rgba(0,0,0,.6)!important;border-radius:24px!important;padding:5px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
+.ayrabar a{color:#707070!important;border-radius:19px!important;font-family:var(--ay-font)!important;font-size:11px!important;font-weight:500!important;min-height:52px!important}
+.ayrabar a.on{background:#FFF!important;color:#000!important}
+body{padding-bottom:var(--ay-nav)!important}
+main,.wrap{padding-bottom:calc(var(--ay-nav) + 24px)!important}
+#rest{bottom:calc(var(--ay-nav) + 6px)!important}
+
+/* 10. Пустое состояние ------------------------------------- */
+.ay-empty{padding:18px 0 6px;text-align:left}
+.ay-empty b{display:block;font-size:16px;font-weight:600;letter-spacing:-.01em;color:#FFF}
+.ay-empty p{margin:4px 0 12px;font-size:14px;line-height:1.4;color:#707070}
+
+/* 11. Узкие экраны (iPhone SE и т.п.) ---------------------- */
+html,body{overflow-x:clip}
+@media (max-width:360px){
+  .head{flex-wrap:wrap;gap:2px 12px}
+  .log{gap:8px}
+  .log .chip{padding:0 8px!important;font-size:12px!important}
+  .seg button{font-size:13px!important;padding:0 2px!important}
+  h1{font-size:26px!important}
+}
+
+/* 12. Движение --------------------------------------------- */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

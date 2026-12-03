@@ -1,6 +1,6 @@
 /* ayra: офлайн-режим для всего приложения */
-const V='ayra-all-v1';
-const CORE=['./','./index.html','./health.html','./train.html','./finance.html','./zxing.min.js','./manifest.json','./apple-touch-icon.png','./icon-192.png','./icon-512.png'];
+const V='ayra-all-v2';
+const CORE=['./','./index.html','./ayra.css','./health.html','./train.html','./finance.html','./zxing.min.js','./manifest.json','./apple-touch-icon.png','./icon-192.png','./icon-512.png'];
 const LIBS=['fonts.googleapis.com','fonts.gstatic.com'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

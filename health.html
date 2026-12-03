@@ -198,11 +198,38 @@ input[type=date]{width:100%;min-height:48px;padding:0 14px;background:var(--soft
 .daybar.past{background:var(--ink);color:var(--bg)}
 .daybar.past>button,.daybar.past .dlab{border-color:rgba(127,127,127,.5)}
 .daybar .dtoday{font-size:13px;padding:0 12px}
+.kv4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin-top:6px}
+.kv4.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kv4 .cap{display:block;font-size:12px;color:#707070}
+.kv4 b{display:block;margin-top:2px;font-size:22px;font-weight:600;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kv4 b small{font-size:12px;color:#707070;font-weight:500;margin-left:3px;letter-spacing:0}
+.kv4 em{display:block;font-style:normal;font-size:12px;color:#A0A0A0}
+#bComp .kv4 b,#bDyn .kv4 b{font-size:17px}
+.wchart{display:block;width:100%;height:90px;margin:16px 0 4px}
+#toBody{margin-top:14px}
+.sltimes{margin-bottom:10px}
+.sltimes input[type=time]{width:100%;min-height:48px;padding:0 14px;font-size:16px;-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;line-height:46px;text-align:left}
+.slgoal{display:flex;align-items:center;gap:6px;font-size:13px;color:#A0A0A0}
+.slgoal input{width:64px;min-height:36px!important;height:36px;padding:0 8px!important;text-align:center;font-size:15px}
+.sltm{display:block;font-size:12px;color:#707070}
+#macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#macros>div{margin:0!important}
+#macros .row{flex-direction:column;align-items:flex-start;gap:2px}
+#macros .row span:first-child{font-size:12px;color:#707070}
+#macros .row .lbl{font-size:14px!important;color:#fff!important;font-weight:600;font-variant-numeric:tabular-nums}
+#macros .bar{height:3px!important;margin-top:6px}
+.wq{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.wq button{flex:1 1 0;min-width:0;height:40px;border:1px solid #292929;border-radius:10px;background:transparent;color:#A0A0A0;font:inherit;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.wq button.on{background:#fff;color:#000;border-color:#fff}
+.wq input{flex:1 1 100%;height:44px!important;min-height:0!important;margin-top:2px;text-align:center}
+.bottle svg{width:72px!important}
 .sc{margin-top:16px}.sc:first-child{margin-top:0}.sch{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px}.sch b{font-weight:600}
 .scb{position:relative;display:flex;gap:3px;height:8px;margin-top:8px}.scb i{display:block;height:100%;background:var(--ink);border-radius:4px}.scb u{position:absolute;top:-5px;width:4px;height:18px;margin-left:-2px;background:var(--ink);border:2px solid var(--card);border-radius:3px;box-sizing:content-box}
 </style>
+<link rel="stylesheet" href="ayra.css">
 </head>
 <body>
+<header class="ay-head"><a class="ay-logo" href="./" aria-label="ayra, на главную"><svg role="img" aria-label="ayra" viewBox="114 44 202 72" fill="currentColor"><path transform="translate(117.03 95.00) scale(0.09583)" d="M262 10Q197 10 144.5 -23.0Q92 -56 61.5 -112.5Q31 -169 31 -239Q31 -310 61.5 -366.5Q92 -423 144.5 -456.5Q197 -490 262 -490Q317 -490 359.5 -466.5Q402 -443 427.0 -402.0Q452 -361 452 -309V-171Q452 -119 427.5 -78.0Q403 -37 360.0 -13.5Q317 10 262 10ZM280 -94Q341 -94 378.5 -135.0Q416 -176 416 -240Q416 -283 399.0 -316.0Q382 -349 351.5 -367.5Q321 -386 280 -386Q240 -386 209.5 -367.5Q179 -349 161.5 -316.0Q144 -283 144 -240Q144 -197 161.5 -164.0Q179 -131 209.5 -112.5Q240 -94 280 -94ZM409 0V-129L428 -246L409 -362V-480H519V0Z M782 5 577 -480H698L838 -124H803L951 -480H1073L850 5ZM639 200 788 -107 850 5 761 200Z M1139 0V-480H1249V0ZM1249 -267 1211 -286Q1211 -377 1251.5 -433.5Q1292 -490 1374 -490Q1410 -490 1439.0 -477.0Q1468 -464 1493 -435L1421 -361Q1408 -375 1392.0 -381.0Q1376 -387 1355 -387Q1309 -387 1279.0 -358.0Q1249 -329 1249 -267Z M1775 10Q1710 10 1657.5 -23.0Q1605 -56 1574.5 -112.5Q1544 -169 1544 -239Q1544 -310 1574.5 -366.5Q1605 -423 1657.5 -456.5Q1710 -490 1775 -490Q1830 -490 1872.5 -466.5Q1915 -443 1940.0 -402.0Q1965 -361 1965 -309V-171Q1965 -119 1940.5 -78.0Q1916 -37 1873.0 -13.5Q1830 10 1775 10ZM1793 -94Q1854 -94 1891.5 -135.0Q1929 -176 1929 -240Q1929 -283 1912.0 -316.0Q1895 -349 1864.5 -367.5Q1834 -386 1793 -386Q1753 -386 1722.5 -367.5Q1692 -349 1674.5 -316.0Q1657 -283 1657 -240Q1657 -197 1674.5 -164.0Q1692 -131 1722.5 -112.5Q1753 -94 1793 -94ZM1922 0V-129L1941 -246L1922 -362V-480H2032V0Z"/></svg><span class="ay-sec">Здоровье</span></a></header>
 <header class="brand"><svg role="img" aria-label="ayra" viewBox="0 6 317.8 110.2" fill="currentColor"><g><rect x="6" y="88" width="88" height="7"/><path stroke="currentColor" d="M13.5 88V50A36.5 36.5 0 0 1 86.5 50V88" fill="none" stroke-width="7"/><path stroke="currentColor" d="M30 88V50A20 20 0 0 1 70 50V88" fill="none" stroke-width="7"/><path stroke="currentColor" d="M41.5 88V52A8.5 8.5 0 0 1 58.5 52V88Z"/></g><path transform="translate(117.03 95.00) scale(0.09583)" d="M262 10Q197 10 144.5 -23.0Q92 -56 61.5 -112.5Q31 -169 31 -239Q31 -310 61.5 -366.5Q92 -423 144.5 -456.5Q197 -490 262 -490Q317 -490 359.5 -466.5Q402 -443 427.0 -402.0Q452 -361 452 -309V-171Q452 -119 427.5 -78.0Q403 -37 360.0 -13.5Q317 10 262 10ZM280 -94Q341 -94 378.5 -135.0Q416 -176 416 -240Q416 -283 399.0 -316.0Q382 -349 351.5 -367.5Q321 -386 280 -386Q240 -386 209.5 -367.5Q179 -349 161.5 -316.0Q144 -283 144 -240Q144 -197 161.5 -164.0Q179 -131 209.5 -112.5Q240 -94 280 -94ZM409 0V-129L428 -246L409 -362V-480H519V0Z M782 5 577 -480H698L838 -124H803L951 -480H1073L850 5ZM639 200 788 -107 850 5 761 200Z M1139 0V-480H1249V0ZM1249 -267 1211 -286Q1211 -377 1251.5 -433.5Q1292 -490 1374 -490Q1410 -490 1439.0 -477.0Q1468 -464 1493 -435L1421 -361Q1408 -375 1392.0 -381.0Q1376 -387 1355 -387Q1309 -387 1279.0 -358.0Q1249 -329 1249 -267Z M1775 10Q1710 10 1657.5 -23.0Q1605 -56 1574.5 -112.5Q1544 -169 1544 -239Q1544 -310 1574.5 -366.5Q1605 -423 1657.5 -456.5Q1710 -490 1775 -490Q1830 -490 1872.5 -466.5Q1915 -443 1940.0 -402.0Q1965 -361 1965 -309V-171Q1965 -119 1940.5 -78.0Q1916 -37 1873.0 -13.5Q1830 10 1775 10ZM1793 -94Q1854 -94 1891.5 -135.0Q1929 -176 1929 -240Q1929 -283 1912.0 -316.0Q1895 -349 1864.5 -367.5Q1834 -386 1793 -386Q1753 -386 1722.5 -367.5Q1692 -349 1674.5 -316.0Q1657 -283 1657 -240Q1657 -197 1674.5 -164.0Q1692 -131 1722.5 -112.5Q1753 -94 1793 -94ZM1922 0V-129L1941 -246L1922 -362V-480H2032V0Z"/></svg><span class="tag">здоровье</span></header>
 <div id="splash" aria-hidden="true"></div>
 <script>
@@ -240,17 +267,40 @@ setTimeout(fin,4200);sp.addEventListener('click',fin);}catch(e){fin()}})();
 <main>
 <section id="home" class="on">
   <h1>Моё тело</h1>
-  <div class="card hero">
-    <p class="lbl">Индекс массы тела</p>
-    <div class="big" id="pBmi">—</div>
-    <p class="lbl" style="margin-top:10px" id="pBmiTxt">Заполните данные ниже и запишите вес</p>
-    <div class="stats"><div><p class="lbl">Возраст</p><b id="pAge">—</b></div><div><p class="lbl">Рост</p><b id="pH">—</b></div><div><p class="lbl">Вес</p><b id="pW">—</b></div></div>
+  <div id="bEmpty" class="card" hidden>
+    <div class="ay-empty"><b>Профиль пока не заполнен</b><p>Укажите пол, дату рождения и рост, а вес запишите во вкладке «Тело». Тогда здесь появятся показатели.</p><button class="btn" type="button" id="bFill">Заполнить профиль</button></div>
   </div>
-  <div class="card">
-    <p class="lbl">Оценка тела</p>
+  <div class="card" id="bMain">
+    <p class="lbl">Основные показатели</p>
+    <div class="kv4">
+      <div><span class="cap">Возраст</span><b id="pAge">—</b></div>
+      <div><span class="cap">Рост</span><b id="pH">—</b></div>
+      <div><span class="cap">Вес</span><b id="pW">—</b></div>
+      <div><span class="cap">ИМТ</span><b id="pBmi">—</b><em id="pBmiTxt"></em></div>
+    </div>
+    <p class="sub" id="pNorm"></p>
+  </div>
+  <div class="card" id="bComp">
+    <p class="lbl">Состав тела</p>
+    <div class="kv4 k3">
+      <div><span class="cap">Талия</span><b id="pWaist">—</b></div>
+      <div><span class="cap">Шея</span><b id="pNeckV">—</b></div>
+      <div><span class="cap">Бёдра</span><b id="pHips">—</b></div>
+    </div>
     <div id="pScales"></div>
   </div>
-  <div class="card">
+  <div class="card" id="bDyn">
+    <p class="lbl">Динамика</p>
+    <div class="kv4 k3">
+      <div><span class="cap">Вес, 30 дн.</span><b id="dW30">—</b></div>
+      <div><span class="cap">Вес, 90 дн.</span><b id="dW90">—</b></div>
+      <div><span class="cap">Талия</span><b id="dWaist">—</b></div>
+    </div>
+    <svg class="wchart" id="wChart" viewBox="0 0 320 90" preserveAspectRatio="none" aria-label="График веса за 90 дней"></svg>
+    <p class="sub" id="wChartN"></p>
+    <button class="btn line" type="button" id="toBody">История измерений</button>
+  </div>
+  <div class="card" id="bForm">
     <p class="lbl">Мои данные</p>
     <div class="g2">
       <div><p class="lbl">Пол</p><select id="pSex"><option value="m">Мужской</option><option value="f">Женский</option></select></div>
@@ -259,7 +309,7 @@ setTimeout(fin,4200);sp.addEventListener('click',fin);}catch(e){fin()}})();
       <div><p class="lbl">Обхват шеи, см</p><input type="number" id="pNeck" inputmode="decimal" placeholder="38"></div>
     </div>
     <button class="btn" id="pSave" style="margin-top:14px">Сохранить</button>
-    <p class="sub" id="pMsg" style="margin-bottom:0">Вес берётся из вкладки «Вес», талия и бёдра из «Замеров». Оценка ориентировочная, это не медицинский диагноз.</p>
+    <p class="sub" id="pMsg" style="margin-bottom:0">Талия и бёдра берутся из замеров во вкладке «Тело». Показатели ориентировочные и не заменяют консультацию врача.</p>
   </div>
 </section>
 
@@ -1016,7 +1066,59 @@ renderWater(); renderWeight(); renderFood(); renderSleep(); renderSteps(); rende
 </script>
 
 <script>
-/* главный экран здоровья: возраст, рост, вес, оценка тела */
+/* вода: быстрые объёмы и свой объём */
+(function(){
+  var sl=document.getElementById('slider');if(!sl)return;
+  var sc=sl.parentNode.querySelector('.scale');sl.step=10;
+  var box=document.createElement('div');box.className='wq';
+  box.innerHTML=[150,250,330,500,750].map(function(v){return '<button type="button" data-ml="'+v+'">'+v+'</button>'}).join('')+'<input id="wManual" type="number" inputmode="numeric" min="10" max="3000" placeholder="своё" aria-label="Свой объём, мл">';
+  (sc||sl).after(box);
+  function set(v){sl.max=Math.max(1000,v);sl.value=v;sl.dispatchEvent(new Event('input'));box.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',+b.dataset.ml===v)})}
+  box.addEventListener('click',function(e){var b=e.target.closest('[data-ml]');if(!b)return;document.getElementById('wManual').value='';set(+b.dataset.ml)});
+  document.getElementById('wManual').addEventListener('input',function(){var v=Math.round(+this.value);if(v>=10&&v<=3000)set(v)});
+  sl.addEventListener('input',function(){var v=+sl.value;box.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',+b.dataset.ml===v)})});
+})();
+</script>
+
+<script>
+/* сон: время засыпания и пробуждения, цель, статистика */
+(function(){
+  var TK='ayra_sleep_t_v1',GK='ayra_sleep_goal_v1';
+  function g(id){return document.getElementById(id)}
+  function gt(){try{return JSON.parse(localStorage.getItem(TK)||'{}')||{}}catch(e){return {}}}
+  function goal(){var v=+localStorage.getItem(GK);return v>=180&&v<=720?v:480}
+  function hm(m){m=Math.round(m);var h=Math.floor(m/60),r=m%60;return h+' ч'+(r?' '+r+' мин':'')}
+  var hEl=g('slH');if(!hEl)return;
+  var grid=hEl.closest('.g2');
+  var box=document.createElement('div');box.className='g2 sltimes';
+  box.innerHTML='<div><p class="lbl">Лёг спать</p><input type="time" id="slBed"></div><div><p class="lbl">Проснулся</p><input type="time" id="slWake"></div>';
+  grid.parentNode.insertBefore(box,grid);
+  var hint=document.createElement('p');hint.className='sub';hint.id='slHint';hint.textContent='Укажите время, и продолжительность посчитается сама. Или впишите часы и минуты вручную.';
+  grid.after(hint);
+  function calc(){var b=g('slBed').value,w=g('slWake').value;if(!b||!w)return;var bm=+b.slice(0,2)*60+ +b.slice(3),wm=+w.slice(0,2)*60+ +w.slice(3),d=wm-bm;if(d<=0)d+=1440;g('slH').value=Math.floor(d/60);g('slM').value=d%60;g('slHint').textContent='Получилось '+hm(d)+'.'}
+  g('slBed').onchange=calc;g('slWake').onchange=calc;
+  g('slSave').addEventListener('click',function(){var b=g('slBed').value,w=g('slWake').value,t=gt();if(b&&w)t[key()]={b:b,w:w};else delete t[key()];try{localStorage.setItem(TK,JSON.stringify(t))}catch(e){}},true);
+  /* карточка статистики */
+  var chartCard=g('slChart').closest('.card');
+  var st=document.createElement('div');st.className='card';st.innerHTML='<div class="row" style="justify-content:space-between;align-items:center"><p class="lbl" style="margin:0">Статистика</p><label class="slgoal">цель <input type="number" id="slGoal" inputmode="decimal" min="3" max="12" step="0.5"> ч</label></div><div class="stats" id="slStats" style="margin-top:12px"></div><p class="sub" id="slStatsN"></p>';
+  chartCard.parentNode.insertBefore(st,chartCard);
+  g('slGoal').value=goal()/60;
+  g('slGoal').onchange=function(){var v=Math.round(+String(this.value).replace(',','.')*60);if(v>=180&&v<=720){localStorage.setItem(GK,v);aug()}};
+  function avg(days){var s=0,c=0;for(var i=0;i<days;i++){var d=new Date();d.setDate(d.getDate()-i);var v=S.sleep[key(d)];if(v!=null){s+=v;c++}}return c?{a:s/c,c:c}:null}
+  function aug(){
+    var a7=avg(7),a30=avg(30),G=goal(),ks=Object.keys(S.sleep||{}),last30=ks.filter(function(k){return k>=key(new Date(Date.now()-29*864e5))}),ok=last30.filter(function(k){return S.sleep[k]>=G}).length;
+    g('slStats').innerHTML='<div><p class="lbl">Среднее, 7 дн.</p><b>'+(a7?hm(a7.a):'—')+'</b></div><div><p class="lbl">Среднее, 30 дн.</p><b>'+(a30?hm(a30.a):'—')+'</b></div><div><p class="lbl">Ночей по цели</p><b>'+(last30.length?ok+' из '+last30.length:'—')+'</b></div>';
+    g('slStatsN').textContent=last30.length?'За последние 30 дней записано ночей: '+last30.length+'.':'Записей пока нет. Добавьте первую ночь выше.';
+    var t=gt();document.querySelectorAll('#slList .log').forEach(function(row){var b=row.querySelector('.x');if(!b)return;var k=b.dataset.k,tt=t[k];if(tt&&!row.querySelector('.sltm')){var s=document.createElement('span');s.className='sltm';s.textContent=tt.b+'–'+tt.w;row.children[0].appendChild(s)}});
+    var cur=t[key()];g('slBed').value=cur?cur.b:'';g('slWake').value=cur?cur.w:'';
+  }
+  var orig=window.renderSleep;window.renderSleep=function(){orig&&orig();aug()};
+  aug();
+})();
+</script>
+
+<script>
+/* «Моё тело»: основные показатели · состав тела · динамика */
 (function(){
   var ME='ayra_me_v1';
   function me(){try{return JSON.parse(localStorage.getItem(ME)||'{}')||{}}catch(e){return {}}}
@@ -1024,43 +1126,50 @@ renderWater(); renderWeight(); renderFood(); renderSleep(); renderSteps(); rende
   function g(id){return document.getElementById(id)}
   function n(v){var x=parseFloat(String(v==null?'':v).replace(',','.'));return isFinite(x)?x:0}
   function f1(x){return (Math.round(x*10)/10).toString().replace('.',',')}
-  function lastOf(map,field){if(!map)return 0;var ks=Object.keys(map).sort();for(var i=ks.length-1;i>=0;i--){var v=field?(map[ks[i]]||{})[field]:map[ks[i]];if(n(v)>0)return n(v)}return 0}
+  function sg(x,u){return x===0?'без изменений':(x>0?'+':'−')+f1(Math.abs(x))+' '+u}
+  function series(map,field){if(!map)return [];return Object.keys(map).sort().map(function(k){return [k,field?n((map[k]||{})[field]):n(map[k])]}).filter(function(p){return p[1]>0})}
+  function lastV(a){return a.length?a[a.length-1][1]:0}
+  function since(a,days){var from=key(new Date(Date.now()-days*864e5));return a.filter(function(p){return p[0]>=from})}
   function age(b){if(!b)return 0;var d=new Date(b+'T00:00:00'),t=new Date(),a=t.getFullYear()-d.getFullYear();if(t.getMonth()<d.getMonth()||(t.getMonth()===d.getMonth()&&t.getDate()<d.getDate()))a--;return a>0&&a<120?a:0}
   function years(a){var m=a%10,h=a%100;return a+' '+(m===1&&h!==11?'год':m>=2&&m<=4&&(h<12||h>14)?'года':'лет')}
   function scale(title,val,txt,min,max,segs,v){
-    var pos=Math.max(0,Math.min(100,(v-min)/(max-min)*100)),w=0;
-    var bars=segs.map(function(s,i){var from=Math.max(min,i?segs[i-1][0]:min),to=Math.min(max,s[0]);var width=(to-from)/(max-min)*100;w+=width;return '<i style="width:'+width+'%;opacity:'+(0.25+0.25*(i%4))+'"></i>'}).join('');
+    var pos=Math.max(0,Math.min(100,(v-min)/(max-min)*100));
+    var bars=segs.map(function(s,i){var from=Math.max(min,i?segs[i-1][0]:min),to=Math.min(max,s[0]);return '<i style="width:'+((to-from)/(max-min)*100)+'%;opacity:'+(0.22+0.2*i)+'"></i>'}).join('');
     return '<div class="sc"><div class="sch"><span>'+title+'</span><b>'+val+'</b></div><div class="scb">'+bars+'<u style="left:'+pos+'%"></u></div><p class="sub" style="margin:6px 0 0">'+txt+'</p></div>';
   }
   function render(){
-    var p=me(),H=n(p.height),W=lastOf(typeof S!=='undefined'&&S.weight),A=age(p.birth);
-    var waist=lastOf(S&&S.meas,'waist'),hips=lastOf(S&&S.meas,'hips'),neck=n(p.neck);
-    g('pAge').textContent=A?years(A):'—';g('pH').textContent=H?Math.round(H)+' см':'—';g('pW').textContent=W?f1(W)+' кг':'—';
+    var p=me(),H=n(p.height),A=age(p.birth),ws=series(typeof S!=='undefined'&&S.weight),W=lastV(ws);
+    var wa=series(S&&S.meas,'waist'),hi=series(S&&S.meas,'hips'),waist=lastV(wa),hips=lastV(hi),neck=n(p.neck);
+    var empty=!H&&!W&&!A;
+    g('bEmpty').hidden=!empty;['bMain','bComp','bDyn'].forEach(function(id){g(id).hidden=empty});
+    g('pAge').textContent=A?years(A):'—';g('pH').innerHTML=H?Math.round(H)+'<small>см</small>':'—';g('pW').innerHTML=W?f1(W)+'<small>кг</small>':'—';
+    if(H&&W){var bmi=W/Math.pow(H/100,2);g('pBmi').textContent=f1(bmi);g('pBmiTxt').textContent=bmi<18.5?'ниже нормы':bmi<25?'в норме':bmi<30?'выше нормы':'значительно выше';
+      g('pNorm').textContent='Вес в диапазоне нормального ИМТ при вашем росте: '+Math.round(18.5*Math.pow(H/100,2))+'–'+Math.round(24.9*Math.pow(H/100,2))+' кг.';}
+    else{g('pBmi').textContent='—';g('pBmiTxt').textContent='';g('pNorm').textContent=!H?'Укажите рост в «Моих данных».':'Запишите вес во вкладке «Тело».'}
+    g('pWaist').innerHTML=waist?f1(waist)+'<small>см</small>':'—';g('pNeckV').innerHTML=neck?f1(neck)+'<small>см</small>':'—';g('pHips').innerHTML=hips?f1(hips)+'<small>см</small>':'—';
     var out='';
-    if(H&&W){
-      var bmi=W/Math.pow(H/100,2),cat=bmi<18.5?'недостаток веса':bmi<25?'норма':bmi<30?'избыточный вес':'ожирение';
-      g('pBmi').innerHTML=f1(bmi)+'<small>'+cat+'</small>';
-      var lo=18.5*Math.pow(H/100,2),hi=24.9*Math.pow(H/100,2);
-      g('pBmiTxt').textContent='Нормальный вес при вашем росте: '+Math.round(lo)+'–'+Math.round(hi)+' кг';
-      out+=scale('Индекс массы тела',f1(bmi),cat,15,40,[[18.5],[25],[30],[40]],bmi);
-    }else{g('pBmi').textContent='—';g('pBmiTxt').textContent='Укажите рост ниже и запишите вес во вкладке «Вес»'}
     if(H&&waist&&neck&&(p.sex!=='f'||hips)){
       var bf=p.sex==='f'?495/(1.29579-0.35004*Math.log10(waist+hips-neck)+0.221*Math.log10(H))-450:495/(1.0324-0.19077*Math.log10(waist-neck)+0.15456*Math.log10(H))-450;
-      if(isFinite(bf)&&bf>2&&bf<60){
-        var c=p.sex==='f'?[[14,'очень мало'],[21,'спортивная форма'],[25,'хорошая форма'],[32,'средний уровень'],[50,'много']]:[[6,'очень мало'],[14,'спортивная форма'],[18,'хорошая форма'],[25,'средний уровень'],[45,'много']];
+      if(isFinite(bf)&&bf>2&&bf<60){var c=p.sex==='f'?[[14,'очень мало'],[21,'спортивный уровень'],[25,'хороший уровень'],[32,'средний уровень'],[50,'выше среднего']]:[[6,'очень мало'],[14,'спортивный уровень'],[18,'хороший уровень'],[25,'средний уровень'],[45,'выше среднего']];
         var lab=c.filter(function(x){return bf<x[0]})[0]||c[c.length-1];
-        out+=scale('Процент жира',f1(bf)+'%',lab[1]+' · примерная оценка по обхватам',3,p.sex==='f'?50:45,c,bf);
-      }
-    }else out+='<p class="sub" style="margin:10px 0 0">Процент жира: укажите обхват шеи'+(p.sex==='f'?', а в «Замерах» талию и бёдра.':' и запишите талию в «Замерах».')+'</p>';
-    if(H&&waist){
-      var r=waist/H,rl=r<0.4?'ниже обычного':r<0.5?'норма':r<0.6?'повышенный риск для здоровья':'высокий риск для здоровья';
-      out+=scale('Талия к росту',(Math.round(r*100)/100).toString().replace('.',','),rl,0.3,0.7,[[0.4],[0.5],[0.6],[0.7]],r);
-    }
-    if(H&&W&&A){var bmr=10*W+6.25*H-5*A+(p.sex==='f'?-161:5);out+='<p class="sub" style="margin:14px 0 0">Обмен веществ в покое ≈ '+Math.round(bmr)+' ккал в день</p>'}
-    g('pScales').innerHTML=out||'<p class="empty">Заполните данные ниже, и здесь появится оценка.</p>';
+        out+=scale('Процент жира',f1(bf)+'%',lab[1]+' · оценка по обхватам (формула ВМС США)',3,p.sex==='f'?50:45,c,bf);}
+    }else out+='<p class="sub" style="margin:14px 0 0">Для оценки процента жира нужны обхват шеи'+(p.sex==='f'?', талии и бёдер.':' и талии.')+'</p>';
+    if(H&&waist){var r=waist/H;out+=scale('Талия к росту',(Math.round(r*100)/100).toString().replace('.',','),r<0.4?'ниже обычного':r<0.5?'в пределах нормы':r<0.6?'выше нормы':'значительно выше нормы',0.3,0.7,[[0.4],[0.5],[0.6],[0.7]],r)}
+    g('pScales').innerHTML=out;
+    var w30=since(ws,30),w90=since(ws,90),wa90=wa;
+    g('dW30').textContent=w30.length>1?sg(lastV(w30)-w30[0][1],'кг'):'—';
+    g('dW90').textContent=w90.length>1?sg(lastV(w90)-w90[0][1],'кг'):'—';
+    g('dWaist').textContent=wa90.length>1?sg(lastV(wa90)-wa90[0][1],'см'):'—';
+    if(w90.length>1){var lo=Math.min.apply(null,w90.map(function(p){return p[1]})),hi2=Math.max.apply(null,w90.map(function(p){return p[1]})),rg=hi2-lo||1,t0=new Date(w90[0][0]).getTime(),t1=new Date(w90[w90.length-1][0]).getTime(),tr=t1-t0||1;
+      var pts=w90.map(function(p){return ((new Date(p[0]).getTime()-t0)/tr*316+2).toFixed(1)+','+(82-(p[1]-lo)/rg*72).toFixed(1)}).join(' ');
+      g('wChart').innerHTML='<line x1="0" x2="320" y1="86" y2="86" stroke="#292929"/><polyline points="'+pts+'" fill="none" stroke="#fff" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>';
+      g('wChart').style.display='';g('wChartN').textContent='Вес за 90 дней: от '+f1(lo)+' до '+f1(hi2)+' кг · записей '+w90.length;}
+    else{g('wChart').style.display='none';g('wChartN').textContent='График появится после двух записей веса.'}
   }
   var p=me();g('pSex').value=p.sex||'m';g('pBirth').value=p.birth||'';g('pHeight').value=p.height||'';g('pNeck').value=p.neck||'';
   g('pSave').onclick=function(){var o=me();o.sex=g('pSex').value;o.birth=g('pBirth').value;o.height=n(g('pHeight').value)||'';o.neck=n(g('pNeck').value)||'';setMe(o);render();g('pMsg').textContent='Сохранено.'};
+  g('bFill').onclick=function(){g('bForm').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(function(){g('pHeight').focus()},400)};
+  g('toBody').onclick=function(){var b=document.querySelector('nav button[data-t="weight"]');if(b)b.click()};
   render();
   document.querySelectorAll('nav button').forEach(function(b){b.addEventListener('click',function(){if(b.dataset.t==='home')render()})});
 })();
