@@ -155,6 +155,21 @@ input[type=month]::-webkit-date-and-time-value{text-align:left;margin:0}
 .hb i{display:block;height:100%;border-radius:3px;background:#fff}
 .hb u{position:absolute;top:-4px;width:2px;height:14px;background:#A0A0A0;margin-left:-1px}
 .hrow .sub{margin:6px 0 0;font-size:12px}
+.fc{display:flex;flex-direction:column;gap:2px}
+.fc b{font-size:30px;font-weight:600;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.pcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:6px}
+.pcal .wd{font-size:11px;color:var(--faint,#707070);text-align:center;padding-bottom:4px}
+.dc{min-height:44px;border-radius:10px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#0A0A0A;border:1px solid #1D1D1D}
+.dc b{font-size:13px;font-weight:500;color:#707070}
+.dc i{font-style:normal;font-size:10px;font-weight:600;white-space:nowrap}
+.dc.due{background:#fff;border-color:#fff}.dc.due b,.dc.due i{color:#000}
+.dc.pd{background:#1D1D1D}.dc.pd b,.dc.pd i{color:#A0A0A0}
+.dc.late{outline:2px solid #fff;outline-offset:1px}
+.dc.td{border-color:#fff}
+.dc.td b{color:#fff}
+.dc.due.td b{color:#000}
+.htip{position:absolute;top:0;width:130px;text-align:center;font-size:12px;font-weight:600;background:#fff;color:#000;border-radius:8px;padding:4px 6px;pointer-events:none}
+.hfig svg{touch-action:pan-y}
 .presets{display:flex;flex-wrap:wrap;gap:6px}
 .chip{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:18px;background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
 .chip.on{background:var(--pill);color:var(--pillink);border-color:var(--pill)}
@@ -395,6 +410,10 @@ var rm=function(){if(sp.parentNode)sp.parentNode.removeChild(sp)};setTimeout(rm,
       <div class="stats" id="buStats"></div>
     </div>
     <div class="seg bseg" id="bSeg"><button type="button" class="on" data-v="ov">Обзор</button><button type="button" data-v="sp">Траты</button><button type="button" data-v="pay">Платежи</button><button type="button" data-v="plan">План</button></div>
+    <div class="card" data-bseg="ov">
+      <p class="head"><span>Прогноз до конца месяца</span></p>
+      <div id="fcast"></div>
+    </div>
     <form class="card" data-bseg="sp" id="sForm">
       <p class="head"><span>Записать трату</span></p>
       <div class="g2">
@@ -425,6 +444,11 @@ var rm=function(){if(sp.parentNode)sp.parentNode.removeChild(sp)};setTimeout(rm,
     <div class="card" data-bseg="ov">
       <p class="head"><span>История бюджета</span><span class="sub" style="margin:0;font-weight:400">6 месяцев</span></p>
       <div id="bHist"></div>
+    </div>
+    <div class="card" data-bseg="pay">
+      <p class="head"><span>Календарь платежей</span><span class="sub" id="pcMon" style="margin:0;font-weight:400"></span></p>
+      <div class="pcal" id="pCal"></div>
+      <p class="sub" id="pCalN"></p>
     </div>
     <div class="card" data-bseg="pay">
       <p class="head"><span id="buPayHead">Платежи месяца</span><span id="buLeft"></span></p>
@@ -832,7 +856,7 @@ function rGoals(){
     else if(g.dl){const [y,m]=g.dl.split('-').map(Number),ml=(y-now.getFullYear())*12+(m-1-now.getMonth());
       plan=ml>0?'к '+MONG[m-1]+' '+y+' · откладывать ≈ '+rub(left/ml)+' в месяц':ml===0?'срок в этом месяце · осталось '+rub(left):'срок прошёл';}
     else plan='осталось '+rub(left);
-    return `<div class="log"><div>${esc(g.name)}<p class="sub">${pct(v,t)}% из ${rub(t)} · ${plan}</p><div class="bar"><i style="width:${t?Math.min(100,v/t*100):0}%"></i></div></div>${edVal('goals',g.id,'saved',g.saved,rub(v))}${delBtn('goals',g.id)}</div>`}).join('')
+    return `<div class="log"><div>${esc(g.name)}<p class="sub">собрано ${rub(v)} из ${rub(t)} · ${pct(v,t)}%</p><p class="sub" style="margin-top:0">${plan}</p><div class="bar"><i style="width:${t?Math.min(100,v/t*100):0}%"></i></div></div>${edVal('goals',g.id,'saved',g.saved,rub(v))}${delBtn('goals',g.id)}</div>`}).join('')
     ||'<p class="empty">Поставьте цель: подушка безопасности, отпуск, новый телефон.</p>';
 }
 $('gForm').onsubmit=e=>{e.preventDefault();
@@ -865,6 +889,32 @@ function rBHist(){
   if(!rows.length){$('bHist').innerHTML='<div class="ay-empty"><b>История появится со временем</b><p>Записывайте траты и составляйте план — здесь будет видно, как месяц за месяцем меняются расходы на жизнь.</p></div>';return}
   const mx=Math.max(1,...rows.map(r=>Math.max(r.sp,r.pl)));
   $('bHist').innerHTML=rows.map(r=>`<div class="hrow"><div class="hm"><span>${r.m}${r.cur?' · идёт':''}</span><b>${rub(r.sp)}</b></div><div class="hb"><i style="width:${r.sp/mx*100}%"></i>${r.pl?`<u style="left:${r.pl/mx*100}%"></u>`:''}</div><p class="sub">${r.pl?(r.sp>r.pl?'больше плана на '+rub(r.sp-r.pl):'в рамках плана, запас '+rub(r.pl-r.sp)):'план не составлялся'}</p></div>`).join('')+'<p class="sub">Полоса — траты на жизнь, вертикальная черта — план месяца.</p>';
+}
+
+/* ПРОГНОЗ ДО КОНЦА МЕСЯЦА */
+function rFcast(){
+  const now=new Date(),mk=dkey(now).slice(0,7),dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),day=now.getDate(),left=dim-day;
+  const inc=planInc(mk),save=planSave(mk),obl=sum(S.exp,e=>num(e.amount))+sum(S.debts,d=>num(d.pay));
+  const spent=sum(S.spend.filter(x=>x.date.slice(0,7)===mk),x=>num(x.amt));
+  if(!inc){$('fcast').innerHTML='<div class="ay-empty"><b>Нужен доход за месяц</b><p>Впишите доход во вкладке «План» — тогда появится прогноз остатка.</p></div>';return}
+  if(day<3||!spent){$('fcast').innerHTML='<div class="ay-empty"><b>Пока мало данных</b><p>Прогноз появится, когда в этом месяце будут записаны траты хотя бы за несколько дней.</p></div>';return}
+  const pace=spent/day,proj=spent+pace*left,rest=inc-obl-save-proj;
+  $('fcast').innerHTML=`<div class="fc"><span class="cap">${rest>=0?'Останется к концу месяца':'Не хватит к концу месяца'}</span><b>≈ ${rub(Math.abs(rest))}</b></div>
+    <div class="stats"><div><p class="lbl">Темп трат</p><b>${rub(pace)}/день</b></div><div><p class="lbl">Потрачено</p><b>${rub(spent)}</b></div><div><p class="lbl">Ещё по темпу</p><b>${rub(pace*left)}</b></div></div>
+    <p class="sub">Расчёт: доход ${rub(inc)} − платежи ${rub(obl)}${save?' − отложить '+rub(save):''} − траты на жизнь при нынешнем темпе. Это оценка, а не точная сумма.</p>`;
+}
+/* КАЛЕНДАРЬ ПЛАТЕЖЕЙ */
+function rPCal(){
+  const now=new Date(),y=now.getFullYear(),m=now.getMonth(),dim=new Date(y,m+1,0).getDate(),first=(new Date(y,m,1).getDay()+6)%7,ym=y+'-'+(m+1);
+  const items=[...S.exp.map(e=>({n:e.name,a:num(e.amount),day:e.day,p:e.paid})),...S.debts.filter(d=>num(d.pay)>0).map(d=>({n:d.name,a:num(d.pay),day:d.day,p:d.paid}))].filter(i=>i.day);
+  const byDay={};items.forEach(i=>{const d=Math.min(i.day,dim);(byDay[d]=byDay[d]||[]).push(i)});
+  $('pcMon').textContent=MONN[m].toLowerCase()+' '+y;
+  let h=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>`<span class="wd">${d}</span>`).join('')+'<span></span>'.repeat(first);
+  for(let d=1;d<=dim;d++){const L=byDay[d]||[],paid=L.length&&L.every(i=>i.p===ym),sumD=sum(L,i=>i.a);
+    h+=`<span class="dc${d===now.getDate()?' td':''}${L.length?(paid?' pd':' due'):''}${L.length&&!paid&&d<now.getDate()?' late':''}" ${L.length?`title="${esc(L.map(i=>i.n).join(', '))}"`:''}><b>${d}</b>${L.length?`<i>${short(sumD)}</i>`:''}</span>`}
+  $('pCal').innerHTML=h;
+  const unpaid=items.filter(i=>i.p!==ym);
+  $('pCalN').textContent=items.length?'Белым — к оплате, серым — оплачено. '+(unpaid.length?'Осталось оплатить: '+unpaid.length:'Всё оплачено')+'.':'Добавьте обязательные платежи ниже — они появятся в календаре.';
 }
 
 /* ПЛАН БЮДЖЕТА НА МЕСЯЦ */
@@ -1009,7 +1059,14 @@ function drawHist(){
   const today=last.k===dkey(new Date())?'сегодня':dShow(last.k).slice(0,5);
   if(pts.length>1)g+=`<text x="${L}" y="${H-4}">${dShow(pts[0].k).slice(0,5)}</text>`;
   g+=`<text x="${W-R}" y="${H-4}" text-anchor="end">${today}</text>`;
-  el.innerHTML=`<svg role="img" aria-label="График истории капитала">${g}</svg>`;
+  el.innerHTML=`<svg role="img" aria-label="График истории капитала">${g}<g id="hCur" style="display:none"><line id="hCl" y1="${T}" y2="${H-B}" stroke="#A0A0A0" stroke-dasharray="3 3"/><circle id="hCc" r="5" fill="#fff" stroke="#000" stroke-width="2"/></g></svg><div class="htip" id="hTip" hidden></div>`;
+  const svg=el.querySelector('svg');
+  const show=ev=>{const r=el.getBoundingClientRect(),x=(ev.touches?ev.touches[0].clientX:ev.clientX)-r.left;let best=pts[0],bd=1e9;pts.forEach(p=>{const d=Math.abs(X(p.t)-x);if(d<bd){bd=d;best=p}});
+    const cx=X(best.t),cy=Y(best.v);$('hCur').style.display='';$('hCl').setAttribute('x1',cx);$('hCl').setAttribute('x2',cx);$('hCc').setAttribute('cx',cx);$('hCc').setAttribute('cy',cy);
+    const tip=$('hTip');tip.hidden=false;tip.textContent=dShow(best.k).slice(0,5)+' · '+rub(best.v);tip.style.left=Math.max(0,Math.min(W-130,cx-65))+'px'};
+  svg.addEventListener('pointerdown',show);svg.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')show(e)});
+  svg.addEventListener('touchmove',e=>{show(e)},{passive:true});
+  el.addEventListener('pointerleave',()=>{$('hCur').style.display='none';$('hTip').hidden=true});
 }
 function rHist(){
   const pts=histPts(),n=pts.length,all=Object.keys(S.hist||{}).sort();
@@ -1030,7 +1087,7 @@ chipGroup('hPeriod',v=>hP=v);
 
 function render(keepRates){
   recordHist();
-  rSum();rHist();rDash();rStruct();rBHist();rGoals();rBank();rDebt();rBud();rPlan();rMonth();rCry();
+  rSum();rHist();rDash();rStruct();rBHist();rGoals();rBank();rDebt();rBud();rFcast();rPCal();rPlan();rMonth();rCry();
   if(!keepRates)R.forEach(r=>{$('r-'+r.k).value=S.rates[r.k]??''});
   save();
   const e=$('ein');if(e){e.focus();e.select()}
@@ -1106,7 +1163,21 @@ document.addEventListener('keydown',e=>{if(e.target.id==='ein'){if(e.key==='Ente
 
 /* копия */
 $('bkShow').onclick=()=>{$('backup').value=JSON.stringify(S);$('backup').focus();$('backup').select();$('bkMsg').textContent='Текст выделен. Скопируйте его и сохраните в Заметках.'};
-$('bkLoad').onclick=()=>{try{const d=JSON.parse($('backup').value);if(!Array.isArray(d.banks))throw 0;S=d;['debts','crypto','inc','exp','spend','lims','goals'].forEach(k=>S[k]=S[k]||[]);S.rates=S.rates||{};S.chg=S.chg||{};S.src=S.src||{};render();$('bkMsg').textContent='Копия загружена.'}catch(e){$('bkMsg').textContent='Не получилось прочитать копию. Проверьте, что текст вставлен целиком.'}};
+let bkPend=null;
+$('bkLoad').onclick=()=>{
+  const btn=$('bkLoad');
+  if(bkPend){
+    try{localStorage.setItem(KEY+'-prev',JSON.stringify(S))}catch(e){}
+    S=bkPend;bkPend=null;norm();render();btn.textContent='Загрузить';
+    $('bkMsg').innerHTML='Копия загружена. Прежние данные сохранены на телефоне: <button type="button" class="lk" id="bkUndo">Вернуть как было</button>';
+    $('bkUndo').onclick=()=>{try{const p=JSON.parse(localStorage.getItem(KEY+'-prev'));if(p&&Array.isArray(p.banks)){S=p;norm();render();$('bkMsg').textContent='Прежние данные возвращены.'}}catch(e){$('bkMsg').textContent='Не удалось вернуть прежние данные.'}};
+    return}
+  let d;try{d=JSON.parse($('backup').value)}catch(e){$('bkMsg').textContent='Не получилось прочитать копию. Проверьте, что текст вставлен целиком.';return}
+  if(d&&d.app==='ayra'&&d.data&&d.data['ayra-finance-v2'])d=d.data['ayra-finance-v2'];
+  if(!d||!Array.isArray(d.banks)){$('bkMsg').textContent='Это не копия финансов: в ней нет счетов. Ничего не изменено.';return}
+  bkPend=d;btn.textContent='Подтвердить замену';
+  $('bkMsg').textContent='В копии: счетов '+d.banks.length+', долгов '+(d.debts||[]).length+', кошельков '+(d.crypto||[]).length+', трат '+(d.spend||[]).length+'. Текущие финансы будут заменены. Нажмите «Подтвердить замену».';
+};
 $('clear').onclick=e=>{const b=e.currentTarget;
   if(b.dataset.ok){S.banks=[];S.debts=[];S.crypto=[];delete b.dataset.ok;b.textContent='Удалить все данные';render();$('bkMsg').textContent='Все данные удалены.'}
   else{b.dataset.ok=1;b.textContent='Нажмите ещё раз для подтверждения';setTimeout(()=>{if(b.dataset.ok){delete b.dataset.ok;b.textContent='Удалить все данные'}},3000)}};
@@ -1114,6 +1185,7 @@ $('clear').onclick=e=>{const b=e.currentTarget;
 /* обновление из интернета (работает на своём хостинге) */
 async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
 const hm=()=>new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+const stamp=()=>{const d=new Date();return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+' в '+hm()};
 async function refresh(){
   $('status').textContent='Обновляю…';const res=[];
   try{const d=await getJSON('https://www.cbr-xml-daily.ru/daily_json.js');
@@ -1122,12 +1194,12 @@ async function refresh(){
   try{const ids={USDT:'tether',TON:'the-open-network',BTC:'bitcoin',ETH:'ethereum',OKB:'okb'};
     const d=await getJSON('https://api.coingecko.com/api/v3/simple/price?ids='+Object.values(ids).join(',')+'&vs_currencies=rub&include_24hr_change=true');
     Object.keys(ids).forEach(k=>{const v=d[ids[k]];if(v&&v.rub){S.rates[k]=v.rub;S.chg[k]=v.rub_24h_change??null}});
-    S.src.cr='CoinGecko, обновлено в '+hm()+'. Изменение за 24 ч.';res.push(1)}catch(e){res.push(0)}
+    S.src.cr='CoinGecko, обновлено '+stamp()+'. Изменение за 24 ч.';res.push(1)}catch(e){res.push(0)}
   try{const usd=rate('USD'),oz=31.1035,lb=0.45359237;
     const [au,ag,pd,cu]=await Promise.all(['XAU','XAG','XPD','HG'].map(s=>getJSON('https://api.gold-api.com/price/'+s)));
     S.rates.XAU=au.price*usd/oz;S.rates.XAG=ag.price*usd/oz;S.rates.XPD=pd.price*usd/oz;S.rates.XCU=cu.price/lb*usd;
     ['XAU','XAG','XPD','XCU'].forEach(k=>delete S.chg[k]);
-    S.src.mt='Мировые биржевые цены (gold-api.com) в пересчёте по курсу ЦБ, '+hm()+'.';res.push(1)}catch(e){res.push(0)}
+    S.src.mt='Мировые биржевые цены (gold-api.com) в пересчёте по курсу ЦБ, обновлено '+stamp()+'.';res.push(1)}catch(e){res.push(0)}
   for(const c of S.crypto.filter(x=>x.kind==='ton')){
     try{const a=encodeURIComponent(c.address);
       const acc=await getJSON('https://tonapi.io/v2/accounts/'+a);
@@ -1213,6 +1285,8 @@ window.__app={key:KEY,hadLocal,get:()=>S,
   empty:()=>({rates:{...S.rates},chg:{...S.chg},src:{...S.src},banks:[],debts:[],crypto:[],inc:[],exp:[],spend:[],lims:[],goals:[]})};
 render();
 booted=true;
+/* переход по ссылкам с главного экрана: #spend — сразу к записи траты */
+if(location.hash==='#spend'){setTimeout(()=>{const b=document.querySelector('nav button[data-t="bud"]');if(b)b.click();const sb=document.querySelector('#bSeg button[data-v="sp"]');if(sb)sb.click();setTimeout(()=>{$('sForm').scrollIntoView({block:'start'});window.scrollBy(0,-60);$('s-amount').focus()},250)},50)}
 }
 </script>
 <script>

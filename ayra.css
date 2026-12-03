@@ -131,6 +131,10 @@ h3{font-size:17px!important;font-weight:600!important;letter-spacing:-.015em!imp
 .day{border-radius:12px!important;background:#0A0A0A}
 .day.today{box-shadow:inset 0 0 0 1px #fff!important}
 
+/* 11a. Клавиатура: пока поле в фокусе, нижняя панель прячется */
+body:has(input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=file]):focus,textarea:focus,select:focus) .ayrabar{opacity:0;pointer-events:none;transform:translate(-50%,120%)!important}
+.ayrabar{transition:opacity .2s ease,transform .25s ease}
+
 /* 12. Узкие экраны (iPhone SE и т.п.) ---------------------- */
 html,body{overflow-x:clip}
 @media (max-width:360px){

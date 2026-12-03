@@ -68,6 +68,29 @@ main{max-width:560px;margin:0 auto;padding:20px max(20px,env(safe-area-inset-rig
 .wk .on i{background:#fff;border-color:#fff}
 .wk .now{color:#fff}
 .fit .btn{display:flex;align-items:center;justify-content:center;margin-top:16px}
+/* быстрые действия */
+.qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.qa a,.qa button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:68px;padding:8px 4px;border:1px solid #1D1D1D;border-radius:14px;background:#0A0A0A;color:#fff;font:inherit;font-size:12px;font-weight:500;cursor:pointer}
+.qa svg{width:22px;height:22px}
+.qa a:active,.qa button:active{background:#fff;color:#000}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translate(-50%,-20px);z-index:70;margin:0;padding:10px 16px;border-radius:12px;background:#fff;color:#000;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+main>.toast{animation:none!important}
+/* цели дня */
+.rings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ring{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
+.ring svg{width:52px;height:52px;margin-bottom:4px}
+.ring .rn{font-size:11px;color:#707070}
+.ring b{font-size:13px;font-weight:600;white-space:nowrap;letter-spacing:-.01em}
+.ring em{font-style:normal;font-size:11px;color:#707070;white-space:nowrap}
+.wline{display:flex;align-items:baseline;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid #292929;font-size:14px}
+.wline span{color:#A0A0A0}.wline b{font-weight:600}.wline em{font-style:normal;color:#707070;font-size:13px;margin-left:auto}
+#blocks{display:flex;flex-direction:column;gap:12px}
+#blocks>section{display:flex;flex-direction:column;gap:12px}
+.ordr{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #1D1D1D}
+.ordr span{flex:1;font-size:15px}
+.ordr button{width:44px;height:40px;border:1px solid #292929;border-radius:10px;background:#111;color:#fff;font-size:18px}
+.ordr button:disabled{opacity:.25}
 /* документы — компактно и ниже по иерархии */
 .dact{display:flex;gap:6px;align-items:center}
 .dact .sub{margin:0;font-size:12px;font-weight:400;letter-spacing:0;color:#707070}
@@ -144,8 +167,26 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
     <span id="meName" hidden></span>
   </section>
 
-  <section class="todo" id="todo" aria-label="Что сделать сегодня"></section>
+  <div class="qa" aria-label="Быстрые действия">
+    <button type="button" id="qWater"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg><span>+250 мл</span></button>
+    <a href="finance.html#spend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 20h16M6 16h11M5 12h11M8 8h11"/></svg><span>Трата</span></a>
+    <a href="health.html#weight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9.5a4 4 0 0 1 6 0M12 12l1.5-2"/></svg><span>Вес</span></a>
+    <a href="train.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/></svg><span>Тренировка</span></a>
+  </div>
+  <p class="toast" id="hubToast" role="status"></p>
 
+  <section class="todo" id="todo" aria-label="Требует внимания"></section>
+
+  <div id="blocks">
+  <section data-blk="today">
+    <div class="sect"><span>Цели дня</span><span class="more" id="gCount"></span></div>
+    <div class="card goals">
+      <div class="rings" id="rings"></div>
+      <a class="wline" href="health.html#weight"><span>Вес</span><b id="hW">—</b><em id="hSub"></em></a>
+    </div>
+  </section>
+
+  <section data-blk="fin">
   <a class="card ay-key fin" href="finance.html">
     <div class="ftop"><p class="cap">Чистый капитал</p><span class="chg" id="fChg"></span></div>
     <div class="disp" id="fNet">—</div>
@@ -156,24 +197,22 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
     </div>
     <p class="nextpay" id="fNext"></p>
   </a>
+  </section>
 
-  <div class="sect"><span>Здоровье</span><a href="health.html" class="more">Открыть</a></div>
-  <div class="quad">
-    <a class="card tile4" href="health.html#water"><p class="cap">Вода</p><b id="hWater">—</b><div class="bar"><i id="hBar" style="width:0"></i></div><p class="note" id="hWaterN"></p></a>
-    <a class="card tile4" href="health.html#steps"><p class="cap">Шаги</p><b id="hSteps">—</b><div class="bar"><i id="hStBar" style="width:0"></i></div><p class="note" id="hStepsN"></p></a>
-    <a class="card tile4" href="health.html#sleep"><p class="cap">Сон</p><b id="hSleep">—</b><p class="note" id="hSleepN"></p></a>
-    <a class="card tile4" href="health.html#weight"><p class="cap">Вес</p><b id="hW">—</b><p class="note" id="hSub"></p></a>
-  </div>
-
+  <section data-blk="fit">
   <div class="sect"><span>Фитнес</span><a href="train.html" class="more">Открыть</a></div>
   <div class="card fit">
     <div class="ftop"><div><p class="cap">Тренировки за неделю</p><div class="disp sm" id="tWeek">—</div></div><div class="wk" id="tDots"></div></div>
     <p class="note" id="tLast"></p>
     <a class="btn" href="train.html">Начать тренировку</a>
   </div>
+  </section>
 
+  <section data-blk="docs">
   <div class="sect"><span>Документы</span><span class="dact" id="docAct"></span></div>
   <div class="docs" id="docs"></div>
+  </section>
+  </div>
 </main>
 
 <div class="sheet" id="setSheet" hidden>
@@ -181,6 +220,8 @@ body{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
     <div class="sgrab"></div>
     <p class="shead"><b id="setTitle">Настройки</b><button type="button" class="x" id="setClose" aria-label="Закрыть">×</button></p>
     <button class="btn ghost" id="setName" type="button">Изменить имя и фамилию</button>
+    <p class="lbl" style="margin-top:20px;font-size:15px;color:#fff;font-weight:600">Порядок блоков на главной</p>
+    <div id="ordList"></div>
     <p class="lbl" style="margin-top:20px;font-size:15px;color:var(--ink);font-weight:500">Копия и перенос данных</p>
     <p class="sub" style="margin:8px 0 12px">Все данные, включая документы, хранятся только на этом телефоне. Сохраняйте копию раз в неделю-две и храните её в надёжном месте: в ней есть номера документов.</p>
     <button class="btn" id="bkSave" type="button">Сохранить копию всего</button>
@@ -216,7 +257,7 @@ var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){r
 var stats=function(a){return a.map(function(s){return '<div><p class="lbl">'+s[0]+'</p><b>'+s[1]+'</b></div>'}).join('')};
 var MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 var DAYS=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
-var KEYS={health:'health_v1',train:'ayra_train_v1',fin:'ayra-finance-v2',me:'ayra_me_v1',docs:'ayra_docs_v1',pin:'ayra_pin_v1'};
+var KEYS={health:'health_v1',train:'ayra_train_v1',fin:'ayra-finance-v2',me:'ayra_me_v1',docs:'ayra_docs_v1',pin:'ayra_pin_v1',layout:'ayra_layout_v1',sleepT:'ayra_sleep_t_v1',sleepG:'ayra_sleep_goal_v1'};
 
 /* ---------- документы ---------- */
 var MOTIF={
@@ -376,39 +417,39 @@ function render(){
       if(diff<0){todo.push({t:'Просрочен платёж «'+p.n+'»',s:rub(p.a),href:'finance.html'});return}
       if(!next||diff<next.diff)next={n:p.n,a:p.a,diff:diff}});
     $('fNext').innerHTML=next?'<span>Ближайший платёж</span><b>'+esc(next.n)+' · '+(next.diff===0?'сегодня':next.diff===1?'завтра':'через '+next.diff+' дн.')+' · '+rub(next.a)+'</b>':'<span>Обязательных платежей в этом месяце не осталось</span>';
-    if(next&&next.diff<=3)todo.push({t:'Платёж «'+next.n+'» '+(next.diff===0?'сегодня':next.diff===1?'завтра':'через '+next.diff+' дн.'),s:rub(next.a),href:'finance.html'});
+    if(next&&next.diff<=1)todo.push({t:'Платёж «'+next.n+'» '+(next.diff===0?'сегодня':next.diff===1?'завтра':'через '+next.diff+' дн.'),s:rub(next.a),href:'finance.html'});
   }else{$('fNet').textContent='—';$('fChg').textContent='';$('fSpark').style.display='none';$('fNext').innerHTML='<span>Добавьте счета в разделе «Финансы»</span>'}
 
-  /* здоровье */
-  var H=get(KEYS.health);
-  if(H){
-    var ml=((H.water&&H.water[today])||[]).reduce(function(s,e){return s+num(e.ml)},0),goal=num(H.goal)||2250;
-    $('hWater').innerHTML=fmt(ml)+'<small>мл</small>';$('hBar').style.width=Math.min(100,ml/goal*100)+'%';
-    $('hWaterN').textContent=ml>=goal?'цель выполнена':'цель '+fmt(goal);
-    if(ml<goal&&now.getHours()>=12)todo.push({t:'Выпить ещё '+fmt(goal-ml)+' мл воды',s:Math.round(ml/goal*100)+'%',href:'health.html#water'});
-    var st=num(H.steps&&H.steps[today]),sg=num(H.sg)||10000;
-    $('hSteps').textContent=st?fmt(st):'—';$('hStBar').style.width=Math.min(100,st/sg*100)+'%';$('hStepsN').textContent=st>=sg?'цель выполнена':'цель '+fmt(sg);
-    var sk=H.sleep?Object.keys(H.sleep).sort():[],ls=sk.length?sk[sk.length-1]:null;
-    if(ls){$('hSleep').textContent=hm(num(H.sleep[ls]));$('hSleepN').textContent=ls===today?'сегодня':'запись '+pd(ls).getDate()+' '+MON[pd(ls).getMonth()]}
-    else{$('hSleep').textContent='—';$('hSleepN').textContent='нет записей'}
-    var wk=H.weight?Object.keys(H.weight).sort():[];
-    if(wk.length){var lw=num(H.weight[wk[wk.length-1]]);$('hW').innerHTML=lw.toFixed(1).replace('.',',')+'<small>кг</small>';
-      var w30=wk.filter(function(k){return k>=dkey(new Date(Date.now()-30*864e5))});
-      if(w30.length>1){var dw=lw-num(H.weight[w30[0]]);$('hSub').textContent=dw===0?'без изменений':(dw>0?'+':'−')+Math.abs(dw).toFixed(1).replace('.',',')+' кг за 30 дн.'}else $('hSub').textContent='';
-      if(wk[wk.length-1]<dkey(new Date(Date.now()-7*864e5)))todo.push({t:'Записать вес',s:'неделю без записи',href:'health.html#weight'});
-    }else{$('hW').textContent='—';$('hSub').textContent='не указан'}
-  }else{['hWater','hSteps','hSleep','hW'].forEach(function(id){$(id).textContent='—'});$('hWaterN').textContent='нет записей'}
+  /* цели дня: только реальные записи */
+  var H=get(KEYS.health)||{},T=get(KEYS.train),gw=num(H.wg)||3;
+  var ml=((H.water&&H.water[today])||[]).reduce(function(s,e){return s+num(e.ml)},0),goal=num(H.goal)||2250;
+  var st=num(H.steps&&H.steps[today]),sg=num(H.sg)||10000;
+  var sl=H.sleep&&H.sleep[today]!=null?num(H.sleep[today]):null,slg=(function(){var v=+localStorage.getItem('ayra_sleep_goal_v1');return v>=180&&v<=720?v:480})();
+  var mon=new Date(now);mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
+  var w=(T&&T.w)||[],inWeek=w.filter(function(x){return x.start>=mon.getTime()});
+  var G=[
+    {n:'Вода',v:ml,g:goal,t:fmt(ml)+' мл',s:'из '+fmt(goal),h:'health.html#water'},
+    {n:'Шаги',v:st,g:sg,t:st?fmt(st):'—',s:'из '+fmt(sg),h:'health.html#steps'},
+    {n:'Сон',v:sl||0,g:slg,t:sl!=null?hm(sl):'—',s:sl!=null?'цель '+hm(slg):'не записан',h:'health.html#sleep'},
+    {n:'Тренировки',v:inWeek.length,g:gw,t:inWeek.length+' из '+gw,s:'за неделю',h:'train.html'}];
+  var done=G.filter(function(x){return x.g&&x.v>=x.g}).length;
+  $('gCount').textContent=done+' из '+G.length+' выполнено';
+  var C=2*Math.PI*20;
+  $('rings').innerHTML=G.map(function(x){var p=x.g?Math.min(1,x.v/x.g):0;return '<a class="ring'+(p>=1?' done':'')+'" href="'+x.h+'"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="#1D1D1D" stroke-width="4"/>'+(p>0?'<circle cx="24" cy="24" r="20" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="'+(C*p).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 24 24)"/>':'')+(p>=1?'<path d="M17 24.5l4.5 4.5L31 19.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>':'')+'</svg><span class="rn">'+x.n+'</span><b>'+x.t+'</b><em>'+x.s+'</em></a>'}).join('');
+  var wk=H.weight?Object.keys(H.weight).sort():[];
+  if(wk.length){var lw=num(H.weight[wk[wk.length-1]]);$('hW').textContent=lw.toFixed(1).replace('.',',')+' кг';
+    var w30=wk.filter(function(k){return k>=dkey(new Date(Date.now()-30*864e5))});
+    $('hSub').textContent=w30.length>1?(function(){var dw=lw-num(H.weight[w30[0]]);return dw===0?'без изменений за 30 дн.':(dw>0?'+':'−')+Math.abs(dw).toFixed(1).replace('.',',')+' кг за 30 дн.'})():'';
+    if(wk[wk.length-1]<dkey(new Date(Date.now()-7*864e5)))todo.push({t:'Записать вес',s:'больше недели без записи',href:'health.html#weight'});
+  }else{$('hW').textContent='не указан';$('hSub').textContent=''}
 
   /* фитнес */
-  var T=get(KEYS.train),gw=(H&&num(H.wg))||3,mon=new Date(now);mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
-  var w=(T&&T.w)||[],inWeek=w.filter(function(x){return x.start>=mon.getTime()});
   $('tWeek').innerHTML=inWeek.length+'<small>из '+gw+'</small>';
-  $('tDots').innerHTML=['П','В','С','Ч','П','С','В'].map(function(l,i){var d=new Date(mon);d.setDate(d.getDate()+i);var k=dkey(d),done=w.some(function(x){return dkey(new Date(x.start))===k});return '<span class="'+(done?'on':'')+(k===today?' now':'')+'"><i></i>'+l+'</span>'}).join('');
+  $('tDots').innerHTML=['П','В','С','Ч','П','С','В'].map(function(l,i){var d=new Date(mon);d.setDate(d.getDate()+i);var k=dkey(d),dn=w.some(function(x){return dkey(new Date(x.start))===k});return '<span class="'+(dn?'on':'')+(k===today?' now':'')+'"><i></i>'+l+'</span>'}).join('');
   var last=w.slice().sort(function(a,b){return b.start-a.start})[0];
   if(last){var dd=Math.round((new Date(today+'T00:00:00')-new Date(dkey(new Date(last.start))+'T00:00:00'))/864e5),mins=last.end?Math.round((last.end-last.start)/60000):0;
     $('tLast').textContent='Последняя: '+(last.name||'тренировка')+' · '+(dd===0?'сегодня':dd===1?'вчера':dd+' дн. назад')+(mins?' · '+mins+' мин':'');}
-  else $('tLast').textContent='Тренировок пока нет. Первая займёт пару минут на запись.';
-  if(inWeek.length<gw&&now.getDay()>=4||now.getDay()===0&&inWeek.length<gw)todo.push({t:'До цели по тренировкам: '+(gw-inWeek.length),s:inWeek.length+' из '+gw,href:'train.html'});
+  else $('tLast').textContent='Тренировок пока нет.';
 
   /* документы с истекающим сроком */
   var D=docs();DOCS.forEach(function(d){var till=pd((D[d.id]||{}).till);if(till){var left=Math.round((till-now)/864e5);if(left<0)todo.push({t:d.t+': срок истёк',s:'',href:''});else if(left<=60)todo.push({t:d.t+': срок истекает',s:'через '+left+' дн.',href:''})}});
@@ -426,7 +467,7 @@ $('bkSave').onclick=async function(){
     $('bkMsg').textContent='Копия скачана: ищите её в «Загрузках» приложения «Файлы».';
   }catch(e){$('bkMsg').textContent=e&&e.name==='AbortError'?'Сохранение отменено.':'Не удалось сохранить копию.'}
 };
-var pend=null,NAMES={'health_v1':'здоровье','ayra_train_v1':'фитнес','ayra-finance-v2':'финансы','ayra_me_v1':'мои данные','ayra_docs_v1':'документы','ayra_pin_v1':'код-пароль документов'};
+var pend=null,NAMES={'health_v1':'здоровье','ayra_train_v1':'фитнес','ayra-finance-v2':'финансы','ayra_me_v1':'мои данные','ayra_docs_v1':'документы','ayra_pin_v1':'код-пароль документов','ayra_layout_v1':'порядок блоков','ayra_sleep_t_v1':'время сна','ayra_sleep_goal_v1':'цель сна'};
 function check(txt){
   pend=null;$('bkGo').hidden=true;var o;
   try{o=JSON.parse(txt)}catch(e){$('bkMsg').textContent='Это не похоже на копию ayra: не получилось прочитать текст.';return}
@@ -442,6 +483,18 @@ $('bkFile').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var
 $('bkRead').onclick=function(){var t=$('bkText').value.trim();if(!t){$('bkMsg').textContent='Вставьте текст копии или выберите файл.';return}check(t)};
 $('bkGo').onclick=function(){if(!pend)return;var ok=Object.keys(pend).every(function(k){return put(k,pend[k])});$('bkMsg').textContent=ok?'Готово: данные загружены.':'Не удалось сохранить данные.';pend=null;$('bkGo').hidden=true;$('bkText').value='';$('bkFile').value='';render()};
 
+/* ---------- быстрые действия ---------- */
+function toast(m){var e=$('hubToast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on')},2200)}
+$('qWater').onclick=function(){
+  var H=get(KEYS.health)||{},k=dkey(new Date()),n=new Date();H.water=H.water||{};(H.water[k]=H.water[k]||[]).push({t:pad(n.getHours())+':'+pad(n.getMinutes()),ml:250});
+  if(put(KEYS.health,H)){toast('Добавлено 250 мл воды');render()}else toast('Не удалось сохранить. Попробуйте ещё раз.')};
+/* ---------- порядок блоков ---------- */
+var BL={today:'Цели дня',fin:'Финансы',fit:'Фитнес',docs:'Документы'};
+function order(){var o=get('ayra_layout_v1');o=Array.isArray(o)?o.filter(function(k){return BL[k]}):[];Object.keys(BL).forEach(function(k){if(o.indexOf(k)<0)o.push(k)});return o}
+function applyOrder(){var box=$('blocks');order().forEach(function(k){var el=box.querySelector('[data-blk="'+k+'"]');if(el)box.appendChild(el)});
+  $('ordList').innerHTML=order().map(function(k,i,a){return '<div class="ordr"><span>'+BL[k]+'</span><button type="button" data-mv="'+k+':-1" aria-label="Выше"'+(i?'':' disabled')+'>↑</button><button type="button" data-mv="'+k+':1" aria-label="Ниже"'+(i<a.length-1?'':' disabled')+'>↓</button></div>'}).join('')}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-mv]');if(!b)return;var p=b.dataset.mv.split(':'),o=order(),i=o.indexOf(p[0]),j=i+(+p[1]);if(j<0||j>=o.length)return;o.splice(j,0,o.splice(i,1)[0]);put('ayra_layout_v1',o);applyOrder()});
+applyOrder();
 render();
 window.addEventListener('pageshow',render);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')render()});

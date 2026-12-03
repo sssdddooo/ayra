@@ -198,6 +198,25 @@ input[type=date]{width:100%;min-height:48px;padding:0 14px;background:var(--soft
 .daybar.past{background:var(--ink);color:var(--bg)}
 .daybar.past>button,.daybar.past .dlab{border-color:rgba(127,127,127,.5)}
 .daybar .dtoday{font-size:13px;padding:0 12px}
+.h2t{margin:18px 0 0;font-size:20px;font-weight:700;letter-spacing:-.02em}
+.kv4.k4{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kv4.k4 b{font-size:16px!important}
+.mb{display:block;height:3px;margin-top:6px;border-radius:2px;background:#1D1D1D;overflow:hidden}
+.mb u{display:block;height:100%;background:#fff}
+.acal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px}
+.acal .wd{font-size:11px;color:#707070;text-align:center}
+.ac{height:32px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:500;color:#707070;background:#0A0A0A;border:1px solid #1D1D1D}
+.ac.l0{background:#141414}.ac.l1{background:#2A2A2A;color:#A0A0A0}.ac.l2{background:#555;color:#fff}.ac.l3{background:#A0A0A0;color:#000}.ac.l4{background:#fff;color:#000}
+.ac.td{outline:2px solid #fff;outline-offset:1px}
+.ac.fut{opacity:.3}
+.recent{margin-bottom:12px}
+.rchips{display:flex;flex-wrap:wrap;gap:6px}
+.rchips button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 10px;border:1px solid #292929;border-radius:10px;background:#111;color:#fff;font:inherit;font-size:13px;font-weight:500;text-align:left}
+.rchips em{font-style:normal;font-size:11px;color:#707070}
+.rchips button.ok{background:#fff;color:#000}
+.mrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-top:1px solid #1D1D1D;font-size:14px}
+.mrow b{font-weight:600}
+.mrow em{grid-column:1/-1;font-style:normal;font-size:12px;color:#707070}
 .kv4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin-top:6px}
 .kv4.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .kv4 .cap{display:block;font-size:12px;color:#707070}
@@ -266,7 +285,17 @@ setTimeout(fin,4200);sp.addEventListener('click',fin);}catch(e){fin()}})();
 
 <main>
 <section id="home" class="on">
-  <h1>Моё тело</h1>
+  <h1>Здоровье</h1>
+  <div class="card" id="hToday">
+    <div class="row" style="justify-content:space-between;align-items:baseline"><p class="lbl" style="margin:0">Сегодня</p><span class="sub" id="htGoals" style="margin:0"></span></div>
+    <div class="kv4 k4" id="htGrid"></div>
+  </div>
+  <div class="card" id="hCal">
+    <div class="row" style="justify-content:space-between;align-items:baseline"><p class="lbl" style="margin:0">Активность за месяц</p><span class="sub" id="hcMon" style="margin:0"></span></div>
+    <div class="acal" id="aCal"></div>
+    <p class="sub" id="aCalN">Чем светлее день, тем больше дневных целей выполнено: вода, шаги, сон, тренировка.</p>
+  </div>
+  <p class="h2t">Моё тело</p>
   <div id="bEmpty" class="card" hidden>
     <div class="ay-empty"><b>Профиль пока не заполнен</b><p>Укажите пол, дату рождения и рост, а вес запишите во вкладке «Тело». Тогда здесь появятся показатели.</p><button class="btn" type="button" id="bFill">Заполнить профиль</button></div>
   </div>
@@ -1109,6 +1138,11 @@ renderWater(); renderWeight(); renderFood(); renderSleep(); renderSteps(); rende
     var a7=avg(7),a30=avg(30),G=goal(),ks=Object.keys(S.sleep||{}),last30=ks.filter(function(k){return k>=key(new Date(Date.now()-29*864e5))}),ok=last30.filter(function(k){return S.sleep[k]>=G}).length;
     g('slStats').innerHTML='<div><p class="lbl">Среднее, 7 дн.</p><b>'+(a7?hm(a7.a):'—')+'</b></div><div><p class="lbl">Среднее, 30 дн.</p><b>'+(a30?hm(a30.a):'—')+'</b></div><div><p class="lbl">Ночей по цели</p><b>'+(last30.length?ok+' из '+last30.length:'—')+'</b></div>';
     g('slStatsN').textContent=last30.length?'За последние 30 дней записано ночей: '+last30.length+'.':'Записей пока нет. Добавьте первую ночь выше.';
+    var mrows='',now=new Date(),MN=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+    for(var mi=0;mi<3;mi++){var md=new Date(now.getFullYear(),now.getMonth()-mi,1),pre=md.getFullYear()+'-'+(md.getMonth()<9?'0':'')+(md.getMonth()+1),vals=Object.keys(S.sleep||{}).filter(function(k){return k.slice(0,7)===pre}).map(function(k){return S.sleep[k]});
+      if(vals.length){var av=vals.reduce(function(a,b){return a+b},0)/vals.length,okn=vals.filter(function(v){return v>=G}).length;mrows+='<div class="mrow"><span>'+MN[md.getMonth()]+(mi===0?' · идёт':'')+'</span><b>'+hm(av)+'</b><em>'+vals.length+' ноч. · по цели '+okn+'</em></div>'}}
+    var mb=g('slMonths');if(!mb){mb=document.createElement('div');mb.id='slMonths';g('slStatsN').after(mb)}
+    mb.innerHTML=mrows?'<p class="lbl" style="margin:14px 0 2px">По месяцам · среднее за ночь</p>'+mrows:'';
     var t=gt();document.querySelectorAll('#slList .log').forEach(function(row){var b=row.querySelector('.x');if(!b)return;var k=b.dataset.k,tt=t[k];if(tt&&!row.querySelector('.sltm')){var s=document.createElement('span');s.className='sltm';s.textContent=tt.b+'–'+tt.w;row.children[0].appendChild(s)}});
     var cur=t[key()];g('slBed').value=cur?cur.b:'';g('slWake').value=cur?cur.w:'';
   }
@@ -1117,6 +1151,22 @@ renderWater(); renderWeight(); renderFood(); renderSleep(); renderSteps(); rende
 })();
 </script>
 
+<script>
+/* питание: быстрый повтор недавних продуктов и блюд */
+(function(){
+  var sel=document.getElementById('fSel');if(!sel)return;
+  var card=sel.closest('.card'),box=document.createElement('div');box.className='recent';box.id='fRecent';
+  sel.parentNode.insertBefore(box,sel);
+  function n(v){var x=parseFloat(v);return isFinite(x)?x:0}
+  function recent(){var L=(S.food&&S.food.log)||{},seen={},out=[];Object.keys(L).sort().reverse().forEach(function(k){(L[k]||[]).slice().reverse().forEach(function(e){var id=e.n+'|'+e.a+'|'+e.t;if(!seen[id]&&out.length<6){seen[id]=1;out.push(e)}})});return out}
+  function draw(){var r=recent();box.innerHTML=r.length?'<p class="lbl" style="margin:0 0 6px">Недавние — одно касание, чтобы добавить</p><div class="rchips">'+r.map(function(e,i){return '<button type="button" data-ri="'+i+'">'+String(e.n).replace(/[&<>"]/g,'')+' · '+e.a+(e.t==='g'?' г':' порц.')+'<em>'+Math.round(e.k)+' ккал</em></button>'}).join('')+'</div>':'';box._r=r}
+  box.addEventListener('click',function(ev){var b=ev.target.closest('[data-ri]');if(!b)return;var e=box._r[+b.dataset.ri],k=key();
+    (S.food.log[k]=S.food.log[k]||[]).push({n:e.n,a:e.a,t:e.t,k:n(e.k),p:n(e.p),f:n(e.f),c:n(e.c)});save();renderFood();
+    b.classList.add('ok');setTimeout(function(){b.classList.remove('ok')},700)});
+  var orig=window.renderFood;window.renderFood=function(){orig&&orig();draw()};
+  draw();
+})();
+</script>
 <script>
 /* «Моё тело»: основные показатели · состав тела · динамика */
 (function(){
@@ -1170,8 +1220,27 @@ renderWater(); renderWeight(); renderFood(); renderSleep(); renderSteps(); rende
   g('pSave').onclick=function(){var o=me();o.sex=g('pSex').value;o.birth=g('pBirth').value;o.height=n(g('pHeight').value)||'';o.neck=n(g('pNeck').value)||'';setMe(o);render();g('pMsg').textContent='Сохранено.'};
   g('bFill').onclick=function(){g('bForm').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(function(){g('pHeight').focus()},400)};
   g('toBody').onclick=function(){var b=document.querySelector('nav button[data-t="weight"]');if(b)b.click()};
-  render();
-  document.querySelectorAll('nav button').forEach(function(b){b.addEventListener('click',function(){if(b.dataset.t==='home')render()})});
+  /* сегодня и календарь активности — только реальные записи */
+  function slg(){var v=+localStorage.getItem('ayra_sleep_goal_v1');return v>=180&&v<=720?v:480}
+  function dayGoals(k){var w=((S.water||{})[k]||[]).reduce(function(s,e){return s+n(e.ml)},0),st=n((S.steps||{})[k]),sl=(S.sleep||{})[k],wk=((S.work||{})[k]||[]).length;
+    return {w:w,st:st,sl:sl,wk:wk,c:(w>=n(S.goal||2250)?1:0)+(st>=n(S.sg||10000)?1:0)+(sl!=null&&sl>=slg()?1:0)+(wk>0?1:0),any:w||st||sl!=null||wk}}
+  function hm(m){m=Math.round(m);return Math.floor(m/60)+' ч'+(m%60?' '+m%60+' мин':'')}
+  function overview(){
+    var t=new Date(),k=key(t),d=dayGoals(k),F=S.food||{},kc=((F.log||{})[k]||[]).reduce(function(s,e){return s+n(e.k)},0),kn=n((F.norm||{}).k)||2000;
+    g('htGrid').innerHTML='<div><span class="cap">Вода</span><b>'+Math.round(d.w)+'<small>мл</small></b><i class="mb"><u style="width:'+Math.min(100,d.w/n(S.goal||2250)*100)+'%"></u></i></div>'
+      +'<div><span class="cap">Шаги</span><b>'+(d.st?Math.round(d.st).toLocaleString('ru-RU'):'—')+'</b><i class="mb"><u style="width:'+Math.min(100,d.st/n(S.sg||10000)*100)+'%"></u></i></div>'
+      +'<div><span class="cap">Сон</span><b>'+(d.sl!=null?hm(d.sl):'—')+'</b><i class="mb"><u style="width:'+(d.sl!=null?Math.min(100,d.sl/slg()*100):0)+'%"></u></i></div>'
+      +'<div><span class="cap">Калории</span><b>'+Math.round(kc)+'<small>ккал</small></b><i class="mb"><u style="width:'+Math.min(100,kc/kn*100)+'%"></u></i></div>';
+    g('htGoals').textContent='целей выполнено: '+d.c+' из 4';
+    var y=t.getFullYear(),m=t.getMonth(),dim=new Date(y,m+1,0).getDate(),first=(new Date(y,m,1).getDay()+6)%7,any=0;
+    var M=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];g('hcMon').textContent=M[m]+' '+y;
+    var hh=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(function(x){return '<span class="wd">'+x+'</span>'}).join('')+new Array(first+1).join('<span></span>');
+    for(var i=1;i<=dim;i++){var dk=key(new Date(y,m,i,12)),gg=dayGoals(dk);if(gg.any)any++;hh+='<span class="ac l'+(gg.any?gg.c:'x')+(i===t.getDate()?' td':'')+(i>t.getDate()?' fut':'')+'" title="'+gg.c+' из 4">'+i+'</span>'}
+    g('aCal').innerHTML=hh;g('aCalN').textContent=any?'Чем светлее день, тем больше целей выполнено: вода, шаги, сон, тренировка. Дней с записями: '+any+'.':'Записей в этом месяце пока нет. Календарь заполнится, когда появятся данные.';
+  }
+  var rAll=function(){render();overview()};
+  rAll();
+  document.querySelectorAll('nav button').forEach(function(b){b.addEventListener('click',function(){if(b.dataset.t==='home')rAll()})});
 })();
 </script>
 
