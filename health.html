@@ -210,6 +210,9 @@ input[type=date]{width:100%;min-height:48px;padding:0 14px;background:var(--soft
 .ac.td{outline:2px solid #fff;outline-offset:1px}
 .ac.fut{opacity:.3}
 .recent{margin-bottom:12px}
+.eat{flex:none;height:34px;padding:0 12px;border:1px solid #fff;border-radius:10px;background:#fff;color:#000;font:inherit;font-size:13px;font-weight:600;margin-left:auto}
+.card.pick{border-color:#fff!important}
+#fPickHint{margin:8px 0 0}
 .rchips{display:flex;flex-wrap:wrap;gap:6px}
 .rchips button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:8px 10px;border:1px solid #292929;border-radius:10px;background:#111;color:#fff;font:inherit;font-size:13px;font-weight:500;text-align:left}
 .rchips em{font-style:normal;font-size:11px;color:#707070}
@@ -1089,6 +1092,8 @@ renderWater(); renderWeight(); renderFood(); renderSleep(); renderSteps(); rende
   function q(s){return document.querySelector(s)}
   var nav=q('nav div');if(!nav)return;
   ['bk','work','meas'].forEach(function(t){var b=q('nav button[data-t="'+t+'"]');if(b)b.remove()});
+  /* iPhone ставит запятую в дробях: числовые поля переводим в текстовые с цифровой клавиатурой — значения читаются с запятой */
+  document.querySelectorAll('input[type=number]').forEach(function(i){var dec=!(i.step&&/^\d+$/.test(i.step)&&+i.step>=1)||i.id==='wIn';i.type='text';i.inputMode=dec?'decimal':'numeric';i.autocomplete='off'});
   var h=q('nav button[data-t="home"]');if(h)h.textContent='Обзор';
   var w=q('nav button[data-t="weight"]'),st=q('nav button[data-t="steps"]');
   if(w){w.textContent='Тело';if(st)st.after(w)}
@@ -1168,8 +1173,24 @@ renderWater(); renderWeight(); renderFood(); renderSleep(); renderSteps(); rende
   box.addEventListener('click',function(ev){var b=ev.target.closest('[data-ri]');if(!b)return;var e=box._r[+b.dataset.ri],k=key();
     (S.food.log[k]=S.food.log[k]||[]).push({n:e.n,a:e.a,t:e.t,k:n(e.k),p:n(e.p),f:n(e.f),c:n(e.c)});save();renderFood();
     b.classList.add('ok');setTimeout(function(){b.classList.remove('ok')},700)});
-  var orig=window.renderFood;window.renderFood=function(){orig&&orig();draw()};
-  draw();
+  /* «Съел» у каждого продукта в «Мои продукты и блюда» */
+  function addBtns(){document.querySelectorAll('#plist .log').forEach(function(row){var x=row.querySelector('[data-d^="p"]');if(!x||row.querySelector('.eat'))return;var i=x.dataset.d.slice(1);
+    var b=document.createElement('button');b.type='button';b.className='eat';b.dataset.pi=i;b.textContent='Съел';row.insertBefore(b,x)})}
+  document.addEventListener('click',function(ev){var b=ev.target.closest('.eat');if(!b)return;
+    sel.value=b.dataset.pi;sel.dispatchEvent(new Event('change'));
+    var amt=document.getElementById('fAmt'),it=S.food.items[+b.dataset.pi];
+    card.scrollIntoView({behavior:'smooth',block:'start'});window.scrollBy(0,-110);
+    card.classList.add('pick');setTimeout(function(){card.classList.remove('pick')},1200);
+    var hint=document.getElementById('fPickHint');if(!hint){hint=document.createElement('p');hint.id='fPickHint';hint.className='sub';amt.after(hint)}
+    hint.textContent='Выбрано: '+(it?it.n:'')+'. Впишите '+(it&&it.t==='p'?'сколько порций':'сколько граммов')+' и нажмите «Добавить».';
+    setTimeout(function(){amt.focus()},350)});
+  /* понятная подсказка, если количество не указано */
+  document.getElementById('fAdd').addEventListener('click',function(){var v=parseFloat(String(document.getElementById('fAmt').value).replace(',','.'));var hint=document.getElementById('fPickHint');
+    if(!sel.value){if(!hint){hint=document.createElement('p');hint.id='fPickHint';hint.className='sub';document.getElementById('fAmt').after(hint)}hint.textContent='Сначала сохраните продукт или блюдо в «Мои продукты и блюда».';return}
+    if(!(v>0)){if(!hint){hint=document.createElement('p');hint.id='fPickHint';hint.className='sub';document.getElementById('fAmt').after(hint)}hint.textContent='Впишите количество — например 150 г или 1,5 порции.'}
+    else if(hint)hint.textContent='Добавлено.'},true);
+  var orig=window.renderFood;window.renderFood=function(){orig&&orig();draw();addBtns()};
+  draw();addBtns();
 })();
 </script>
 <script>
