@@ -1,13 +1,16 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" style="background:#000">
 <head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<style>html,body{background:#000;margin:0}</style>
 <script>try{if(sessionStorage.getItem('ayraHub'))document.documentElement.classList.add('nosplash');sessionStorage.setItem('ayraHub','1')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ayra">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -134,8 +137,9 @@ input[type=file]::file-selector-button{font:inherit;font-weight:600;font-size:14
 .pk:active{background:#fff;color:#000}
 #shMsg{text-align:center}
 /* заставка */
-#splash{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;animation:spOut .5s ease 1.4s forwards}
-#splash .sw{animation:spIn .9s cubic-bezier(.2,.7,.2,1) both}
+#splash{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;animation:spOut .35s ease 1.55s forwards}
+#splash .sw{animation:spIn .7s cubic-bezier(.2,.7,.2,1) both,spLogoOut .28s ease 1.25s forwards}
+@keyframes spLogoOut{to{opacity:0;transform:scale(.985)}}
 #splash svg{display:block;width:min(44vw,170px);height:auto;color:#fff}
 @keyframes spIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes spOut{to{opacity:0;visibility:hidden}}
@@ -498,7 +502,7 @@ applyOrder();
 render();
 window.addEventListener('pageshow',render);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')render()});
-var sp=$('splash');if(sp){setTimeout(function(){if(sp.parentNode)sp.remove()},2600);sp.addEventListener('click',function(){sp.remove()})}
+var sp=$('splash');if(sp){setTimeout(function(){if(sp.parentNode)sp.remove()},2000);sp.addEventListener('click',function(){sp.remove()})}
 })();
 </script>
 
