@@ -49,9 +49,8 @@ h1{font-size:28px!important;line-height:1.12!important;font-weight:700!important
 .card{background:#0A0A0A!important;border:1px solid #1D1D1D!important;border-radius:var(--ay-r3)!important;box-shadow:none!important}
 .hero{background:#111!important;border:1px solid #292929!important;color:#FFF!important;text-shadow:none!important;--mute:#A0A0A0;--line:#292929;--div:#292929}
 .hero .lbl,.hero .sub{color:#A0A0A0!important;font-weight:400!important}
-/* halftone — только в шапках и ключевых карточках */
+/* декоративные текстуры не используются (айдентика v1.0) */
 .card::before,.hero::before,.card.dots::before,.dots.card::before{display:none!important}
-.card.ay-key::before{display:block!important}
 .stats{border-top-color:#292929!important}
 .stats>div+div{border-left-color:#292929!important}
 .log{border-top-color:#1D1D1D!important}
@@ -92,9 +91,9 @@ nav button.on{color:#FFF!important;box-shadow:inset 0 -2px 0 #FFF!important}
 /* 8. Шапка раздела (единая для всех) ----------------------- */
 header.brand{display:none!important}
 .ay-head{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#000;padding:calc(env(safe-area-inset-top,0px) + 14px) max(20px,env(safe-area-inset-right,0px)) 12px max(20px,env(safe-area-inset-left,0px));border-bottom:1px solid #1D1D1D}
-.ay-head::before{content:"";position:absolute;right:0;top:0;width:55%;height:100%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,#fff,#000) 0 0/6px 6px;filter:brightness(.5) contrast(4);opacity:.22;-webkit-mask-image:linear-gradient(90deg,transparent,#000);mask-image:linear-gradient(90deg,transparent,#000)}
 .ay-logo{display:flex;align-items:center;gap:12px;color:#FFF;text-decoration:none}
-.ay-logo svg{height:22px;width:auto;display:block}
+.ay-logo svg{height:28px;width:auto;display:block}
+.ay-logo .ay-lock{height:28px}
 .ay-sec{font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#A0A0A0;padding-left:12px;border-left:1px solid #292929;line-height:22px}
 
 /* 9. Нижняя навигация: удобно одной рукой, не перекрывает -- */
