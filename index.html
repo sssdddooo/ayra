@@ -345,6 +345,16 @@ button[disabled]{opacity:.4;pointer-events:none}
 .grid2:has(.vtile){margin-bottom:12px}
 .coinrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 40px;gap:6px;margin-bottom:8px;align-items:center}
 .coinrow .ibtn{width:40px;height:40px}
+
+/* переключатель и экран блокировки (приложение) */
+.tgl{appearance:none;-webkit-appearance:none;flex:none;width:51px;height:31px;border-radius:16px;background:var(--ink3);position:relative;transition:background .2s;cursor:pointer;margin:0}
+.tgl::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .25s cubic-bezier(.3,1.3,.5,1)}
+.tgl:checked{background:var(--pos)}.tgl:checked::after{transform:translateX(20px)}
+label.item{cursor:pointer}
+#lockscr{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:var(--bg);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)}
+#lockscr .lk-in{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+#lockscr .lk-in>svg{width:34px;height:34px;color:var(--ink2)}#lockscr b{font-size:22px;letter-spacing:.2em}
+#lockscr .btn{margin-top:14px}
 </style>
 </head>
 <body>
@@ -1528,9 +1538,9 @@ async function impUndo(id){const r=S.imports.find(x=>x.id===id);if(!r||r.undone)
   L.forEach(t=>delTx(t.id));r.undone=Date.now();if(IMP&&IMP.done===id)IMP=null;save();render();toast('Импорт отменён')}
 
 /* ================= НАСТРОЙКИ, КУРСЫ, РЕЗЕРВНАЯ КОПИЯ ================= */
-const VERSION='4.2.1';
+const VERSION='4.3';
 function applyTheme(){const t=S.theme||'light';const dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';
-  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#111111':'#F7F7F4'}
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#111111':'#F7F7F4';if(typeof NAT!=='undefined')NAT.bar()}
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S&&S.theme==='auto')applyTheme()});
 function settings(){const fx=fxMissing();
   openSheet('Настройки',`<div class="t-label" style="margin-bottom:8px">Оформление</div><div class="seg" id="thSeg">${[['light','Светлая'],['dark','Тёмная'],['auto','Как в системе']].map(([k,l])=>`<button class="${(S.theme||'light')===k?'on':''}" data-v="${k}">${l}</button>`).join('')}</div>
@@ -1541,14 +1551,15 @@ function settings(){const fx=fxMissing();
   <div class="t-label" style="margin:16px 0 8px">Резервная копия</div><div class="panel tight">
    <button class="item tap" data-act="export"><span class="ic">${ic('import')}</span><span class="main"><b>Сохранить копию</b><span class="t-xs">Файл .json — сохраните в «Файлы» или iCloud</span></span></button>
    <button class="item tap" data-act="restore"><span class="ic">${ic('undo')}</span><span class="main"><b>Восстановить из копии</b><span class="t-xs">Текущие данные будут заменены</span></span></button></div>
-  ${notice('Все данные хранятся только на этом телефоне, в памяти браузера. Если очистить данные Safari — они пропадут. Регулярно сохраняйте копию.','','lock')}
+  <div id="natSet"></div>
+  ${notice(NAT.on?'Все данные хранятся только на этом телефоне, внутри приложения. Если удалить приложение — они пропадут. Регулярно сохраняйте копию.':'Все данные хранятся только на этом телефоне, в памяти браузера. Если очистить данные Safari — они пропадут. Регулярно сохраняйте копию.','','lock')}
   <button class="btn danger" data-act="wipe" style="margin-top:8px">${ic('trash')}Удалить все данные</button>
-  <p class="t-xs" style="text-align:center;margin-top:18px">ayra · версия ${VERSION}</p>`,sh=>{sh.querySelector('#thSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.theme=b.dataset.v;applyTheme();save();sh.querySelectorAll('#thSeg button').forEach(x=>x.classList.toggle('on',x===b))}})}
+  <p class="t-xs" style="text-align:center;margin-top:18px">ayra · версия ${VERSION}</p>`,sh=>{NAT.settingsBlock().then(h=>{const x=sh.querySelector('#natSet');if(h&&x){x.innerHTML=h;NAT.mountSettings(sh)}});sh.querySelector('#thSeg').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.theme=b.dataset.v;applyTheme();save();sh.querySelectorAll('#thSeg button').forEach(x=>x.classList.toggle('on',x===b))}})}
 function pickBase(){const L=['RUB','USD','EUR','CNY','KZT','GBP','USDT','BTC'];
   openSheet('Основная валюта',`<p class="t-sm" style="margin-bottom:12px">Капитал, итоги и аналитика будут показаны в этой валюте. Исходные суммы операций не меняются.</p><div class="panel tight">${L.map(c=>`<button class="item tap" data-act="setBase" data-c="${c}"><span class="main"><b>${c}</b><span class="t-xs">${esc(curName(c))}</span></span>${c===B()?ic('check'):''}</button>`).join('')}</div>`)}
 async function wipe(){if(!await ask({title:'Удалить все данные?',text:'Счета, операции, цели и история будут удалены с этого телефона. Отменить нельзя. Сначала сохраните копию.',ok:'Удалить всё',danger:true}))return;
   const th=S.theme;S=blank();S.theme=th;try{indexedDB.deleteDatabase('ayra-docs')}catch(e){}UI.pages=[];UI.tab='home';save();closeSheet();render();toast('Данные удалены')}
-function exportData(){const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const name='ayra-копия-'+today()+'.json';const file=new File([blob],name,{type:'application/json'});
+async function exportData(){const txt=JSON.stringify(S,null,1);const name='ayra-копия-'+today()+'.json';if(NAT.on&&await NAT.share(name,txt))return;const blob=new Blob([txt],{type:'application/json'});const file=new File([blob],name,{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).catch(()=>{})}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}}
 $('#bkfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=async()=>{let o;try{o=JSON.parse(r.result)}catch(x){toast('Это не файл копии ayra');return}
@@ -1602,7 +1613,7 @@ const UI0={tab:'home',pages:[],per:'1m',af:'all',card:0,atf:'all',ts:'ops',tt:'a
 let UI={...UI0};
 try{const u=JSON.parse(sessionStorage.getItem('ayra_ui')||'null');if(u)UI=Object.assign({...UI0},u)}catch(e){}
 function persistUI(){try{sessionStorage.setItem('ayra_ui',JSON.stringify(UI))}catch(e){}}
-function save(){try{snap();localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Не удалось сохранить — память браузера переполнена')}}
+function save(){try{snap();localStorage.setItem(KEY,JSON.stringify(S));if(typeof NAT!=='undefined')NAT.replan()}catch(e){toast('Не удалось сохранить — память браузера переполнена')}}
 function navHtml(){return TABS.map(t=>`<button data-act="tab" data-t="${t}" class="${UI.tab===t?'on':''}" aria-label="${TABL[t][1]}"${UI.tab===t?' aria-current="page"':''}>${ic(TABL[t][0])}<span>${TABL[t][1]}</span></button>`).join('')}
 let lastView='';
 function render(){const pg=UI.pages[UI.pages.length-1];let h;
@@ -1671,8 +1682,76 @@ $('#docfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)scan
     let dir=0;if(Math.abs(vel)>250)dir=vel<0&&vx<0?1:vel>0&&vx>0?-1:0;else if(Math.abs(proj)>W()*.28)dir=proj<0?1:-1;const n=i+dir;if(!dir||n<0||n>=TABS.length)back(vel);else commit(dir,vel)};
   document.addEventListener('touchend',end);document.addEventListener('touchcancel',end)})();
 
+/* ================= ПРИЛОЖЕНИЕ ДЛЯ iPHONE (Capacitor) =================
+   Этот блок работает только внутри приложения из App Store.
+   В Safari (сайт на GitHub Pages) он ничего не делает — всё работает как раньше. */
+const NAT=(()=>{const C=window.Capacitor;const on=!!(C&&C.isNativePlatform&&C.isNativePlatform());const P=on?C.Plugins:{};
+  const LS='ayra_native';let cfg={};try{cfg=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){}
+  const put=()=>{try{localStorage.setItem(LS,JSON.stringify(cfg))}catch(e){}};
+  const safe=async(f,d)=>{try{return await f()}catch(e){console.warn('native',e);return d}};
+
+  /* вибро-отклик */
+  let hT=0;const tap=()=>{if(!on||!P.Haptics)return;const n=Date.now();if(n-hT<60)return;hT=n;safe(()=>P.Haptics.selectionChanged())};
+  const ok=()=>on&&P.Haptics&&safe(()=>P.Haptics.notification({type:'SUCCESS'}));
+
+  /* статус-бар под тему */
+  const bar=()=>{if(!on||!P.StatusBar)return;const dark=document.documentElement.dataset.theme==='dark';safe(()=>P.StatusBar.setStyle({style:dark?'DARK':'LIGHT'}))};
+
+  /* Face ID / Touch ID / код-пароль */
+  const BIO=()=>P.NativeBiometric;
+  async function bioKind(){if(!on||!BIO())return null;const r=await safe(()=>BIO().isAvailable({useFallback:true}),null);if(!r||!r.isAvailable)return null;
+    return r.biometryType===1?'Touch ID':r.biometryType===2?'Face ID':'код-пароль'}
+  let locked=false,busy=false,hiddenAt=0;
+  function shield(show){let el=document.getElementById('lockscr');
+    if(!show){if(el)el.remove();return}
+    if(!el){el=document.createElement('div');el.id='lockscr';el.innerHTML=`<div class="lk-in">${ic('lock')}<b>ayra</b><span class="t-sm">Данные защищены</span><button class="btn sm" type="button">Разблокировать</button></div>`;
+      el.querySelector('button').onclick=()=>unlock();document.body.appendChild(el)}}
+  async function unlock(){if(busy)return;busy=true;
+    const r=await safe(async()=>{await BIO().verifyIdentity({reason:'Вход в ayra',title:'Вход в ayra',subtitle:'',description:'',useFallback:true,fallbackTitle:'Ввести код-пароль'});return true},false);
+    busy=false;if(r){locked=false;shield(false)}}
+  function lockNow(){if(!cfg.lock)return;locked=true;shield(true);unlock()}
+
+  /* уведомления о платежах: за день до и в день платежа, на 60 дней вперёд (лимит iOS — 64 штуки) */
+  const LN=()=>P.LocalNotifications;
+  async function plan(){if(!on||!LN())return;
+    const pend=await safe(()=>LN().getPending(),{notifications:[]});const ids=(pend.notifications||[]).map(n=>({id:n.id}));if(ids.length)await safe(()=>LN().cancel({notifications:ids}));
+    if(!cfg.notif)return;const now=Date.now();const L=[];let id=1;
+    schedule(today(),addDays(today(),60)).filter(x=>!x.paid&&x.dir==='out').forEach(x=>{
+      const amt=money(x.amt,x.cur,{d:0});const at=pDate(x.d);
+      const day=new Date(at.getFullYear(),at.getMonth(),at.getDate(),10,0);const eve=new Date(day.getTime()-864e5);eve.setHours(19,0);
+      if(eve.getTime()>now)L.push({id:id++,title:'Завтра платёж',body:x.name+' — '+amt,schedule:{at:eve,allowWhileIdle:true}});
+      if(day.getTime()>now)L.push({id:id++,title:'Сегодня платёж',body:x.name+' — '+amt,schedule:{at:day,allowWhileIdle:true}})});
+    L.sort((a,b)=>a.schedule.at-b.schedule.at);if(L.length)await safe(()=>LN().schedule({notifications:L.slice(0,60)}))}
+  let pT;const replan=()=>{if(!on)return;clearTimeout(pT);pT=setTimeout(plan,1500)};
+
+  /* сохранение копии: файл → меню «Поделиться» (Файлы, iCloud, Telegram…) */
+  async function share(name,text){if(!on||!P.Filesystem||!P.Share)return false;
+    return safe(async()=>{const w=await P.Filesystem.writeFile({path:name,data:text,directory:'CACHE',encoding:'utf8'});await P.Share.share({title:name,url:w.uri,dialogTitle:'Сохранить копию'});return true},false)}
+
+  /* настройки */
+  async function settingsBlock(){if(!on)return'';const k=await bioKind();
+    return`<div class="t-label" style="margin:16px 0 8px">Приложение</div><div class="panel tight">
+     ${k?`<label class="item"><span class="ic">${ic('lock')}</span><span class="main"><b>Вход по ${k}</b><span class="t-xs">Спрашивать при открытии приложения</span></span><input type="checkbox" class="tgl" id="natLock"${cfg.lock?' checked':''}></label>`:''}
+     <label class="item"><span class="ic">${ic('clock')}</span><span class="main"><b>Напоминания о платежах</b><span class="t-xs">Накануне в 19:00 и в день платежа в 10:00</span></span><input type="checkbox" class="tgl" id="natNotif"${cfg.notif?' checked':''}></label></div>`}
+  function mountSettings(sh){const l=sh.querySelector('#natLock'),n=sh.querySelector('#natNotif');
+    if(l)l.onchange=async()=>{if(l.checked){const r=await safe(async()=>{await BIO().verifyIdentity({reason:'Включить вход по Face ID',title:'Включить защиту',useFallback:true});return true},false);
+        if(!r){l.checked=false;return}cfg.lock=true;put();ok();toast('Защита включена')}else{cfg.lock=false;put();toast('Защита выключена')}};
+    if(n)n.onchange=async()=>{if(n.checked){const p=await safe(()=>LN().requestPermissions(),{display:'denied'});
+        if(p.display!=='granted'){n.checked=false;toast('Разрешите уведомления: Настройки iPhone → ayra → Уведомления');return}cfg.notif=true;put();await plan();ok();toast('Напоминания включены')}
+      else{cfg.notif=false;put();await plan();toast('Напоминания выключены')}}}
+
+  function boot(){if(!on)return;document.documentElement.classList.add('native');bar();
+    if(cfg.lock)lockNow();
+    if(P.App)P.App.addListener('appStateChange',({isActive})=>{
+      if(!isActive){hiddenAt=Date.now();if(cfg.lock)shield(true);plan()}
+      else{if(cfg.lock&&(locked||Date.now()-hiddenAt>60e3))lockNow();else if(!locked)shield(false)}});
+    if(P.SplashScreen)safe(()=>P.SplashScreen.hide({fadeOutDuration:150}));
+    document.addEventListener('click',e=>{if(e.target.closest('#nav button,.seg button,.act,.chips button,[data-act="pay"]'))tap()},true);
+    replan()}
+  return{on,tap,ok,bar,share,replan,settingsBlock,mountSettings,boot}})();
+
 /* запуск */
-S=load();if(!TABS.includes(UI.tab))UI.tab='home';if(S.demo&&!S.pays.length)schedule(addDays(today(),-45),addDays(today(),-1)).forEach(x=>S.pays.push({id:uid(),ref:x.ref,due:x.d,d:x.d,amt:x.amt,cur:x.cur,name:x.name,demo:1}));UI.pages=(UI.pages||[]).filter(p=>p.p!=='import');applyTheme();save();render();
+S=load();if(!TABS.includes(UI.tab))UI.tab='home';if(S.demo&&!S.pays.length)schedule(addDays(today(),-45),addDays(today(),-1)).forEach(x=>S.pays.push({id:uid(),ref:x.ref,due:x.d,d:x.d,amt:x.amt,cur:x.cur,name:x.name,demo:1}));UI.pages=(UI.pages||[]).filter(p=>p.p!=='import');applyTheme();save();render();NAT.boot();
 if(!RM.matches)setTimeout(()=>{const v=$('#view');v.classList.add('enter');setTimeout(()=>v.classList.remove('enter'),700)},1950);setTimeout(()=>{const s=$('#splash');if(s)s.remove()},RM.matches?1000:2600);
 if(navigator.onLine&&(!S.ratesAt||Date.now()-S.ratesAt>6*36e5))setTimeout(()=>refresh(true),1600);else if(navigator.onLine&&fxMissing())setTimeout(()=>resolveFx(true),2000);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
