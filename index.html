@@ -225,7 +225,7 @@ svg{flex:none}
 #nav button.on{background:var(--ink);color:var(--bg)}
 #nav button:active{transform:scale(.92)}
 body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 96px);z-index:15;pointer-events:none;background:linear-gradient(to bottom,transparent,var(--bg) 70%);opacity:.92}
-body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 8px);z-index:15;pointer-events:none;background:var(--bg)}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);z-index:15;pointer-events:none;background:var(--bg)}
 
 /* ---------- шторка и диалог ---------- */
 #ov{position:fixed;inset:0;z-index:40;background:var(--scrim);opacity:0;pointer-events:none}
@@ -325,6 +325,12 @@ button[disabled]{opacity:.4;pointer-events:none}
 .lnk{display:inline-flex;align-items:center;gap:4px}.lnk svg{width:15px;height:15px}
 .badge svg,.chip svg{width:13px;height:13px;margin-left:3px;vertical-align:-2px}
 .empty .ic svg{width:22px;height:22px}
+.vtile{display:block;width:100%;text-align:left;margin-bottom:0;min-height:150px}
+.vtile.add2{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--ink2);border:1px dashed var(--a4);background:transparent;box-shadow:none}
+.vtile.add2 svg{width:26px;height:26px}
+.grid2:has(.vtile){margin-bottom:12px}
+.coinrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 40px;gap:6px;margin-bottom:8px;align-items:center}
+.coinrow .ibtn{width:40px;height:40px}
 </style>
 </head>
 <body>
@@ -409,11 +415,14 @@ const WORD='<svg viewBox="114 44 202 72" fill="currentColor" role="img" aria-lab
 
 /* ================= СПРАВОЧНИКИ ================= */
 const FIAT={RUB:['Российский рубль','₽'],USD:['Доллар США','$'],EUR:['Евро','€'],CNY:['Китайский юань','¥'],GBP:['Фунт стерлингов','£'],KZT:['Тенге','₸'],BYN:['Белорусский рубль','Br'],TRY:['Турецкая лира','₺'],AED:['Дирхам ОАЭ','AED'],GEL:['Лари','₾'],AMD:['Драм','֏'],UZS:['Сум','UZS'],THB:['Бат','฿'],JPY:['Иена','JPY'],CHF:['Швейцарский франк','CHF']};
-const CRYPTO={USDT:['Tether USDT','tether'],TON:['Toncoin','the-open-network'],BTC:['Bitcoin','bitcoin'],ETH:['Ethereum','ethereum'],SOL:['Solana','solana'],OKB:['OKB','okb']};
-const DEF_RATES={USD:80,EUR:92,CNY:11,GBP:105,KZT:.16,BYN:25,TRY:2.3,AED:22,GEL:29,AMD:.2,UZS:.0065,THB:2.4,JPY:.53,CHF:90,USDT:80,TON:250,BTC:7000000,ETH:250000,SOL:12000,OKB:4000};
-const KIND={card:'Дебетовая карта',credit:'Кредитная карта',acc:'Текущий счёт',save:'Накопительный счёт',dep:'Вклад',cash:'Наличные',safe:'Сейф'};
-const KIND_IC={card:'card',credit:'card',acc:'bank',save:'bank',dep:'vault',cash:'cash',safe:'lock'};
-const AGROUP=[['cards','Карты',['card','credit']],['bank','Банковские счета',['acc','save']],['dep','Депозиты',['dep']],['cash','Наличные',['cash','safe']]];
+const CRYPTO={USDT:['Tether USD₮','tether'],TON:['Toncoin','the-open-network'],BTC:['Bitcoin','bitcoin'],ETH:['Ethereum','ethereum'],USDC:['USD Coin','usd-coin'],SOL:['Solana','solana'],TRX:['TRON','tron'],BNB:['BNB','binancecoin'],XRP:['XRP','ripple'],DOGE:['Dogecoin','dogecoin'],LTC:['Litecoin','litecoin'],NOT:['Notcoin','notcoin'],DOGS:['DOGS','dogs-2'],OKB:['OKB','okb']};
+/* монета + сеть: USD₮ бывает в разных сетях, курс один */
+const COINS=[['USDT','TON','USD₮ (TON)'],['USDT','TRC20','USD₮ (TRC20)'],['USDT','ERC20','USD₮ (ERC20)'],['USDT','BEP20','USD₮ (BEP20)'],['USDT','','USD₮ (биржа)'],['TON','','Toncoin (TON)'],['BTC','','Bitcoin (BTC)'],['ETH','','Ethereum (ETH)'],['USDC','','USD Coin (USDC)'],['SOL','','Solana (SOL)'],['TRX','','TRON (TRX)'],['BNB','','BNB'],['XRP','','XRP'],['DOGE','','Dogecoin (DOGE)'],['LTC','','Litecoin (LTC)'],['NOT','','Notcoin (NOT)'],['DOGS','','DOGS'],['OKB','','OKB']];
+const coinLabel=x=>(x.cur==='USDT'?'USD₮':x.cur)+(x.net?' · '+x.net:'');
+const DEF_RATES={USD:80,EUR:92,CNY:11,GBP:105,KZT:.16,BYN:25,TRY:2.3,AED:22,GEL:29,AMD:.2,UZS:.0065,THB:2.4,JPY:.53,CHF:90,USDT:80,TON:250,BTC:7000000,ETH:250000,SOL:12000,OKB:4000,USDC:80,TRX:25,BNB:60000,XRP:200,DOGE:15,LTC:8000,NOT:.15,DOGS:.012};
+const KIND={card:'Дебетовая карта',credit:'Кредитная карта',acc:'Текущий счёт',save:'Накопительный счёт',vault:'Сейф с процентами',dep:'Вклад',cash:'Наличные',safe:'Домашний сейф'};
+const KIND_IC={card:'card',credit:'card',acc:'bank',save:'vault',vault:'vault',dep:'vault',cash:'cash',safe:'lock'};
+const AGROUP=[['cards','Карты',['card','credit']],['bank','Банковские счета',['acc']],['save','Сейфы и накопительные',['vault','save']],['dep','Депозиты',['dep']],['cash','Наличные',['cash','safe']]];
 const CAT={food:['Продукты',['Супермаркет','Рынок','Доставка продуктов']],cafe:['Кафе и рестораны',['Ресторан','Кофе','Фастфуд','Доставка еды']],trans:['Транспорт',['Такси','Общественный','Топливо','Парковка','Каршеринг']],home:['Дом и ЖКУ',['Аренда','Коммунальные','Ремонт','Мебель']],conn:['Связь и интернет',['Мобильная связь','Интернет']],health:['Здоровье',['Аптека','Врачи','Спорт']],shop:['Покупки',['Одежда','Техника','Маркетплейсы']],beauty:['Красота',[]],fun:['Развлечения',['Кино','Игры','Хобби']],subs:['Подписки',['Музыка и видео','Облако','Сервисы']],edu:['Образование',['Курсы','Книги']],travel:['Путешествия',['Билеты','Жильё','Отдых']],gifts:['Подарки',[]],kids:['Дети',[]],pets:['Животные',[]],tax:['Налоги и сборы',[]],credit:['Проценты и комиссии',['Проценты','Комиссии банка']],other:['Другое',[]]};
 const ICAT={salary:['Зарплата',['Оклад','Аванс','Премия']],side:['Подработка',[]],pct:['Проценты и кешбэк',['Проценты по вкладу','Кешбэк']],rent:['Аренда',[]],gift:['Подарки',[]],refund:['Возвраты',[]],other:['Другое',[]]};
 const catName=(t)=>t.t==='t'?'Перевод':((t.t==='i'?ICAT:CAT)[t.cat]||['Другое'])[0];
@@ -440,7 +449,8 @@ function upgrade(s){
   (s.goals||[]).forEach(g=>{g.monthly=g.monthly||0;g.prio=g.prio||2;g.log=g.log||[]});
   (s.subs||[]).forEach(x=>{x.kind=x.kind||(x.cat==='subs'?'sub':'bill')});
   s.v=4;return s}
-function norm(s){const b=blank();for(const k in b)if(s[k]==null)s[k]=b[k];s.rates={...DEF_RATES,...s.rates};if(!FIAT[s.base]&&!CRYPTO[s.base])s.base='RUB';return s}
+function normCrypto(c){if(c.kind!=='ton'&&!Array.isArray(c.coins)){c.coins=c.cur?[{cur:c.cur,amount:num(c.amount),net:c.net||''}]:[];c.name=c.name||c.place||'Криптосчёт';delete c.cur;delete c.amount;delete c.net}if(c.kind==='ton')c.name=c.name||c.place||'Кошелёк TON';c.kind=c.kind||'manual';return c}
+function norm(s){const b=blank();for(const k in b)if(s[k]==null)s[k]=b[k];(s.crypto||[]).forEach(normCrypto);s.rates={...DEF_RATES,...s.rates};if(!FIAT[s.base]&&!CRYPTO[s.base])s.base='RUB';return s}
 function migrateV2(o){
   const s=blank();Object.assign(s.rates,o.rates||{});
   (o.banks||[]).forEach(b=>{const n=String(b.name||'').toLowerCase();
@@ -468,7 +478,7 @@ function load(){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){
 let S;
 const rate=c=>c==='RUB'?1:(num(S.rates[c])||DEF_RATES[c]||0);
 const toRub=(a,c)=>num(a)*rate(c||'RUB');
-const sym=c=>FIAT[c]?FIAT[c][1]:c;
+const sym=c=>FIAT[c]?FIAT[c][1]:c==='USDT'?'USD₮':c;
 const curName=c=>(FIAT[c]||CRYPTO[c]||[c])[0];
 function rateAt(c,d){
   if(c==='RUB')return{r:1,src:'cur'};
@@ -492,7 +502,7 @@ const showP=r=>(r>0?'+':'')+showB(r);
 const txRub=t=>num(t.amt)*(num(t.fx)||rate(t.cur||'RUB'));
 
 /* ================= ИТОГИ ================= */
-function cryptoRub(c){if(c.kind==='ton'){const f=c.fetched;return f?f.ton*rate('TON')+f.usdt*rate('USDT')+(f.otherRub||0):0}return toRub(c.amount,c.cur)}
+function cryptoRub(c){if(c.kind==='ton'){const f=c.fetched;return f?f.ton*rate('TON')+f.usdt*rate('USDT')+(f.otherRub||0):0}if(c.coins)return sum(c.coins,x=>toRub(x.amount,x.cur));return toRub(c.amount,c.cur)}
 function totals(){const g={cash:0,dep:0,inv:0,crypto:0,realty:0,other:0};let liab=0;const L={cards:0,loans:0};
   S.accs.forEach(a=>{if(a.kind==='credit'){const d=toRub(a.debt,a.cur);liab+=d;L.cards+=d}else if(a.kind==='dep')g.dep+=toRub(a.amount,a.cur);else g.cash+=toRub(a.amount,a.cur)});
   S.crypto.forEach(c=>g.crypto+=cryptoRub(c));
@@ -609,12 +619,12 @@ function demo(){
   s.accs=[
     {id:'a1',bank:'Т-Банк',name:'Black',kind:'card',cur:'RUB',amount:48200,last4:'6050',tone:0,upd:now},
     {id:'a2',bank:'Сбербанк',name:'СберКарта',kind:'card',cur:'RUB',amount:31500,last4:'1184',tone:3,upd:now-2*864e5},
-    {id:'a3',bank:'Т-Банк',name:'Накопительный',kind:'save',cur:'RUB',amount:120000,pct:16,tone:1,upd:now-864e5},
+    {id:'a3',bank:'Т-Банк',name:'Накопительный',kind:'save',cur:'RUB',amount:120000,pct:16,tone:1,upd:now-864e5},{id:'a8',bank:'Яндекс Пэй',name:'Копим на отпуск',kind:'vault',cur:'RUB',amount:12046,pct:13,tone:1,upd:now},
     {id:'a4',bank:'Альфа-Банк',name:'Вклад «Альфа»',kind:'dep',cur:'RUB',amount:200000,pct:18,until:addMonths(T,5),tone:2,upd:now-5*864e5},
     {id:'a5',bank:'Альфа-Банк',name:'Валютный',kind:'acc',cur:'USD',amount:1200,last4:'2231',tone:0,upd:now-3*864e5},
     {id:'a6',bank:'Т-Банк',name:'Platinum',kind:'credit',cur:'RUB',debt:23000,lim:100000,pay:1500,day:12,last4:'7712',tone:2,upd:now},
     {id:'a7',bank:'',name:'Кошелёк',kind:'cash',cur:'RUB',amount:12000,tone:1,upd:now-7*864e5}];
-  s.crypto=[{id:'c1',kind:'manual',place:'OKX',cur:'USDT',amount:820},{id:'c2',kind:'manual',place:'OKX',cur:'BTC',amount:.012},{id:'c3',kind:'manual',place:'Wallet в Telegram',cur:'TON',amount:35}];
+  s.crypto=[{id:'c1',kind:'manual',name:'OKX',place:'Биржа',coins:[{cur:'USDT',amount:820,net:''},{cur:'BTC',amount:.012,net:''}]},{id:'c2',kind:'manual',name:'Wallet в Telegram',place:'Кошелёк',coins:[{cur:'TON',amount:35,net:''},{cur:'USDT',amount:.2,net:'TON'}]}];
   s.other=[{id:'o1',name:'Квартира',kind:'realty',value:9500000,cur:'RUB',upd:now-30*864e5,note:'Оценка вручную'},{id:'o2',name:'Автомобиль',kind:'auto',value:1400000,cur:'RUB',upd:now-60*864e5}];
   s.inv=[{id:'i1',broker:'Т-Инвестиции',name:'Брокерский',type:'broker',cur:'RUB',upd:now,
     assets:[{id:'x1',name:'Сбербанк',ticker:'SBER',cls:'stock',cur:'RUB',px:310,pxAt:d(1)},{id:'x2',name:'ОФЗ 26238',ticker:'SU26238',cls:'bond',cur:'RUB',px:655,pxAt:d(1)},{id:'x3',name:'Фонд МосБиржи',ticker:'TMOS',cls:'etf',cur:'RUB',px:6.9,pxAt:d(1)},{id:'x4',name:'Замещающие облигации',ticker:'RU000A105RJ8',cls:'bond',cur:'USD',px:97,pxAt:d(2)}],
@@ -829,7 +839,7 @@ function howNet(){const T=totals();const P=pfAll();
   ${P.flags.length?notice(P.flags.map(esc).join('<br>'),'warn'):''}`)}
 
 /* ================= ЭКРАН 02 — СЧЕТА ================= */
-const AFILT=[['all','Все'],['cards','Карты'],['bank','Счета'],['dep','Депозиты'],['cash','Наличные'],['inv','Инвестиции'],['crypto','Крипто'],['prop','Имущество'],['arch','Архив']];
+const AFILT=[['all','Все'],['cards','Карты'],['bank','Счета'],['save','Сейфы'],['dep','Депозиты'],['cash','Наличные'],['inv','Инвестиции'],['crypto','Крипто'],['prop','Имущество'],['arch','Архив']];
 const accVal=a=>a.kind==='credit'?-toRub(a.debt,a.cur):toRub(a.amount,a.cur);
 function accRow(a){const own=a.kind==='credit'?'−'+money(a.debt,a.cur):money(a.amount,a.cur);
   return`<button class="item tap" data-act="page" data-p="acc" data-id="${a.id}"><span class="ic">${ic(KIND_IC[a.kind]||'bank')}</span><span class="main"><b>${esc(a.bank?a.bank+' · ':'')}${esc(a.name||KIND[a.kind])}</b><span class="t-xs">${esc(KIND[a.kind])} · ${esc(a.cur)}${a.last4?' · •• '+esc(a.last4):''} · обновлено ${ago(a.upd)}</span></span><span class="val num">${own}${a.cur!==B()?`<span class="t-xs">${showB(accVal(a))}</span>`:''}</span></button>`}
@@ -843,12 +853,11 @@ function vAcc(){const T=totals();const f=UI.af||'all';const live=liveAccs();
   <div class="chips wrap" style="margin:12px 0 0">${Object.entries(byCur).filter(([c,v])=>Math.abs(v)>0.004).map(([c,v])=>`<span class="chip sm num">${money(v,c)}</span>`).join('')}</div></section>
   <div class="chips">${AFILT.map(([k,l])=>`<button class="chip${f===k?' on':''}" data-act="af" data-f="${k}">${l}</button>`).join('')}</div>`;
   if(f==='all'||f==='cards'){const list=live.filter(a=>f==='all'||['card','credit'].includes(a.kind));if(list.length)h+=stackHtml(list)}
-  AFILT.slice(1,5).forEach(([k])=>{if(!show(k))return;const g=AGROUP.find(x=>x[0]===k);const L=live.filter(a=>g[2].includes(a.kind));if(!L.length&&f==='all')return;
+  AFILT.slice(1,6).forEach(([k])=>{if(!show(k))return;const g=AGROUP.find(x=>x[0]===k);const L=live.filter(a=>g[2].includes(a.kind));if(k==='save'){h+=vaultBlock(L,f);return}if(!L.length&&f==='all')return;
     h+=rule(g[1],`<span class="t-sm num">${showB(sum(L,accVal))}</span>`)+(L.length?`<div class="panel tight">${L.map(accRow).join('')}</div>`:`<div class="panel">${emptyState(KIND_IC[g[2][0]],'Здесь пока пусто',`<button class="btn sm" data-act="addAcc" data-k="${g[2][0]}">Добавить</button>`)}</div>`)});
   if(show('inv')){h+=rule('Брокерские и инвестиционные счета',lnk('Портфель','page',' data-p="portfolio"'));
     h+=S.inv.length?`<div class="panel tight">${S.inv.map(i=>{const p=pf(i);return`<button class="item tap" data-act="page" data-p="inv" data-id="${i.id}"><span class="ic">${ic('broker')}</span><span class="main"><b>${esc(i.broker)} · ${esc(i.name||INV_TYPE[i.type])}</b><span class="t-xs">${esc(INV_TYPE[i.type]||'')} · ${esc(i.cur)} · ${p.simple?'оценка вручную':'учёт по сделкам'} · ${ago(i.upd)}</span></span><span class="val num">${showB(p.valueRub)}${p.result!=null?`<span class="t-xs ${p.result>=0?'pos':'neg'}">${showP(p.result)}</span>`:''}</span></button>`}).join('')}</div>`:`<div class="panel">${emptyState('broker','Нет брокерских счетов','<button class="btn sm" data-act="addInv">Добавить</button>')}</div>`}
-  if(show('crypto')){h+=rule('Криптоактивы',`<button class="lnk" data-act="refresh">${ic('refresh')}Обновить</button>`);
-    h+=S.crypto.length?`<div class="panel tight">${S.crypto.map(c=>{const ton=c.kind==='ton';const ch=S.chg[c.cur];return`<button class="item tap" data-act="editCr" data-id="${c.id}"><span class="ic">${ic('crypto')}</span><span class="main"><b>${ton?'Кошелёк TON':money(c.amount,c.cur)}</b><span class="t-xs">${esc(c.place||'')}${ton?(c.fetched?' · обновлено '+ago(c.fetched.at):c.error?' · ошибка':' · не загружен'):' · '+esc(c.cur)+(ch!=null&&CRYPTO[c.cur]?' · 24ч '+pct1(ch):'')}</span></span><span class="val num">${showB(cryptoRub(c))}</span></button>`}).join('')}</div>`:`<div class="panel">${emptyState('crypto','Добавьте биржу или кошелёк. Для TON достаточно адреса — баланс загрузится сам.','<button class="btn sm" data-act="addCr">Добавить</button>')}</div>`}
+  if(show('crypto'))h+=cryptoBlock();
   if(show('prop')){h+=rule('Имущество',`<button class="lnk" data-act="addOther">${ic('plus')}Добавить</button>`);
     h+=S.other.length?`<div class="panel tight">${S.other.map(o=>`<button class="item tap" data-act="editOther" data-id="${o.id}"><span class="ic">${ic(o.kind==='realty'?'realty':'cube')}</span><span class="main"><b>${esc(o.name)}</b><span class="t-xs">${esc(OKIND[o.kind])} · оценка ${ago(o.upd)}</span></span><span class="val num">${money(o.value,o.cur)}</span></button>`).join('')}</div>`:`<div class="panel">${emptyState('realty','Квартира, дом, машина — по вашей оценке. Учитываются в капитале.','<button class="btn sm" data-act="addOther">Добавить</button>')}</div>`}
   if(f==='arch'){const A=S.accs.filter(a=>a.arch);h+=rule('Архив');
@@ -904,14 +913,14 @@ function pAcc(id){const a=findAcc(id);if(!a)return pageHead('Счёт не на�
   let extra='';
   if(cr){const u=pc(num(a.debt),num(a.lim));const nd=+a.day?occ({per:'m',day:a.day,start:'0000'},today(),addDays(today(),40))[0]:null;
     extra=`<div class="kv"><span>Долг</span><b class="num">${money(a.debt,a.cur)}</b></div><div class="kv"><span>Лимит</span><b class="num">${money(a.lim,a.cur)}</b></div><div class="bar thick${u>80?' over':''}"><i style="width:${u}%"></i></div><div class="kv" style="margin-top:6px"><span>Минимальный платёж</span><b class="num">${a.pay?money(a.pay,a.cur):'—'}${nd?' · '+dShort(nd):''}</b></div>`}
-  if(a.kind==='dep'||a.kind==='save')extra=`<div class="kv"><span>Ставка</span><b>${a.pct?nf(a.pct)+'% годовых':'—'}</b></div><div class="kv"><span>Доход в месяц (оценка)</span><b class="num">≈ ${money(num(a.amount)*num(a.pct)/1200,a.cur)}</b></div>${a.until?`<div class="kv"><span>Срок</span><b>до ${dHuman(a.until).toLowerCase()}</b></div>`:''}`;
+  if(['dep','save','vault'].includes(a.kind))extra=`<div class="kv"><span>Ставка</span><b>${a.pct?nf(a.pct)+'% годовых':'—'}</b></div><div class="kv"><span>Доход в месяц (оценка)</span><b class="num">≈ ${money(num(a.amount)*num(a.pct)/1200,a.cur)}</b></div>${a.until?`<div class="kv"><span>Срок</span><b>до ${dHuman(a.until).toLowerCase()}</b></div>`:''}`;
   return`${pageHead(esc((a.bank?a.bank+' · ':'')+(a.name||KIND[a.kind])))}
   ${a.arch?notice('Счёт в архиве. Он скрыт из списков и форм, история сохранена.','',"archive"):''}
   ${['card','credit'].includes(a.kind)?`<div style="position:relative;height:300px;perspective:1100px;margin:0 calc(-1*var(--g))">${cardHtml(a,0).replace('class="card','style="transform:translateX(-50%)" class="card')}</div>`:''}
   <section style="margin-bottom:14px"><span class="t-label">${cr?'Доступно':'Баланс'}</span><div class="t-display" style="margin-top:6px;font-size:38px">${moneyL(cr?Math.max(0,num(a.lim)-num(a.debt)):a.amount,a.cur,{d:decFor(a.cur,a.amount)})}</div>
   <p class="t-sm" style="margin-top:6px">${esc(KIND[a.kind])} · ${esc(curName(a.cur))}${a.cur!==B()?' · '+showB(accVal(a)):''} · обновлено ${ago(a.upd)}</p></section>
   ${extra?`<div class="panel tight">${extra}</div>`:''}
-  <div class="acts" style="margin:6px 0 4px"><button class="act" data-act="newTx" data-acc="${a.id}" data-t="e">${ic('exp')}Расход</button><button class="act" data-act="newTx" data-acc="${a.id}" data-t="i">${ic('inc')}Доход</button><button class="act" data-act="newTx" data-acc="${a.id}" data-t="t">${ic('transfer')}Перевод</button><button class="act" data-act="editAcc" data-id="${a.id}">${ic('edit')}Изменить</button></div>
+  ${['save','vault','dep'].includes(a.kind)?`<div class="acts" style="margin:6px 0 4px"><button class="act" data-act="newTx" data-to="${a.id}" data-t="t">${ic('plus')}Пополнить</button><button class="act" data-act="newTx" data-acc="${a.id}" data-t="t">${ic('exp')}Снять</button><button class="act" data-act="accrue" data-id="${a.id}">${ic('inc')}Проценты</button><button class="act" data-act="editAcc" data-id="${a.id}">${ic('edit')}Изменить</button></div>`:`<div class="acts" style="margin:6px 0 4px"><button class="act" data-act="newTx" data-acc="${a.id}" data-t="e">${ic('exp')}Расход</button><button class="act" data-act="newTx" data-acc="${a.id}" data-t="i">${ic('inc')}Доход</button><button class="act" data-act="newTx" data-acc="${a.id}" data-t="t">${ic('transfer')}Перевод</button><button class="act" data-act="editAcc" data-id="${a.id}">${ic('edit')}Изменить</button></div>`}
   ${rule('История операций',`<span class="t-sm">${L.length}</span>`)}
   <div class="seg">${[['all','Все'],['e','Расходы'],['i','Доходы'],['t','Переводы']].map(([k,l])=>`<button class="${tf===k?'on':''}" data-act="atf" data-f="${k}">${l}</button>`).join('')}</div>
   ${L.length?Object.entries(g).map(([m,l])=>`<div class="dayhd"><span>${cap(MON[+m.slice(5)-1])} ${m.slice(0,4)}</span><span class="num">${l.length}</span></div><div class="panel tight">${l.map(txRow).join('')}</div>`).join(''):`<div class="panel">${emptyState('tx','Операций по этому счёту пока нет')}</div>`}
@@ -925,19 +934,59 @@ function accForm(a,kind){const n=!a;a=a||{kind:kind||'card',cur:'RUB',tone:S.acc
     F('amount','Баланс','num',a.amount,{when:['kind',['card','acc','save','dep','safe','cash']],hint:n?'':'Изменение баланса здесь — это корректировка, она не попадает в доходы и расходы.'}),
     F('debt','Текущий долг','num',a.debt,{when:['kind',['credit']]}),F('lim','Кредитный лимит','num',a.lim,{when:['kind',['credit']]}),
     F('pay','Минимальный платёж','num',a.pay,{when:['kind',['credit']]}),F('day','День платежа (число месяца)','int',a.day,{when:['kind',['credit']],ph:'например 12'}),
-    F('pct','Ставка, % годовых','num',a.pct,{when:['kind',['save','dep']]}),F('until','Вклад до','date',a.until,{when:['kind',['dep']]}),
+    F('pct','Ставка, % годовых','num',a.pct,{when:['kind',['save','vault','dep']]}),F('until','Вклад до','date',a.until,{when:['kind',['dep']]}),
     F('last4','Последние 4 цифры','int',a.last4,{when:['kind',['card','credit','acc']],ph:'только 4 цифры, не весь номер'}),
     F('tone','Оформление карты','select',null,{opts:opts({0:'Серебро',1:'Жемчуг',2:'Графит',3:'Сталь'},String(a.tone||0)),when:['kind',['card','credit']]})],
   v=>{if(!v.bank&&!v.name){toast('Укажите банк или название');return false}v.last4=String(v.last4||'').replace(/\D/g,'').slice(-4);v.tone=+v.tone||0;v.day=+v.day||'';v.upd=Date.now();
     if(n){S.accs.push(Object.assign({id:uid()},v));toast('Счёт добавлен')}else Object.assign(a,v)},
   {note:n?'Номер карты целиком не нужен — достаточно последних 4 цифр.':''})}
-function crForm(c){const n=!c;c=c||{kind:'manual',cur:'USDT',place:''};
-  form(n?'Криптоактив':'Криптоактив',[F('kind','Как учитывать','select',null,{opts:opts({manual:'Вписать количество',ton:'Кошелёк TON по адресу'},c.kind)}),
-    F('place','Где хранится','text',c.place,{ph:'OKX, Bybit, Tonkeeper'}),F('cur','Монета','select',null,{opts:Object.keys(CRYPTO).map(k=>`<option value="${k}"${k===c.cur?' selected':''}>${k} — ${CRYPTO[k][0]}</option>`).join(''),when:['kind',['manual']]}),
-    F('amount','Количество','num',c.amount,{when:['kind',['manual']]}),F('net','Сеть (необязательно)','text',c.net,{when:['kind',['manual']],ph:'TON, TRC20, ERC20'}),
-    F('address','Адрес кошелька TON','text',c.address,{when:['kind',['ton']],ph:'UQ… или EQ…'})],
-  v=>{if(v.kind==='ton'&&!v.address){toast('Вставьте адрес');return false}if(n){S.crypto.push(Object.assign({id:uid()},v));if(v.kind==='ton')setTimeout(refresh,300)}else{if(v.address!==c.address)delete c.fetched;Object.assign(c,v)}},
-  {note:'Адрес кошелька — публичная информация. Seed-фразу и пароли никогда никуда не вводите.',del:n?null:()=>{S.crypto=S.crypto.filter(x=>x.id!==c.id)}})}
+/* сейфы и накопительные счета — плитками, с процентами */
+const monthPct=a=>num(a.amount)*num(a.pct)/1200;
+function vaultBlock(L,f){const tot=sum(L,accVal),mi=sum(L,a=>toRub(monthPct(a),a.cur));
+  if(!L.length&&f==='all')return'';
+  return rule('Сейфы и накопительные',`<span class="t-sm num">${showB(tot)}</span>`)+
+  (L.length?`<p class="t-xs" style="margin:-4px 0 10px">Проценты в месяц (оценка): <b class="num pos">≈ +${showB(mi)}</b> · в год ≈ +${showB(mi*12)}</p>`:'')+
+  `<div class="grid2">${L.map(a=>`<button class="panel tap vtile" data-act="page" data-p="acc" data-id="${a.id}"><span class="t-xs ell" style="display:block">${esc(a.bank||KIND[a.kind])}</span><b class="ell" style="display:block;margin-top:2px">${esc(a.name||KIND[a.kind])}</b>
+    <div class="t-mid num" style="margin-top:14px">${money(a.amount,a.cur)}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:6px"><span class="badge">${a.pct?nf(a.pct)+'%':'без %'}</span>${a.pct?`<span class="t-xs pos num">+${money(monthPct(a),a.cur,{d:0})}/мес</span>`:''}</div></button>`).join('')}
+  <button class="panel tap vtile add2" data-act="addAcc" data-k="vault">${ic('plus')}<span>Открыть сейф</span></button></div>`}
+
+/* криптосчета: каждый — биржа или кошелёк с несколькими монетами */
+function cryptoCoins(c){if(c.kind==='ton'){const f=c.fetched;return f?[{cur:'TON',amount:f.ton,net:''},{cur:'USDT',amount:f.usdt,net:'TON'}].filter(x=>x.amount>0||x.cur==='TON'):[]}return c.coins||[]}
+function cryptoBlock(){const tot=sum(S.crypto,cryptoRub);
+  let h=rule('Криптосчета',`<button class="lnk" data-act="refresh">${ic('refresh')}Обновить курсы</button>`);
+  if(!S.crypto.length)return h+`<div class="panel">${emptyState('crypto','Добавьте биржу или кошелёк — в каждом может быть несколько монет. Для кошелька TON достаточно адреса.','<button class="btn sm" data-act="addCr">Добавить криптосчёт</button>')}</div>`;
+  h+=`<p class="t-xs" style="margin:-4px 0 10px">Всего в криптовалюте: <b class="num" style="color:var(--ink)">${showB(tot)}</b>${S.ratesAt?' · курсы '+ago(S.ratesAt):' · курсы примерные'}</p>`;
+  S.crypto.forEach(c=>{const L=cryptoCoins(c);const ton=c.kind==='ton';
+    h+=`<div class="panel tight"><button class="tap" data-act="editCr" data-id="${c.id}" style="display:flex;width:100%;align-items:center;gap:12px;padding:12px 0;text-align:left"><span class="ic" style="width:38px;height:38px;border-radius:11px;background:var(--muted);display:grid;place-items:center;flex:none">${ic('crypto')}</span><span style="flex:1;min-width:0"><b class="ell" style="display:block">${esc(c.name||'Криптосчёт')}</b><span class="t-xs">${ton?'Кошелёк TON · '+(c.fetched?'обновлено '+ago(c.fetched.at):c.error?'ошибка загрузки':'баланс не загружен'):esc(c.place||'')+' · '+L.length+' '+plural(L.length,'монета','монеты','монет')}</span></span><b class="num">${showB(cryptoRub(c))}</b></button>
+    ${L.map(x=>{const ch=S.chg[x.cur];return`<div class="kv"><span><b style="color:var(--ink)">${money(x.amount,x.cur).replace(' USDT',' USD₮')}</b>${x.net?` <span class="badge">${esc(x.net)}</span>`:''}<span class="t-xs" style="display:block">${money(rate(x.cur),'RUB',{d:rate(x.cur)<10?4:2})} за 1${ch!=null?' · <span class="'+(ch>=0?'pos':'neg')+'">'+pct1(ch)+'</span>':''}</span></span><b class="num">${showB(toRub(x.amount,x.cur))}</b></div>`}).join('')}</div>`});
+  return h+`<button class="add" data-act="addCr">${ic('plus')}Добавить криптосчёт</button>`}
+function crForm(c){const n=!c;c=c?JSON.parse(JSON.stringify(c)):{kind:'manual',name:'',place:'',coins:[{cur:'USDT',amount:'',net:'TON'}]};if(!c.coins)c.coins=[];
+  const coinOpts=x=>COINS.map(([cu,ne,l])=>`<option value="${cu}|${ne}"${cu===x.cur&&ne===(x.net||'')?' selected':''}>${esc(l)}</option>`).join('');
+  const rows=()=>c.coins.map((x,i)=>`<div class="coinrow" data-i="${i}"><select data-k="coin">${coinOpts(x)}</select><input data-k="amt" inputmode="decimal" placeholder="0" value="${esc(nf(x.amount))}"><button type="button" class="ibtn" data-k="rm" aria-label="Убрать монету">${ic('close')}</button></div>`).join('');
+  openSheet(n?'Новый криптосчёт':esc(c.name||'Криптосчёт'),`<div class="seg" id="ckind">${[['manual','Биржа или кошелёк'],['ton','Кошелёк TON по адресу']].map(([k,l])=>`<button type="button" data-v="${k}" class="${c.kind===k?'on':''}">${l}</button>`).join('')}</div>
+  <form id="cfrm" novalidate><label class="f"><span>Название</span><input name="name" value="${esc(c.name)}" placeholder="Tonkeeper, Bybit, Wallet в Telegram" autocomplete="off"></label>
+  <div data-x="manual"><label class="f"><span>Где хранится</span><select name="place">${opts({'Биржа':'Биржа','Кошелёк':'Кошелёк','Холодный кошелёк':'Холодный кошелёк','Другое':'Другое'},c.place||'Кошелёк')}</select></label>
+   <div class="f"><span>Монеты</span><div id="coins">${rows()}</div><button type="button" class="add" id="addCoin" style="height:44px">${ic('plus')}Добавить монету</button></div></div>
+  <div data-x="ton"><label class="f"><span>Адрес кошелька TON</span><input name="address" value="${esc(c.address||'')}" placeholder="UQ… или EQ…" autocomplete="off"><span class="hint">Баланс TON и USD₮ загрузится из блокчейна автоматически</span></label></div>
+  ${notice('Адрес кошелька — публичная информация. Seed-фразу и пароли никогда никуда не вводите.','','lock')}
+  <button class="btn" type="submit">${n?'Добавить':'Сохранить'}</button>${n?'':`<button type="button" class="btn danger" id="cDel" style="margin-top:8px">${ic('trash')}Удалить криптосчёт</button>`}</form>`,sh=>{
+    const f=sh.querySelector('#cfrm');const box=sh.querySelector('#coins');
+    const vis=()=>sh.querySelectorAll('[data-x]').forEach(x=>x.style.display=x.dataset.x===c.kind?'':'none');vis();
+    const read=()=>{box.querySelectorAll('.coinrow').forEach(r=>{const x=c.coins[+r.dataset.i];const[cu,ne]=r.querySelector('[data-k=coin]').value.split('|');x.cur=cu;x.net=ne;x.amount=r.querySelector('[data-k=amt]').value})};
+    sh.querySelector('#ckind').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;c.kind=b.dataset.v;sh.querySelectorAll('#ckind button').forEach(x=>x.classList.toggle('on',x===b));vis()};
+    sh.querySelector('#addCoin').onclick=()=>{read();c.coins.push({cur:'TON',amount:'',net:''});box.innerHTML=rows();const r=box.lastElementChild;if(r)r.querySelector('input').focus()};
+    box.onclick=e=>{const b=e.target.closest('[data-k=rm]');if(!b)return;read();c.coins.splice(+b.closest('.coinrow').dataset.i,1);box.innerHTML=rows()};
+    f.onsubmit=e=>{e.preventDefault();read();const o={kind:c.kind,name:f.name.value.trim()};
+      if(c.kind==='ton'){o.address=f.address.value.trim();if(!o.address){toast('Вставьте адрес кошелька');return}o.name=o.name||'Кошелёк TON'}
+      else{o.place=f.place.value;o.coins=c.coins.map(x=>({cur:x.cur,net:x.net||'',amount:num(x.amount)})).filter(x=>x.amount>0);if(!o.coins.length){toast('Добавьте монету и количество');return}o.name=o.name||o.place}
+      if(n){S.crypto.push(Object.assign({id:uid()},o));if(o.kind==='ton')setTimeout(()=>refresh(),300)}
+      else{const t=S.crypto.find(x=>x.id===c.id);if(o.kind==='ton'&&o.address!==t.address)delete t.fetched;if(o.kind==='ton')delete t.coins;else{delete t.address;delete t.fetched}Object.assign(t,o)}
+      S.demo=false;save();closeSheet();render();toast(n?'Криптосчёт добавлен':'Сохранено')};
+    const d=sh.querySelector('#cDel');if(d)d.onclick=async()=>{if(await ask({title:'Удалить криптосчёт?',text:'Он перестанет учитываться в капитале.',ok:'Удалить',danger:true})){S.crypto=S.crypto.filter(x=>x.id!==c.id);save();closeSheet();render()}}})}
+/* начисление процентов на сейф / накопительный / вклад */
+function accrue(a){form('Начислить проценты',[F('amt','Сумма процентов, '+a.cur,'num',Math.round(monthPct(a)*100)/100,{hint:'Подставлена оценка за месяц. Сверьте с приложением банка.'}),F('d','Дата','date',today())],
+  v=>{if(!(v.amt>0)){toast('Введите сумму');return false}addTx({t:'i',amt:v.amt,cur:a.cur,acc:a.id,cat:'pct',sub:'Проценты по вкладу',note:'Проценты · '+(a.name||a.bank),d:v.d||today()});toast('Проценты зачислены')},
+  {note:'Запишется как доход «Проценты и кешбэк» и увеличит баланс.',ok:'Начислить'})}
 function otherForm(o){const n=!o;o=o||{kind:'realty',cur:'RUB'};
   form(n?'Имущество':'Имущество',[F('name','Название','text',o.name,{ph:'Квартира, дача, автомобиль'}),F('kind','Тип','select',null,{opts:opts(OKIND,o.kind)}),F('value','Оценочная стоимость','num',o.value),F('cur','Валюта','select',null,{opts:curOpts(o.cur)}),F('note','Источник оценки','text',o.note,{ph:'Например: Циан, оценка банка'})],
   v=>{if(!v.name||!v.value){toast('Укажите название и стоимость');return false}v.upd=Date.now();if(n)S.other.push(Object.assign({id:uid()},v));else Object.assign(o,v)},
@@ -1463,7 +1512,7 @@ async function impUndo(id){const r=S.imports.find(x=>x.id===id);if(!r||r.undone)
   L.forEach(t=>delTx(t.id));r.undone=Date.now();if(IMP&&IMP.done===id)IMP=null;save();render();toast('Импорт отменён')}
 
 /* ================= НАСТРОЙКИ, КУРСЫ, РЕЗЕРВНАЯ КОПИЯ ================= */
-const VERSION='4.0.1';
+const VERSION='4.1';
 function applyTheme(){const t=S.theme||'light';const dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#111111':'#F7F7F4'}
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S&&S.theme==='auto')applyTheme()});
@@ -1514,7 +1563,7 @@ async function resolveFx(silent){if(resolving)return 0;const items=[];S.tx.forEa
   for(const d of dates){if(d>=today())continue;await fetchHist(d)}
   items.forEach(x=>{const r=rateAt(x.cur,x.d);if(r.src==='hist'){const isTx=S.tx.includes(x);if(isTx)applyTx(x,-1);x.fx=r.r;delete x.fxm;if(isTx)applyTx(x,1);fixed++}});
   resolving=false;if(fixed){save();render()}if(!silent)toast(fixed?'Найдено курсов на дату: '+fixed:'Исторические курсы не найдены — нет связи');return fixed}
-function pFx(){const cs=[...new Set(['USD','EUR','CNY'].concat(S.accs.map(a=>a.cur),S.crypto.map(c=>c.cur==='TON'||c.kind==='ton'?'TON':c.cur),S.inv.flatMap(i=>[i.cur].concat((i.assets||[]).map(a=>a.cur))),S.subs.map(s=>s.cur),S.goals.map(g=>g.cur)))].filter(c=>c&&c!=='RUB');
+function pFx(){const cs=[...new Set(['USD','EUR','CNY'].concat(S.accs.map(a=>a.cur),S.crypto.flatMap(c=>c.kind==='ton'?['TON','USDT']:(c.coins||[]).map(x=>x.cur)),S.inv.flatMap(i=>[i.cur].concat((i.assets||[]).map(a=>a.cur))),S.subs.map(s=>s.cur),S.goals.map(g=>g.cur)))].filter(c=>c&&c!=='RUB');
   const miss=fxMissing();const sel=UI.fxc&&cs.includes(UI.fxc)?UI.fxc:cs[0];const hk=Object.keys(S.rh).filter(k=>S.rh[k][sel]).sort().reverse();
   const SRC={cbr:'ЦБ РФ',cg:'CoinGecko',manual:'вручную'};
   return`${pageHead('Курсы валют',`<button class="ibtn" data-act="refresh" aria-label="Обновить">${ic('refresh')}</button>`)}
@@ -1566,8 +1615,8 @@ const ACT={
   addInv:()=>invForm(),editInv:d=>invForm(S.inv.find(x=>x.id===d.id)),toOps:d=>toOps(S.inv.find(x=>x.id===d.id)),
   addOp:d=>opForm(S.inv.find(x=>x.id===d.inv),null,{asset:d.asset}),editOp:d=>{const i=S.inv.find(x=>x.id===d.inv);opForm(i,i.ops.find(o=>o.id===d.id))},
   addAsset:d=>assetForm(S.inv.find(x=>x.id===d.inv)),editAsset:d=>{const i=S.inv.find(x=>x.id===d.inv);assetForm(i,i.assets.find(a=>a.id===d.id))},
-  addCr:()=>crForm(),editCr:d=>crForm(S.crypto.find(x=>x.id===d.id)),addOther:()=>otherForm(),editOther:d=>otherForm(S.other.find(x=>x.id===d.id)),
-  newTx:d=>{if(!liveAccs().length&&d.t!=='i'&&!d.to){toast('Сначала добавьте счёт');accForm();return}txSheet(null,{t:d.t,acc:d.acc,to:d.to})},editTx:d=>{const t=S.tx.find(x=>x.id===d.id);if(t)txSheet(t)},
+  addCr:()=>crForm(),accrue:d=>accrue(findAcc(d.id)),editCr:d=>crForm(S.crypto.find(x=>x.id===d.id)),addOther:()=>otherForm(),editOther:d=>otherForm(S.other.find(x=>x.id===d.id)),
+  newTx:d=>{if(!liveAccs().length&&d.t!=='i'&&!d.to){toast('Сначала добавьте счёт');accForm();return}let acc=d.acc;if(d.to&&!acc)acc=(liveAccs().find(a=>a.kind!=='credit'&&a.id!==d.to)||{}).id||'';txSheet(null,{t:d.t,acc,to:d.to})},editTx:d=>{const t=S.tx.find(x=>x.id===d.id);if(t)txSheet(t)},
   ts:d=>{UI.ts=d.s;render()},tt:d=>{UI.tt=d.f;UI.tlim=60;render()},more:()=>{UI.tlim=(UI.tlim||60)+60;$('#txlist').innerHTML=txListHtml()},
   tcat:d=>{UI.tcat=d.c;if(d.go){const m=amonth();UI.ts='ops';UI.tt='all';UI.tp=m===monthKey()?'m':m===monthKey(addMonths(monthKey()+'-01',-1))?'pm':'all'}render()},
   am:d=>{const n=monthKey(addMonths(amonth()+'-01',+d.d));if(n<=monthKey()){UI.am=n;render()}},editBudget:()=>editBudget(),
