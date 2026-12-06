@@ -507,9 +507,11 @@ function totals(){const g={cash:0,dep:0,inv:0,crypto:0,realty:0,other:0};let lia
   S.accs.forEach(a=>{if(a.kind==='credit'){const d=toRub(a.debt,a.cur);liab+=d;L.cards+=d}else if(a.kind==='dep')g.dep+=toRub(a.amount,a.cur);else g.cash+=toRub(a.amount,a.cur)});
   S.crypto.forEach(c=>g.crypto+=cryptoRub(c));
   S.inv.forEach(i=>g.inv+=pf(i).valueRub);
-  S.other.forEach(o=>{g[o.kind==='realty'?'realty':'other']+=toRub(o.value,o.cur)});
+  let outside=0;S.other.forEach(o=>{const v=toRub(o.value,o.cur);if(inNet(o))g[o.kind==='realty'?'realty':'other']+=v;else outside+=v});
   S.loans.forEach(l=>{const d=toRub(l.bal,l.cur);liab+=d;L.loans+=d});
-  const assets=sum(Object.values(g));return{g,assets,liab,L,net:assets-liab}}
+  const assets=sum(Object.values(g));return{g,assets,liab,L,net:assets-liab,outside}}
+/* недвижимость по умолчанию не входит в капитал; можно включить в карточке имущества */
+const inNet=o=>o.inNet!=null?!!o.inNet:o.kind!=='realty';
 function snap(){if(S.demo&&S.demoHistLock)return;const t=totals();S.hist[today()]=[Math.round(t.net),Math.round(t.assets),Math.round(t.liab),Math.round(t.g.inv)]}
 function storeRatesToday(){const o={};Object.keys(FIAT).concat(Object.keys(CRYPTO)).forEach(c=>{if(c!=='RUB')o[c]=rate(c)});S.rh[today()]=o}
 
@@ -829,7 +831,7 @@ function howNet(){const T=totals();const P=pfAll();
   ${row('Депозиты',T.g.dep,'Вклады — сумма вписана вами')}
   ${row('Инвестиции',T.g.inv,'Сделки и цены, вписанные вручную; без подключения к брокеру')}
   ${row('Криптоактивы',T.g.crypto,'Количество × курс CoinGecko; кошельки TON — баланс из блокчейна')}
-  ${row('Недвижимость',T.g.realty,'Ваша оценка')}${row('Прочие активы',T.g.other,'Ваша оценка')}
+  ${row('Недвижимость',T.g.realty,'Ваша оценка')}${row('Прочие активы',T.g.other,'Ваша оценка')}${T.outside?`<div class="kv"><span>Имущество вне капитала<span class="t-xs" style="display:block">Например, квартира — показывается в Счетах, но не прибавляется</span></span><b class="num c2">${showB(T.outside)}</b></div>`:''}
   <div class="kv"><span><b style="color:var(--ink)">Итого активы</b></span><b class="num">${showB(T.assets)}</b></div></div>
   <div class="t-label" style="margin:16px 0 6px">Обязательства</div><div class="panel tight">
   ${row('Кредитные карты',T.L.cards,'Текущий долг по картам')}${row('Кредиты, рассрочки, займы',T.L.loans,'Остаток долга, уменьшается платежами')}
@@ -859,7 +861,7 @@ function vAcc(){const T=totals();const f=UI.af||'all';const live=liveAccs();
     h+=S.inv.length?`<div class="panel tight">${S.inv.map(i=>{const p=pf(i);return`<button class="item tap" data-act="page" data-p="inv" data-id="${i.id}"><span class="ic">${ic('broker')}</span><span class="main"><b>${esc(i.broker)} · ${esc(i.name||INV_TYPE[i.type])}</b><span class="t-xs">${esc(INV_TYPE[i.type]||'')} · ${esc(i.cur)} · ${p.simple?'оценка вручную':'учёт по сделкам'} · ${ago(i.upd)}</span></span><span class="val num">${showB(p.valueRub)}${p.result!=null?`<span class="t-xs ${p.result>=0?'pos':'neg'}">${showP(p.result)}</span>`:''}</span></button>`}).join('')}</div>`:`<div class="panel">${emptyState('broker','Нет брокерских счетов','<button class="btn sm" data-act="addInv">Добавить</button>')}</div>`}
   if(show('crypto'))h+=cryptoBlock();
   if(show('prop')){h+=rule('Имущество',`<button class="lnk" data-act="addOther">${ic('plus')}Добавить</button>`);
-    h+=S.other.length?`<div class="panel tight">${S.other.map(o=>`<button class="item tap" data-act="editOther" data-id="${o.id}"><span class="ic">${ic(o.kind==='realty'?'realty':'cube')}</span><span class="main"><b>${esc(o.name)}</b><span class="t-xs">${esc(OKIND[o.kind])} · оценка ${ago(o.upd)}</span></span><span class="val num">${money(o.value,o.cur)}</span></button>`).join('')}</div>`:`<div class="panel">${emptyState('realty','Квартира, дом, машина — по вашей оценке. Учитываются в капитале.','<button class="btn sm" data-act="addOther">Добавить</button>')}</div>`}
+    h+=S.other.length?`<div class="panel tight">${S.other.map(o=>`<button class="item tap" data-act="editOther" data-id="${o.id}"><span class="ic">${ic(o.kind==='realty'?'realty':'cube')}</span><span class="main"><b>${esc(o.name)}</b><span class="t-xs">${esc(OKIND[o.kind])} · ${inNet(o)?'в капитале':'не входит в капитал'} · оценка ${ago(o.upd)}</span></span><span class="val num">${money(o.value,o.cur)}</span></button>`).join('')}</div>`:`<div class="panel">${emptyState('realty','Квартира, дом, машина — по вашей оценке. Учитываются в капитале.','<button class="btn sm" data-act="addOther">Добавить</button>')}</div>`}
   if(f==='arch'){const A=S.accs.filter(a=>a.arch);h+=rule('Архив');
     h+=A.length?`<div class="panel tight">${A.map(accRow).join('')}</div>${A.some(a=>Math.abs(accVal(a))>0.5)?notice('Ненулевые балансы архивных счетов продолжают учитываться в капитале.','warn'):''}`:`<div class="panel">${emptyState('archive','Архив пуст. Закрытые счета можно архивировать — история операций сохранится.')}</div>`}
   if(f==='all')h+=`<button class="add" data-act="addAcc" style="margin-top:16px">${ic('plus')}Добавить счёт</button>`;
@@ -988,8 +990,8 @@ function accrue(a){form('Начислить проценты',[F('amt','Сумм
   v=>{if(!(v.amt>0)){toast('Введите сумму');return false}addTx({t:'i',amt:v.amt,cur:a.cur,acc:a.id,cat:'pct',sub:'Проценты по вкладу',note:'Проценты · '+(a.name||a.bank),d:v.d||today()});toast('Проценты зачислены')},
   {note:'Запишется как доход «Проценты и кешбэк» и увеличит баланс.',ok:'Начислить'})}
 function otherForm(o){const n=!o;o=o||{kind:'realty',cur:'RUB'};
-  form(n?'Имущество':'Имущество',[F('name','Название','text',o.name,{ph:'Квартира, дача, автомобиль'}),F('kind','Тип','select',null,{opts:opts(OKIND,o.kind)}),F('value','Оценочная стоимость','num',o.value),F('cur','Валюта','select',null,{opts:curOpts(o.cur)}),F('note','Источник оценки','text',o.note,{ph:'Например: Циан, оценка банка'})],
-  v=>{if(!v.name||!v.value){toast('Укажите название и стоимость');return false}v.upd=Date.now();if(n)S.other.push(Object.assign({id:uid()},v));else Object.assign(o,v)},
+  form(n?'Имущество':'Имущество',[F('name','Название','text',o.name,{ph:'Квартира, дача, автомобиль'}),F('kind','Тип','select',null,{opts:opts(OKIND,o.kind)}),F('value','Оценочная стоимость','num',o.value),F('cur','Валюта','select',null,{opts:curOpts(o.cur)}),F('note','Источник оценки','text',o.note,{ph:'Например: Циан, оценка банка'}),F('inNet','Учитывать в капитале','select',null,{opts:opts({0:'Нет — только для справки',1:'Да — прибавлять к капиталу'},inNet(o)?'1':'0')})],
+  v=>{if(!v.name||!v.value){toast('Укажите название и стоимость');return false}v.inNet=v.inNet==='1';v.upd=Date.now();if(n)S.other.push(Object.assign({id:uid()},v));else Object.assign(o,v)},
   {del:n?null:()=>{S.other=S.other.filter(x=>x.id!==o.id)}})}
 
 /* ================= ЭКРАН 03 — ТРАТЫ (операции, аналитика, бюджет, чеки) ================= */
@@ -1512,7 +1514,7 @@ async function impUndo(id){const r=S.imports.find(x=>x.id===id);if(!r||r.undone)
   L.forEach(t=>delTx(t.id));r.undone=Date.now();if(IMP&&IMP.done===id)IMP=null;save();render();toast('Импорт отменён')}
 
 /* ================= НАСТРОЙКИ, КУРСЫ, РЕЗЕРВНАЯ КОПИЯ ================= */
-const VERSION='4.1';
+const VERSION='4.1.1';
 function applyTheme(){const t=S.theme||'light';const dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#111111':'#F7F7F4'}
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S&&S.theme==='auto')applyTheme()});
