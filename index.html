@@ -295,16 +295,24 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .counts span{font-size:11px;color:var(--ink2)}
 
 /* ---------- заставка ---------- */
-#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);animation:spOut .4s ease 1.55s forwards}
-#splash .sp{display:flex;flex-direction:column;align-items:center;gap:26px;margin-top:-6vh}
-#splash .sp-mark{width:150px;height:auto;opacity:0;clip-path:inset(100% 0 0 0);transform:translateY(14px) scale(.94);animation:spMark .85s cubic-bezier(.2,.8,.2,1) .1s forwards}
-#splash .sp-word{width:132px;color:var(--ink);overflow:visible}
-#splash .sp-word path{stroke-dasharray:1;stroke-dashoffset:1;animation:spDraw .5s cubic-bezier(.4,0,.2,1) forwards;animation-delay:calc(.55s + var(--i)*.09s)}
-:root[data-theme="dark"] #splash .sp-mark,:root[data-theme="dark"] .brand-mark{filter:invert(1)}
-@keyframes spMark{to{opacity:1;clip-path:inset(0 0 0 0);transform:none}}
-@keyframes spDraw{to{stroke-dashoffset:0}}
-@keyframes spOut{0%{opacity:1}100%{opacity:0;visibility:hidden;transform:scale(1.03)}}
-@media (prefers-reduced-motion:reduce){#splash .sp-mark{animation:none;opacity:1;clip-path:none;transform:none}#splash .sp-word path{animation:none;stroke-dashoffset:0}#splash{animation:spOut .3s ease .6s forwards}}
+#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);animation:spOut .55s cubic-bezier(.4,0,.2,1) 1.95s forwards;overflow:hidden}
+#splash .sp{display:flex;flex-direction:column;align-items:center;gap:30px;margin-top:-6vh;animation:spZoom .6s cubic-bezier(.5,0,.75,0) 1.9s forwards}
+#splash .sp-stage{position:relative;width:170px;height:104px;perspective:700px;transform-style:preserve-3d}
+#splash .rb{position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:0;will-change:transform,opacity,filter}
+#splash .rb-back{animation:rbBack 1.05s cubic-bezier(.16,1,.3,1) .1s forwards}
+#splash .rb-front{animation:rbFront 1.05s cubic-bezier(.16,1,.3,1) .28s forwards}
+#splash .rb-shine{opacity:1;mix-blend-mode:soft-light}
+#splash .sp-word{width:138px;color:var(--ink);overflow:visible}
+#splash .sp-word path{opacity:0;transform-box:fill-box;transform-origin:50% 100%;animation:spLetter .6s cubic-bezier(.16,1,.3,1) forwards;animation-delay:calc(.95s + var(--i)*.08s)}
+:root[data-theme="dark"] #splash .rb{filter:invert(1)}
+@keyframes rbBack{0%{opacity:0;transform:translate3d(90px,-70px,-420px) rotateY(-70deg) rotateX(35deg) rotateZ(14deg)}35%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes rbFront{0%{opacity:0;transform:translate3d(-110px,80px,260px) rotateY(80deg) rotateX(-30deg) rotateZ(-18deg)}35%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes spLetter{0%{opacity:0;transform:translateY(60%) scaleY(.6)}100%{opacity:1;transform:none}}
+@keyframes spZoom{to{transform:scale(1.18);filter:blur(2px)}}
+@keyframes spOut{to{opacity:0;visibility:hidden}}
+#view.enter{animation:viewIn .6s cubic-bezier(.16,1,.3,1) both}
+@keyframes viewIn{from{opacity:0;transform:scale(.965) translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#splash .rb,#splash .sp-word path{animation:none;opacity:1;transform:none}#splash .sp{animation:none}#splash{animation:spOut .3s ease .6s forwards}#view.enter{animation:none}}
 
 /* ---------- адаптация ---------- */
 @media (max-width:360px){:root{--g:12px}.t-display{font-size:38px}.acts{gap:6px}.act{font-size:11px}}
@@ -340,7 +348,7 @@ button[disabled]{opacity:.4;pointer-events:none}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="sp"><img class="sp-mark" src="mark.png" alt=""><svg class="sp-word" viewBox="-6 -4 582 108" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="miter" aria-hidden="true"><path pathLength="1" style="--i:0" d="M3 100 L62 3 L121 100"/><path pathLength="1" style="--i:1" d="M188 3 L232 53 L276 3 M232 53 V100"/><path pathLength="1" style="--i:2" d="M320 100 V4 H354 A25 25 0 0 1 354 54 H320 M352 54 L398 100"/><path pathLength="1" style="--i:3" d="M452 100 L511 3 L570 100"/></svg></div></div>
+<div id="splash" aria-hidden="true"><div class="sp"><div class="sp-stage"><svg class="rb rb-back" viewBox="280 310 700 430"><defs><linearGradient id="gB0" gradientUnits="userSpaceOnUse" x1="540" y1="350" x2="880" y2="640"><stop offset="0" stop-color="#EEEDE9"/><stop offset=".33" stop-color="#B8B6B1"/><stop offset=".66" stop-color="#2B2B2A"/><stop offset="1" stop-color="#121212"/></linearGradient></defs><path fill="url(#gB0)" d="M462 480 L520 385 C560 330 690 315 745 390 L962 722 L830 722 C792 722 768 702 746 670 L625 488 C600 452 560 432 520 446 Z"/></svg><svg class="rb rb-front" viewBox="280 310 700 430"><defs><linearGradient id="gF0" gradientUnits="userSpaceOnUse" x1="560" y1="440" x2="330" y2="722"><stop offset="0" stop-color="#141414"/><stop offset=".45" stop-color="#6A6865"/><stop offset="1" stop-color="#E6E4E0"/></linearGradient></defs><path fill="url(#gF0)" stroke="rgba(255,255,255,.85)" stroke-width="2.5" d="M295 722 L460 482 C500 425 585 425 624 488 L545 610 C510 665 470 722 385 722 Z"/></svg><svg class="rb rb-shine" viewBox="280 310 700 430"><defs><linearGradient id="gB" gradientUnits="userSpaceOnUse" x1="540" y1="350" x2="880" y2="640"><stop offset="0" stop-color="#EEEDE9"/><stop offset=".33" stop-color="#B8B6B1"/><stop offset=".66" stop-color="#2B2B2A"/><stop offset="1" stop-color="#121212"/></linearGradient><linearGradient id="gF" gradientUnits="userSpaceOnUse" x1="560" y1="440" x2="330" y2="722"><stop offset="0" stop-color="#141414"/><stop offset=".45" stop-color="#6A6865"/><stop offset="1" stop-color="#E6E4E0"/></linearGradient><linearGradient id="gS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="cM"><path d="M462 480 L520 385 C560 330 690 315 745 390 L962 722 L830 722 C792 722 768 702 746 670 L625 488 C600 452 560 432 520 446 Z"/><path d="M295 722 L460 482 C500 425 585 425 624 488 L545 610 C510 665 470 722 385 722 Z"/></clipPath></defs><g clip-path="url(#cM)"><rect y="300" width="160" height="460" fill="url(#gS)" transform="skewX(-18)"><animate attributeName="x" from="160" to="1150" dur=".75s" begin="1.05s" fill="freeze"/></rect></g></svg></div><svg class="sp-word" viewBox="-6 -4 582 108" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="miter" aria-hidden="true"><path pathLength="1" style="--i:0" d="M3 100 L62 3 L121 100"/><path pathLength="1" style="--i:1" d="M188 3 L232 53 L276 3 M232 53 V100"/><path pathLength="1" style="--i:2" d="M320 100 V4 H354 A25 25 0 0 1 354 54 H320 M352 54 L398 100"/><path pathLength="1" style="--i:3" d="M452 100 L511 3 L570 100"/></svg></div></div>
 <main id="view"></main>
 <nav id="nav" aria-label="Разделы"></nav>
 <div id="ov"></div>
@@ -1520,7 +1528,7 @@ async function impUndo(id){const r=S.imports.find(x=>x.id===id);if(!r||r.undone)
   L.forEach(t=>delTx(t.id));r.undone=Date.now();if(IMP&&IMP.done===id)IMP=null;save();render();toast('Импорт отменён')}
 
 /* ================= НАСТРОЙКИ, КУРСЫ, РЕЗЕРВНАЯ КОПИЯ ================= */
-const VERSION='4.2';
+const VERSION='4.2.1';
 function applyTheme(){const t=S.theme||'light';const dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#111111':'#F7F7F4'}
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S&&S.theme==='auto')applyTheme()});
@@ -1665,7 +1673,7 @@ $('#docfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)scan
 
 /* запуск */
 S=load();if(!TABS.includes(UI.tab))UI.tab='home';if(S.demo&&!S.pays.length)schedule(addDays(today(),-45),addDays(today(),-1)).forEach(x=>S.pays.push({id:uid(),ref:x.ref,due:x.d,d:x.d,amt:x.amt,cur:x.cur,name:x.name,demo:1}));UI.pages=(UI.pages||[]).filter(p=>p.p!=='import');applyTheme();save();render();
-setTimeout(()=>{const s=$('#splash');if(s)s.remove()},RM.matches?1000:2000);
+if(!RM.matches)setTimeout(()=>{const v=$('#view');v.classList.add('enter');setTimeout(()=>v.classList.remove('enter'),700)},1950);setTimeout(()=>{const s=$('#splash');if(s)s.remove()},RM.matches?1000:2600);
 if(navigator.onLine&&(!S.ratesAt||Date.now()-S.ratesAt>6*36e5))setTimeout(()=>refresh(true),1600);else if(navigator.onLine&&fxMissing())setTimeout(()=>resolveFx(true),2000);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
