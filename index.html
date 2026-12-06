@@ -61,7 +61,7 @@ svg{flex:none}
 /* ---------- шапка ---------- */
 .top{display:flex;align-items:center;justify-content:space-between;height:44px;margin-bottom:6px}
 .brand{display:flex;align-items:center;gap:10px;color:var(--ink)}
-.brand svg{height:17px;width:auto}
+.brand svg{height:13px;width:auto}
 .brand .sep{width:1px;height:14px;background:var(--line)}
 .top .date{font-size:13px;color:var(--ink2)}
 .ava{width:36px;height:36px;border-radius:18px;background:var(--muted);display:grid;place-items:center;color:var(--ink);border:1px solid var(--line)}
@@ -295,10 +295,16 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .counts span{font-size:11px;color:var(--ink2)}
 
 /* ---------- заставка ---------- */
-#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);animation:spOut .3s ease .95s forwards}
-#splash svg{width:120px;color:var(--ink);opacity:0;animation:spIn .55s cubic-bezier(.2,.8,.2,1) .05s forwards}
-@keyframes spIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@keyframes spOut{to{opacity:0;visibility:hidden}}
+#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:var(--bg);animation:spOut .4s ease 1.55s forwards}
+#splash .sp{display:flex;flex-direction:column;align-items:center;gap:26px;margin-top:-6vh}
+#splash .sp-mark{width:150px;height:auto;opacity:0;clip-path:inset(100% 0 0 0);transform:translateY(14px) scale(.94);animation:spMark .85s cubic-bezier(.2,.8,.2,1) .1s forwards}
+#splash .sp-word{width:132px;color:var(--ink);overflow:visible}
+#splash .sp-word path{stroke-dasharray:1;stroke-dashoffset:1;animation:spDraw .5s cubic-bezier(.4,0,.2,1) forwards;animation-delay:calc(.55s + var(--i)*.09s)}
+:root[data-theme="dark"] #splash .sp-mark,:root[data-theme="dark"] .brand-mark{filter:invert(1)}
+@keyframes spMark{to{opacity:1;clip-path:inset(0 0 0 0);transform:none}}
+@keyframes spDraw{to{stroke-dashoffset:0}}
+@keyframes spOut{0%{opacity:1}100%{opacity:0;visibility:hidden;transform:scale(1.03)}}
+@media (prefers-reduced-motion:reduce){#splash .sp-mark{animation:none;opacity:1;clip-path:none;transform:none}#splash .sp-word path{animation:none;stroke-dashoffset:0}#splash{animation:spOut .3s ease .6s forwards}}
 
 /* ---------- адаптация ---------- */
 @media (max-width:360px){:root{--g:12px}.t-display{font-size:38px}.acts{gap:6px}.act{font-size:11px}}
@@ -334,7 +340,7 @@ button[disabled]{opacity:.4;pointer-events:none}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><svg viewBox="114 44 202 72" fill="currentColor" role="img" aria-label="ayra"><path transform="translate(117.03 95.00) scale(0.09583)" d="M262 10Q197 10 144.5 -23.0Q92 -56 61.5 -112.5Q31 -169 31 -239Q31 -310 61.5 -366.5Q92 -423 144.5 -456.5Q197 -490 262 -490Q317 -490 359.5 -466.5Q402 -443 427.0 -402.0Q452 -361 452 -309V-171Q452 -119 427.5 -78.0Q403 -37 360.0 -13.5Q317 10 262 10ZM280 -94Q341 -94 378.5 -135.0Q416 -176 416 -240Q416 -283 399.0 -316.0Q382 -349 351.5 -367.5Q321 -386 280 -386Q240 -386 209.5 -367.5Q179 -349 161.5 -316.0Q144 -283 144 -240Q144 -197 161.5 -164.0Q179 -131 209.5 -112.5Q240 -94 280 -94ZM409 0V-129L428 -246L409 -362V-480H519V0Z M782 5 577 -480H698L838 -124H803L951 -480H1073L850 5ZM639 200 788 -107 850 5 761 200Z M1139 0V-480H1249V0ZM1249 -267 1211 -286Q1211 -377 1251.5 -433.5Q1292 -490 1374 -490Q1410 -490 1439.0 -477.0Q1468 -464 1493 -435L1421 -361Q1408 -375 1392.0 -381.0Q1376 -387 1355 -387Q1309 -387 1279.0 -358.0Q1249 -329 1249 -267Z M1775 10Q1710 10 1657.5 -23.0Q1605 -56 1574.5 -112.5Q1544 -169 1544 -239Q1544 -310 1574.5 -366.5Q1605 -423 1657.5 -456.5Q1710 -490 1775 -490Q1830 -490 1872.5 -466.5Q1915 -443 1940.0 -402.0Q1965 -361 1965 -309V-171Q1965 -119 1940.5 -78.0Q1916 -37 1873.0 -13.5Q1830 10 1775 10ZM1793 -94Q1854 -94 1891.5 -135.0Q1929 -176 1929 -240Q1929 -283 1912.0 -316.0Q1895 -349 1864.5 -367.5Q1834 -386 1793 -386Q1753 -386 1722.5 -367.5Q1692 -349 1674.5 -316.0Q1657 -283 1657 -240Q1657 -197 1674.5 -164.0Q1692 -131 1722.5 -112.5Q1753 -94 1793 -94ZM1922 0V-129L1941 -246L1922 -362V-480H2032V0Z"/></svg></div>
+<div id="splash" aria-hidden="true"><div class="sp"><img class="sp-mark" src="mark.png" alt=""><svg class="sp-word" viewBox="-6 -4 582 108" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="miter" aria-hidden="true"><path pathLength="1" style="--i:0" d="M3 100 L62 3 L121 100"/><path pathLength="1" style="--i:1" d="M188 3 L232 53 L276 3 M232 53 V100"/><path pathLength="1" style="--i:2" d="M320 100 V4 H354 A25 25 0 0 1 354 54 H320 M352 54 L398 100"/><path pathLength="1" style="--i:3" d="M452 100 L511 3 L570 100"/></svg></div></div>
 <main id="view"></main>
 <nav id="nav" aria-label="Разделы"></nav>
 <div id="ov"></div>
@@ -411,7 +417,7 @@ const I={
   pause:'<circle cx="12" cy="12" r="8.5"/><path d="M10 9v6M14 9v6"/>'
 };
 const ic=(n,cls)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"${cls?` class="${cls}"`:''} aria-hidden="true">${I[n]||''}</svg>`;
-const WORD='<svg viewBox="114 44 202 72" fill="currentColor" role="img" aria-label="ayra"><path transform="translate(117.03 95.00) scale(0.09583)" d="M262 10Q197 10 144.5 -23.0Q92 -56 61.5 -112.5Q31 -169 31 -239Q31 -310 61.5 -366.5Q92 -423 144.5 -456.5Q197 -490 262 -490Q317 -490 359.5 -466.5Q402 -443 427.0 -402.0Q452 -361 452 -309V-171Q452 -119 427.5 -78.0Q403 -37 360.0 -13.5Q317 10 262 10ZM280 -94Q341 -94 378.5 -135.0Q416 -176 416 -240Q416 -283 399.0 -316.0Q382 -349 351.5 -367.5Q321 -386 280 -386Q240 -386 209.5 -367.5Q179 -349 161.5 -316.0Q144 -283 144 -240Q144 -197 161.5 -164.0Q179 -131 209.5 -112.5Q240 -94 280 -94ZM409 0V-129L428 -246L409 -362V-480H519V0Z M782 5 577 -480H698L838 -124H803L951 -480H1073L850 5ZM639 200 788 -107 850 5 761 200Z M1139 0V-480H1249V0ZM1249 -267 1211 -286Q1211 -377 1251.5 -433.5Q1292 -490 1374 -490Q1410 -490 1439.0 -477.0Q1468 -464 1493 -435L1421 -361Q1408 -375 1392.0 -381.0Q1376 -387 1355 -387Q1309 -387 1279.0 -358.0Q1249 -329 1249 -267Z M1775 10Q1710 10 1657.5 -23.0Q1605 -56 1574.5 -112.5Q1544 -169 1544 -239Q1544 -310 1574.5 -366.5Q1605 -423 1657.5 -456.5Q1710 -490 1775 -490Q1830 -490 1872.5 -466.5Q1915 -443 1940.0 -402.0Q1965 -361 1965 -309V-171Q1965 -119 1940.5 -78.0Q1916 -37 1873.0 -13.5Q1830 10 1775 10ZM1793 -94Q1854 -94 1891.5 -135.0Q1929 -176 1929 -240Q1929 -283 1912.0 -316.0Q1895 -349 1864.5 -367.5Q1834 -386 1793 -386Q1753 -386 1722.5 -367.5Q1692 -349 1674.5 -316.0Q1657 -283 1657 -240Q1657 -197 1674.5 -164.0Q1692 -131 1722.5 -112.5Q1753 -94 1793 -94ZM1922 0V-129L1941 -246L1922 -362V-480H2032V0Z"/></svg>';
+const WORD='<svg viewBox="-6 -4 582 108" fill="none" stroke="currentColor" stroke-width="9" stroke-linejoin="miter" stroke-miterlimit="10" role="img" aria-label="AYRA"><path d="M3 100 L62 3 L121 100"/><path d="M188 3 L232 53 L276 3 M232 53 V100"/><path d="M320 100 V4 H354 A25 25 0 0 1 354 54 H320 M352 54 L398 100"/><path d="M452 100 L511 3 L570 100"/></svg>';
 
 /* ================= СПРАВОЧНИКИ ================= */
 const FIAT={RUB:['Российский рубль','₽'],USD:['Доллар США','$'],EUR:['Евро','€'],CNY:['Китайский юань','¥'],GBP:['Фунт стерлингов','£'],KZT:['Тенге','₸'],BYN:['Белорусский рубль','Br'],TRY:['Турецкая лира','₺'],AED:['Дирхам ОАЭ','AED'],GEL:['Лари','₾'],AMD:['Драм','֏'],UZS:['Сум','UZS'],THB:['Бат','฿'],JPY:['Иена','JPY'],CHF:['Швейцарский франк','CHF']};
@@ -627,7 +633,7 @@ function demo(){
     {id:'a6',bank:'Т-Банк',name:'Platinum',kind:'credit',cur:'RUB',debt:23000,lim:100000,pay:1500,day:12,last4:'7712',tone:2,upd:now},
     {id:'a7',bank:'',name:'Кошелёк',kind:'cash',cur:'RUB',amount:12000,tone:1,upd:now-7*864e5}];
   s.crypto=[{id:'c1',kind:'manual',name:'OKX',place:'Биржа',coins:[{cur:'USDT',amount:820,net:''},{cur:'BTC',amount:.012,net:''}]},{id:'c2',kind:'manual',name:'Wallet в Telegram',place:'Кошелёк',coins:[{cur:'TON',amount:35,net:''},{cur:'USDT',amount:.2,net:'TON'}]}];
-  s.other=[{id:'o1',name:'Квартира',kind:'realty',value:9500000,cur:'RUB',upd:now-30*864e5,note:'Оценка вручную'},{id:'o2',name:'Автомобиль',kind:'auto',value:1400000,cur:'RUB',upd:now-60*864e5}];
+  s.other=[{id:'o1',name:'Квартира',kind:'realty',inNet:true,value:9500000,cur:'RUB',upd:now-30*864e5,note:'Оценка вручную'},{id:'o2',name:'Автомобиль',kind:'auto',value:1400000,cur:'RUB',upd:now-60*864e5}];
   s.inv=[{id:'i1',broker:'Т-Инвестиции',name:'Брокерский',type:'broker',cur:'RUB',upd:now,
     assets:[{id:'x1',name:'Сбербанк',ticker:'SBER',cls:'stock',cur:'RUB',px:310,pxAt:d(1)},{id:'x2',name:'ОФЗ 26238',ticker:'SU26238',cls:'bond',cur:'RUB',px:655,pxAt:d(1)},{id:'x3',name:'Фонд МосБиржи',ticker:'TMOS',cls:'etf',cur:'RUB',px:6.9,pxAt:d(1)},{id:'x4',name:'Замещающие облигации',ticker:'RU000A105RJ8',cls:'bond',cur:'USD',px:97,pxAt:d(2)}],
     ops:[{id:'p1',type:'in',d:d(170),amt:200000,cur:'RUB'},{id:'p2',type:'buy',d:d(165),asset:'x1',q:300,p:250,fee:40,cur:'RUB'},{id:'p3',type:'buy',d:d(160),asset:'x2',q:100,p:640,fee:30,cur:'RUB'},
@@ -1514,7 +1520,7 @@ async function impUndo(id){const r=S.imports.find(x=>x.id===id);if(!r||r.undone)
   L.forEach(t=>delTx(t.id));r.undone=Date.now();if(IMP&&IMP.done===id)IMP=null;save();render();toast('Импорт отменён')}
 
 /* ================= НАСТРОЙКИ, КУРСЫ, РЕЗЕРВНАЯ КОПИЯ ================= */
-const VERSION='4.1.1';
+const VERSION='4.2';
 function applyTheme(){const t=S.theme||'light';const dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#111111':'#F7F7F4'}
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S&&S.theme==='auto')applyTheme()});
@@ -1659,7 +1665,7 @@ $('#docfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)scan
 
 /* запуск */
 S=load();if(!TABS.includes(UI.tab))UI.tab='home';if(S.demo&&!S.pays.length)schedule(addDays(today(),-45),addDays(today(),-1)).forEach(x=>S.pays.push({id:uid(),ref:x.ref,due:x.d,d:x.d,amt:x.amt,cur:x.cur,name:x.name,demo:1}));UI.pages=(UI.pages||[]).filter(p=>p.p!=='import');applyTheme();save();render();
-setTimeout(()=>{const s=$('#splash');if(s)s.remove()},1400);
+setTimeout(()=>{const s=$('#splash');if(s)s.remove()},RM.matches?1000:2000);
 if(navigator.onLine&&(!S.ratesAt||Date.now()-S.ratesAt>6*36e5))setTimeout(()=>refresh(true),1600);else if(navigator.onLine&&fxMissing())setTimeout(()=>resolveFx(true),2000);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
