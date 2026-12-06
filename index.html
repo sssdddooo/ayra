@@ -21,7 +21,7 @@
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:var(--bg)}
+html{background:var(--bg);touch-action:manipulation;-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;font-family:var(--font);color:var(--ink);font-size:15px;line-height:1.35;
   background:radial-gradient(120% 55% at 15% -5%,#fff 0%,rgba(255,255,255,0) 60%),
     radial-gradient(80% 45% at 105% 35%,#d9dde4 0%,rgba(217,221,228,0) 70%),
@@ -66,7 +66,12 @@ h1,h2,h3,p{margin:0}
 .btn.pri{background:var(--ink);color:#fff}
 .btn.sec2{background:rgba(255,255,255,.8);border:1px solid var(--stroke)}
 .btn.danger{color:var(--neg)}
-.btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rowb{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left}
+.trash{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;color:var(--ink3);flex:none;margin-right:-6px}
+.trash svg{width:19px;height:19px}
+.trash[data-ok]{background:var(--neg);color:#fff;width:auto;padding:0 12px;font-size:13px;font-weight:600}
+#view{will-change:transform}
 .act{height:62px;border-radius:18px;background:rgba(255,255,255,.75);border:1px solid var(--stroke);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:550;color:var(--ink2)}
 .act svg{width:20px;height:20px;color:var(--ink)}
 .add{width:100%;height:48px;border-radius:16px;border:1.5px dashed rgba(21,22,26,.18);color:var(--ink2);font-weight:550;font-size:15px}
@@ -132,12 +137,11 @@ h1,h2,h3,p{margin:0}
 #nav button svg{width:22px;height:22px}
 #nav button.on{background:var(--ink);color:#fff}
 /* шторка */
-#ov{position:fixed;inset:0;z-index:40;background:rgba(20,22,28,.28);opacity:0;pointer-events:none;transition:opacity .25s}
-#ov.on{opacity:1;pointer-events:auto}
+#ov{position:fixed;inset:0;z-index:40;background:rgba(20,22,28,.28);opacity:0;pointer-events:none}
+#ov.on{pointer-events:auto}
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:28px 28px 0 0;
   background:rgba(247,248,250,.94);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);box-shadow:0 -10px 40px rgba(0,0,0,.12);
-  padding:10px 18px calc(env(safe-area-inset-bottom) + 22px);transform:translateY(105%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s;max-width:560px;margin:0 auto}
-#sheet.on{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+  padding:10px 18px calc(env(safe-area-inset-bottom) + 22px);transform:translateY(110%);visibility:hidden;max-width:560px;margin:0 auto;will-change:transform;overscroll-behavior:contain}
 #sheet .grab{width:40px;height:5px;border-radius:3px;background:rgba(0,0,0,.15);margin:0 auto 12px}
 #sheet h2{font-size:22px;font-weight:700;letter-spacing:-.02em;margin-bottom:14px;padding-right:40px}
 #sheet .x{position:absolute;right:14px;top:16px;width:34px;height:34px;border-radius:17px;background:rgba(0,0,0,.06);display:grid;place-items:center;font-size:18px;color:var(--ink2)}
@@ -167,7 +171,22 @@ h1,h2,h3,p{margin:0}
 #splash svg{width:132px;color:var(--ink);opacity:0;animation:spIn .6s cubic-bezier(.2,.8,.2,1) .05s forwards}
 @keyframes spIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes spOut{to{opacity:0;visibility:hidden}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important}}
+/* отклик на касание — сразу, на нажатии */
+.btn,.act,.chip,.rbtn,.add,.trash,.seg button,#nav button,.dots button{transition:transform .1s ease-out,opacity .1s,background-color .2s}
+.btn:active,.act:active,.chip:active,.rbtn:active,.add:active,.trash:active,.seg button:active{transform:scale(.96)}
+#nav button:active{transform:scale(.92)}
+.tile:active,.rowb:active{opacity:.72;transition:opacity .05s}
+.tile,.rowb{transition:opacity .2s}
+/* мягкие края вместо жёстких полос: контент уходит под навигацию и статус-бар */
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 10px);z-index:15;pointer-events:none;background:linear-gradient(var(--bg) 40%,rgba(236,238,242,0))}
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 96px);z-index:15;pointer-events:none;background:linear-gradient(rgba(236,238,242,0),rgba(236,238,242,.85) 60%)}
+/* типографика: трекинг зависит от размера */
+.sub,.lbl,.eyebrow,.chip,#nav button{letter-spacing:.005em}
+.h3{letter-spacing:-.015em}
+/* доступность */
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation-duration:.01s!important}}
+@media (prefers-reduced-transparency:reduce){.glass,#nav,#sheet,.rbtn{background:#f7f8fa!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media (prefers-contrast:more){:root{--ink2:#3a3c42;--ink3:#5c5f67}.glass,#nav,.rbtn{background:#fff!important;border:1px solid rgba(0,0,0,.35)!important}}
 </style>
 </head>
 <body>
@@ -310,18 +329,53 @@ function delTx(id){const t=S.tx.find(x=>x.id===id);if(!t)return;applyTx(t,-1);S.
 const monthTx=(m,f)=>S.tx.filter(t=>t.d&&t.d.slice(0,7)===m&&(!f||f(t)));
 function catSplit(list){const m={};list.forEach(t=>m[t.cat]=(m[t.cat]||0)+toRub(t.amt,t.cur));return Object.entries(m).sort((a,b)=>b[1]-a[1])}
 
+/* ========== физика движения: пружины, инерция, резинка ========== */
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+function spring(o){let x=o.from,v=o.v||0,last=null,raf=0,live=true;const to=o.to,eps=o.eps||.5;
+  const k=Math.pow(2*Math.PI/o.response,2),c=4*Math.PI*o.damping/o.response;
+  const h={stop(){live=false;cancelAnimationFrame(raf)},get value(){return x},get velocity(){return v},get live(){return live}};
+  if(RM.matches){x=to;v=0;live=false;o.update(to,0);if(o.done)o.done();return h}
+  const tick=t=>{if(!live)return;if(last==null)last=t-16;const dt=Math.min(.05,(t-last)/1000);last=t;
+    const n=Math.max(1,Math.ceil(dt/.004)),s=dt/n;for(let i=0;i<n;i++){const a=-k*(x-to)-c*v;v+=a*s;x+=v*s}
+    if(Math.abs(x-to)<eps&&Math.abs(v)<eps*8){x=to;v=0;live=false;o.update(x,0);if(o.done)o.done();return}
+    o.update(x,v);if(live)raf=requestAnimationFrame(tick)};
+  raf=requestAnimationFrame(tick);return h}
+const project=(v,d)=>(v/1000)*(d||.998)/(1-(d||.998));
+const rubber=(o,dim,c)=>{c=c||.55;return(o*dim*c)/(dim+c*Math.abs(o))};
+function tracker(){let q=[];return{add(x){const t=performance.now();q.push([t,x]);while(q.length>2&&t-q[0][0]>100)q.shift()},
+  vel(){if(q.length<2)return 0;const a=q[0],b=q[q.length-1];if(performance.now()-b[0]>80)return 0;const dt=(b[0]-a[0])/1000;return dt>0?(b[1]-a[1])/dt:0},reset(){q=[]}}}
 /* ========== UI-утилиты ========== */
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
+/* шторка на пружине: тянется пальцем, бросается вниз, перехватывается на лету */
+let shY=0,shAnim=null;
+function shSet(y){const sh=$('#sheet'),h=sh.offsetHeight||600;shY=y;sh.style.transform=`translateY(${y.toFixed(1)}px)`;$('#ov').style.opacity=String(Math.max(0,Math.min(1,1-y/h)))}
 function openSheet(html,mount){const sh=$('#sheet');sh.innerHTML='<div class="grab"></div><button class="x" data-act="close" aria-label="Закрыть">✕</button>'+html;sh.scrollTop=0;
-  $('#ov').classList.add('on');sh.classList.add('on');document.body.style.overflow='hidden';if(mount)mount(sh)}
-function closeSheet(){$('#ov').classList.remove('on');$('#sheet').classList.remove('on');document.body.style.overflow=''}
-$('#ov').onclick=closeSheet;
+  if(shAnim)shAnim.stop();if(!sh.classList.contains('on')&&sh.style.visibility!=='visible'){sh.style.visibility='visible';shSet(sh.offsetHeight+20)}
+  sh.style.visibility='visible';sh.classList.add('on');$('#ov').classList.add('on');document.body.style.overflow='hidden';
+  shAnim=spring({from:shY,to:0,damping:1,response:.38,eps:.5,update:shSet});if(mount)mount(sh)}
+function closeSheet(vel){const sh=$('#sheet');if(shAnim)shAnim.stop();sh.classList.remove('on');$('#ov').classList.remove('on');document.body.style.overflow='';
+  if(document.activeElement&&sh.contains(document.activeElement))document.activeElement.blur();
+  shAnim=spring({from:shY,to:sh.offsetHeight+20,v:typeof vel==='number'?vel:0,damping:1,response:.32,eps:1,update:shSet,done:()=>{sh.style.visibility='hidden'}})}
+$('#ov').onclick=()=>closeSheet();
+(()=>{const sh=$('#sheet');const tr=tracker();let y0=null,x0=0,lock=null;
+  sh.addEventListener('touchstart',e=>{if(e.target.closest('input,select,textarea'))return;const t=e.touches[0];
+    if(sh.scrollTop>0&&!e.target.closest('.grab,h2')){y0=null;return}
+    if(shAnim&&shAnim.live){shAnim.stop();if(!sh.classList.contains('on')){sh.classList.add('on');$('#ov').classList.add('on');document.body.style.overflow='hidden'}lock='y'}else lock=null;
+    y0=t.clientY-shY;x0=t.clientX;tr.reset();tr.add(t.clientY)},{passive:true});
+  sh.addEventListener('touchmove',e=>{if(y0==null)return;const t=e.touches[0];const dy=t.clientY-y0,dx=t.clientX-x0;
+    if(lock==null&&(Math.abs(dy)>8||Math.abs(dx)>8))lock=dy>0&&Math.abs(dy)>Math.abs(dx)?'y':'n';
+    if(lock!=='y')return;if(e.cancelable)e.preventDefault();tr.add(t.clientY);shSet(dy>=0?dy:-rubber(-dy,sh.offsetHeight,.4))},{passive:false});
+  const end=()=>{if(y0==null)return;y0=null;if(lock!=='y')return;const v=tr.vel(),h=sh.offsetHeight;
+    if(shY+project(v,.995)>h*.45||v>900)closeSheet(v);else{shAnim=spring({from:shY,to:0,v,damping:.8,response:.3,eps:.5,update:shSet})}};
+  sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end)})();
+const TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+const trash=(k,id)=>`<button class="trash" data-act="del" data-k="${k}" data-id="${id}" aria-label="Удалить">${TRASH}</button>`;
 const avatar=s=>`<span class="av">${esc(String(s||'•').trim().slice(0,2))}</span>`;
 const pc=(a,b)=>b?Math.max(0,Math.min(100,a/b*100)):0;
 const curOpts=(sel,withCrypto)=>Object.keys(FIAT).concat(withCrypto?Object.keys(CRYPTO):[]).map(c=>`<option value="${c}"${c===sel?' selected':''}>${c} · ${esc((FIAT[c]||CRYPTO[c])[0])}</option>`).join('');
 const opts=(o,sel)=>Object.entries(o).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${esc(v)}</option>`).join('');
 const accOpts=sel=>'<option value="">Без счёта</option>'+S.accs.map(a=>`<option value="${a.id}"${a.id===sel?' selected':''}>${esc(a.bank+' · '+(a.name||KIND[a.kind]))}</option>`).join('');
-function confirmBtn(btn,fn){if(btn.dataset.ok){fn()}else{btn.dataset.ok=1;const o=btn.textContent;btn.textContent='Нажмите ещё раз';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.ok;btn.textContent=o}},2500)}}
+function confirmBtn(btn,fn){if(btn.dataset.ok){fn()}else{btn.dataset.ok=1;const o=btn.innerHTML;btn.textContent=btn.classList.contains('act')?'Точно?':'Нажмите ещё раз';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.ok;btn.innerHTML=o}},2500)}}
 
 /* Универсальная форма */
 function F(k,label,type,val,extra){return{k,label,type,val,...(extra||{})}}
@@ -418,6 +472,8 @@ function vBank(){const list=S.accs;const T=totals();
   <div id="cinfo">${cardInfo(list[UI.card])}</div>
   <div class="sec"><h2>Траты за ${MON[new Date().getMonth()]}</h2><span class="h3 num">${show(tot)}</span></div>
   <section class="glass">${catBars(catSplit(ex),tot)}</section>
+  <div class="sec"><h2>Все счета</h2><span class="sub">${list.length}</span></div>
+  <section class="glass" style="padding-top:4px;padding-bottom:4px">${list.map(a=>`<div class="li"><button class="rowb" data-act="editAcc" data-id="${a.id}">${avatar(a.bank)}<span class="tx"><b>${esc(a.bank)}${a.name?' · '+esc(a.name):''}</b><span class="sub">${esc(KIND[a.kind])}${a.last4?' · •••• '+esc(a.last4):''}</span></span><span class="v num">${a.kind==='credit'?'−'+money(a.debt,a.cur):money(a.amount,a.cur)}</span></button>${trash('acc',a.id)}</div>`).join('')}</section>
   <button class="add" data-act="addAcc">+ Добавить карту или счёт</button>`}
 function cardInfo(a){if(!a)return'';const m=today().slice(0,7);const tx=S.tx.filter(t=>t.acc===a.id);
   const mt=tx.filter(t=>t.d.slice(0,7)===m);const out=sum(mt.filter(t=>t.t==='e'),t=>toRub(t.amt,t.cur)),inn=sum(mt.filter(t=>t.t==='i'),t=>toRub(t.amt,t.cur));
@@ -433,35 +489,44 @@ function cardInfo(a){if(!a)return'';const m=today().slice(0,7);const tx=S.tx.fil
     <div class="btns" style="margin-top:14px">
       <button class="act" data-act="newTx" data-acc="${a.id}" data-t="e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 12h14"/></svg>Трата</button>
       <button class="act" data-act="newTx" data-acc="${a.id}" data-t="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>${cr?'Погасить':'Пополнение'}</button>
-      <button class="act" data-act="editAcc" data-id="${a.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Изменить</button></div>
+      <button class="act" data-act="editAcc" data-id="${a.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Изменить</button>
+      <button class="act" data-act="del" data-k="acc" data-id="${a.id}" style="color:var(--neg)">${TRASH.replace('currentColor','#b3473d')}Удалить</button></div>
     ${tx.length?`<div style="margin-top:10px">${tx.slice().sort((x,y)=>y.d<x.d?-1:1).slice(0,5).map(txRow).join('')}</div>`:''}
   </section>`}
-let stackIdx=0;
-function mountStack(){const st=$('#stack');if(!st)return;const cards=[...st.children];stackIdx=UI.card;
-  const lay=(dx,anim)=>{const w=Math.min(st.clientWidth*.55,230);cards.forEach((c,k)=>{const r=k-stackIdx-dx/w;const a=Math.abs(r);
-    c.style.transition=anim?'transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s':'none';
+let stackPos=0,stackAnim=null;
+function mountStack(){const st=$('#stack');if(!st)return;const cards=[...st.children];const n=cards.length;
+  if(stackAnim)stackAnim.stop();stackPos=UI.card;
+  const W=()=>Math.min(st.clientWidth*.55,230);
+  const lay=pos=>cards.forEach((c,k)=>{const r=k-pos,a=Math.abs(r);
     c.style.transform=`translateX(-50%) translateX(${(r*(a>1?62+28/a:90)).toFixed(1)}px) translateZ(${(-a*130).toFixed(0)}px) rotateY(${(-Math.max(-1.6,Math.min(1.6,r))*22).toFixed(1)}deg)`;
-    c.style.zIndex=String(100-Math.round(a*10));c.style.opacity=a>2.7?'0':'1'})};
-  lay(0,false);
-  let x0=null,y0=0,dx=0,lock=null,t0=0;
-  const go=i=>{stackIdx=Math.max(0,Math.min(cards.length-1,i));if(stackIdx!==UI.card){UI.card=stackIdx;$('#cinfo').innerHTML=cardInfo(S.accs[stackIdx]);document.querySelectorAll('#dots button').forEach((b,k)=>b.classList.toggle('on',k===stackIdx));persistUI()}lay(0,true)};
-  st._go=go;
-  st.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY;dx=0;lock=null;t0=Date.now()},{passive:true});
-  st.addEventListener('touchmove',e=>{if(x0==null)return;const t=e.touches[0];const mx=t.clientX-x0,my=t.clientY-y0;
-    if(lock==null&&(Math.abs(mx)>6||Math.abs(my)>6))lock=Math.abs(mx)>Math.abs(my)?'x':'y';
-    if(lock==='x'){e.preventDefault();dx=mx;if((stackIdx===0&&dx>0)||(stackIdx===cards.length-1&&dx<0))dx*=.35;lay(dx,false)}},{passive:false});
-  const end=()=>{if(x0==null)return;x0=null;if(lock!=='x'){return}const v=Math.abs(dx)/Math.max(1,Date.now()-t0);
-    if(dx<-50||(dx<-15&&v>.5))go(stackIdx+1);else if(dx>50||(dx>15&&v>.5))go(stackIdx-1);else lay(0,true)};
+    c.style.zIndex=String(100-Math.round(a*10));c.style.opacity=String(a>2.7?0:a>2?(2.7-a)/.7:1)});
+  lay(stackPos);
+  const setIdx=i=>{if(i===UI.card)return;UI.card=i;$('#cinfo').innerHTML=cardInfo(S.accs[i]);document.querySelectorAll('#dots button').forEach((b,k)=>b.classList.toggle('on',k===i));persistUI()};
+  const settle=(target,v,bouncy)=>{if(stackAnim)stackAnim.stop();setIdx(target);
+    stackAnim=spring({from:stackPos,to:target,v,damping:bouncy?.8:1,response:.4,eps:.002,update:x=>{stackPos=x;lay(x)}})};
+  st._go=i=>settle(Math.max(0,Math.min(n-1,i)),0,false);
+  const tr=tracker();let x0=null,y0=0,p0=0,lock=null,moved=false;
+  const clampPos=p=>p<0?-rubber(-p,1):p>n-1?n-1+rubber(p-(n-1),1):p;
+  const start=(x,y)=>{if(stackAnim&&stackAnim.live)stackAnim.stop();x0=x;y0=y;p0=stackPos;lock=null;moved=false;tr.reset();tr.add(x)};
+  const move=(x,y,e)=>{if(x0==null)return;const mx=x-x0,my=y-y0;
+    if(lock==null&&(Math.abs(mx)>8||Math.abs(my)>8))lock=Math.abs(mx)>Math.abs(my)?'x':'y';
+    if(lock!=='x')return;if(e&&e.cancelable)e.preventDefault();moved=true;tr.add(x);stackPos=clampPos(p0-mx/W());lay(stackPos)};
+  const end=()=>{if(x0==null)return;x0=null;
+    if(lock!=='x'){if(Math.abs(stackPos-Math.round(stackPos))>.001)settle(Math.max(0,Math.min(n-1,Math.round(stackPos))),0,false);return}
+    const vpx=tr.vel();const proj=stackPos+project(-vpx,.99)/W();const base=Math.round(p0);
+    const mx=Math.abs(vpx)>1800?2:1;const t=Math.max(0,Math.min(n-1,Math.max(base-mx,Math.min(base+mx,Math.round(proj)))));
+    settle(t,-vpx/W(),Math.abs(vpx)>300)};
+  st.addEventListener('touchstart',e=>{const t=e.touches[0];start(t.clientX,t.clientY)},{passive:true});
+  st.addEventListener('touchmove',e=>{const t=e.touches[0];move(t.clientX,t.clientY,e)},{passive:false});
   st.addEventListener('touchend',end);st.addEventListener('touchcancel',end);
-  // мышь (для компьютера)
-  st.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;x0=e.clientX;y0=e.clientY;dx=0;lock='x';t0=Date.now();st.setPointerCapture(e.pointerId)});
-  st.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||x0==null)return;dx=e.clientX-x0;lay(dx,false)});
-  st.addEventListener('pointerup',e=>{if(e.pointerType==='touch')return;const d=dx;end();if(Math.abs(d)<6){const c=e.target.closest('.card');if(c)go(+c.dataset.i)}});
-  st.addEventListener('click',e=>{const c=e.target.closest('.card');if(c&&+c.dataset.i!==stackIdx)go(+c.dataset.i)})}
+  st.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;start(e.clientX,e.clientY);st.setPointerCapture(e.pointerId)});
+  st.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')move(e.clientX,e.clientY)});
+  st.addEventListener('pointerup',e=>{if(e.pointerType!=='touch')end()});
+  st.addEventListener('click',e=>{if(moved)return;const c=e.target.closest('.card');if(c&&+c.dataset.i!==UI.card)st._go(+c.dataset.i)})}
 
 function vCrypto(){const tot=sum(S.crypto,cryptoRub);const by={};S.crypto.forEach(c=>{(by[c.place||'Без названия']=by[c.place||'Без названия']||[]).push(c)});
-  const coin=c=>{if(c.kind==='ton'){const f=c.fetched;return`<button class="li tile" data-act="editCr" data-id="${c.id}">${avatar('TON')}<span class="tx"><b>Кошелёк TON</b><span class="sub">${f?`${money(f.ton,'TON')}${f.usdt?' · '+money(f.usdt,'USDT'):''} · обновлено ${dHuman(iso(new Date(f.at))).toLowerCase()}`:(c.error?'Ошибка: '+esc(c.error):'Нажмите «Обновить»')}</span></span><span class="v num">${show(cryptoRub(c))}</span></button>`}
-    const ch=S.chg[c.cur];return`<button class="li tile" data-act="editCr" data-id="${c.id}">${avatar(c.cur)}<span class="tx"><b>${money(c.amount,c.cur)}${c.net?' · сеть '+esc(c.net):''}</b><span class="sub">${CRYPTO[c.cur]?'1 '+c.cur+' = '+show(rate(c.cur)):esc((FIAT[c.cur]||[''])[0])}${ch!=null&&CRYPTO[c.cur]?` · <span class="${ch>=0?'pos':'neg'}">${ch>=0?'+':'−'}${Math.abs(ch).toFixed(1).replace('.',',')}%</span>`:''}</span></span><span class="v num">${show(cryptoRub(c))}</span></button>`};
+  const coin=c=>{if(c.kind==='ton'){const f=c.fetched;return`<div class="li"><button class="rowb" data-act="editCr" data-id="${c.id}">${avatar('TON')}<span class="tx"><b>Кошелёк TON</b><span class="sub">${f?`${money(f.ton,'TON')}${f.usdt?' · '+money(f.usdt,'USDT'):''} · обновлено ${dHuman(iso(new Date(f.at))).toLowerCase()}`:(c.error?'Ошибка: '+esc(c.error):'Нажмите «Обновить»')}</span></span><span class="v num">${show(cryptoRub(c))}</span></button>${trash('cr',c.id)}</div>`}
+    const ch=S.chg[c.cur];return`<div class="li"><button class="rowb" data-act="editCr" data-id="${c.id}">${avatar(c.cur)}<span class="tx"><b>${money(c.amount,c.cur)}${c.net?' · сеть '+esc(c.net):''}</b><span class="sub">${CRYPTO[c.cur]?'1 '+c.cur+' = '+show(rate(c.cur)):esc((FIAT[c.cur]||[''])[0])}${ch!=null&&CRYPTO[c.cur]?` · <span class="${ch>=0?'pos':'neg'}">${ch>=0?'+':'−'}${Math.abs(ch).toFixed(1).replace('.',',')}%</span>`:''}</span></span><span class="v num">${show(cryptoRub(c))}</span></button>${trash('cr',c.id)}</div>`};
   return`<section class="glass"><span class="lbl">Всего в крипте</span><div class="big num" style="font-size:34px">${show(tot)}</div>
     <p class="sub" style="margin-top:4px">${S.ratesAt?'Курсы обновлены '+dHuman(iso(new Date(S.ratesAt))).toLowerCase()+' в '+new Date(S.ratesAt).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'Курсы примерные — обновите'}</p>
     <div class="grid2" style="margin:12px 0 0"><button class="btn sec2" data-act="refresh">Обновить</button><button class="btn pri" data-act="addCr">+ Добавить</button></div></section>
@@ -472,7 +537,7 @@ function vInv(){const tot=sum(S.inv,i=>toRub(invVal(i),i.cur)),put=sum(S.inv,i=>
     ${put?`<p class="sub" style="margin-top:4px">Вложено ${show(put)} · <span class="${pl>=0?'pos':'neg'}" style="font-weight:600">${showP(pl)} (${(pl/put*100).toFixed(1).replace('.',',')}%)</span></p>`:''}
     <button class="btn pri" data-act="addInv" style="margin-top:12px">+ Брокерский или инвестсчёт</button></section>
   ${S.inv.length?`<section class="glass" style="padding-top:4px;padding-bottom:4px">${S.inv.map(i=>{const v=invVal(i),p=num(i.put)?v-num(i.put):null;
-    return`<button class="li tile" data-act="editInv" data-id="${i.id}">${avatar(i.broker)}<span class="tx"><b>${esc(i.broker)} · ${esc(i.name||'Счёт')}</b><span class="sub">${esc({broker:'Брокерский',iis:'ИИС',fund:'Фонд / ПИФ',bond:'Облигации',other:'Другое'}[i.type]||'')}${i.pos&&i.pos.length?' · '+i.pos.length+' бумаг':''}</span></span><span class="v num">${money(v,i.cur)}${p!=null?`<span class="sub ${p>=0?'pos':'neg'}" style="display:block">${p>=0?'+':'−'}${money(Math.abs(p),i.cur)}</span>`:''}</span></button>`}).join('')}</section>`:'<p class="empty">Добавьте брокерский счёт, ИИС или фонд. Стоимость вписывается вручную из приложения брокера.</p>'}`}
+    return`<div class="li"><button class="rowb" data-act="editInv" data-id="${i.id}">${avatar(i.broker)}<span class="tx"><b>${esc(i.broker)} · ${esc(i.name||'Счёт')}</b><span class="sub">${esc({broker:'Брокерский',iis:'ИИС',fund:'Фонд / ПИФ',bond:'Облигации',other:'Другое'}[i.type]||'')}${i.pos&&i.pos.length?' · '+i.pos.length+' бумаг':''}</span></span><span class="v num">${money(v,i.cur)}${p!=null?`<span class="sub ${p>=0?'pos':'neg'}" style="display:block">${p>=0?'+':'−'}${money(Math.abs(p),i.cur)}</span>`:''}</span></button>${trash('inv',i.id)}</div>`}).join('')}</section>`:'<p class="empty">Добавьте брокерский счёт, ИИС или фонд. Стоимость вписывается вручную из приложения брокера.</p>'}`}
 
 /* ========== ТРАТЫ ========== */
 function vSpend(){return`<header class="hd"><div><h1>Траты</h1></div><button class="rbtn" data-act="scan" aria-label="Загрузить чек"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 12h8"/></svg></button></header>
@@ -722,7 +787,7 @@ function settings(){const rates=Object.keys(FIAT).filter(c=>c!=='RUB').concat(Ob
   <p class="sub" style="margin:0 4px 10px">Все данные хранятся только на этом телефоне. Сохраняйте копию раз в неделю — в Файлы или себе в Telegram.</p>
   <div class="grid2"><button class="btn sec2" data-act="export">Сохранить копию</button><button class="btn sec2" data-act="import">Загрузить копию</button></div>
   <button class="btn danger" data-act="wipe" style="margin-top:14px">Удалить все данные</button>
-  <p class="sub" style="text-align:center;margin-top:10px">ayra · версия 3.0</p>`,sh=>{
+  <p class="sub" style="text-align:center;margin-top:10px">ayra · версия 3.2</p>`,sh=>{
     sh.querySelector('#stShow').onchange=e=>{S.show=e.target.value;save();render()};
     sh.querySelectorAll('[data-rate]').forEach(i=>i.onchange=()=>{const v=num(i.value);if(v>0){S.rates[i.dataset.rate]=v;delete S.chg[i.dataset.rate];save();render()}})})}
 async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
@@ -744,7 +809,11 @@ $('#docfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)scan
 
 /* ========== действия ========== */
 function persistUI(){try{sessionStorage.setItem('ayra_ui',JSON.stringify({tab:UI.tab,acc:UI.acc,spend:UI.spend,pay:UI.pay,card:UI.card,per:UI.per}))}catch(e){}}
+const DEL={acc:id=>{S.accs=S.accs.filter(x=>x.id!==id);S.tx.forEach(t=>{if(t.acc===id)t.acc=''});S.subs.forEach(t=>{if(t.acc===id)t.acc=''});UI.card=Math.max(0,UI.card-1)},
+  cr:id=>{S.crypto=S.crypto.filter(x=>x.id!==id)},inv:id=>{S.inv=S.inv.filter(x=>x.id!==id)}};
 const ACT={
+  del:(d,b)=>{if(b.classList.contains('trash')){if(b.dataset.ok){DEL[d.k](d.id);S.demo=false;save();render();toast('Удалено')}else{b.dataset.ok=1;b.textContent='Удалить?';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.innerHTML=TRASH}},2500)}}
+    else confirmBtn(b,()=>{DEL[d.k](d.id);S.demo=false;save();render();toast('Счёт удалён')})},
   close:()=>closeSheet(),settings,
   show:d=>{S.show=d.c;save();render()},per:d=>{UI.per=d.p;render()},
   go:d=>{const[t,s]=d.to.split(':');UI.tab=t;if(s)UI[t]=s;render(true)},
@@ -788,6 +857,31 @@ function incForm(i){const n=!i;i=i||{};form(n?'Регулярный доход':
   v=>{if(!v.name||!v.amt){toast('Укажите название и сумму');return false}if(n)S.inc.push(Object.assign({id:uid()},v));else Object.assign(i,v)},n?null:()=>{S.inc=S.inc.filter(x=>x.id!==i.id)})}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t){UI.tab=t.dataset.tab;render(true);return}
   const b=e.target.closest('[data-act]');if(!b)return;const f=ACT[b.dataset.act];if(f){e.preventDefault();f(b.dataset,b)}});
+
+/* ========== свайп между разделами (пружины, инерция, резинка) ========== */
+const TABS=['home','acc','spend','pay','goals'];
+(()=>{const v=$('#view');let x0=null,y0=0,vx=0,lock=null,anim=null,phase=0;const tr=tracker();
+  const W=()=>innerWidth;
+  const setX=x=>{vx=x;v.style.transform=x?`translateX(${x.toFixed(1)}px)`:'';v.style.opacity=x?String(1-Math.min(.6,Math.abs(x)/W()*.9)):''};
+  const skip=t=>t.closest('#stack,.chips.scroll,input,select,textarea,#sheet,#nav,.chart');
+  const back=vel=>{anim=spring({from:vx,to:0,v:vel,damping:1,response:.32,eps:.4,update:setX,done:()=>{anim=null;phase=0}})};
+  const commit=(dir,vel)=>{phase=1;const out=-dir*W()*.5;
+    anim=spring({from:vx,to:out,v:vel,damping:1,response:.22,eps:4,update:x=>{setX(x);if(phase===1&&Math.abs(x)>=W()*.45){phase=2;anim.stop();swap(dir,vel)}},done:()=>{if(phase===1){phase=2;swap(dir,vel)}}})};
+  const swap=(dir,vel)=>{UI.tab=TABS[TABS.indexOf(UI.tab)+dir];render(true);setX(dir*W()*.35);
+    anim=spring({from:vx,to:0,v:vel*.5,damping:1,response:.34,eps:.4,update:setX,done:()=>{anim=null;phase=0}})};
+  document.addEventListener('touchstart',e=>{if($('#sheet').classList.contains('on')||e.touches.length>1){x0=null;return}const t=e.touches[0];
+    if(skip(e.target)||t.clientX<16||t.clientX>innerWidth-16){x0=null;return}
+    if(anim&&anim.live){anim.stop();anim=null;phase=0}
+    x0=t.clientX-vx;y0=t.clientY;lock=vx?'x':null;tr.reset();tr.add(t.clientX)},{passive:true});
+  document.addEventListener('touchmove',e=>{if(x0==null)return;const t=e.touches[0];const mx=t.clientX-x0,my=t.clientY-y0;
+    if(lock==null&&(Math.abs(mx)>10||Math.abs(my)>10))lock=Math.abs(mx)>Math.abs(my)*1.2?'x':'y';
+    if(lock!=='x')return;tr.add(t.clientX);const i=TABS.indexOf(UI.tab);
+    setX(((i===0&&mx>0)||(i===TABS.length-1&&mx<0))?Math.sign(mx)*rubber(Math.abs(mx),W(),.35):mx)},{passive:true});
+  const end=()=>{if(x0==null)return;x0=null;if(lock!=='x'){if(vx)back(0);return}
+    const vel=tr.vel(),i=TABS.indexOf(UI.tab);const proj=vx+project(vel,.99);
+    let dir=0;if(Math.abs(vel)>250)dir=vel<0&&vx<0?1:vel>0&&vx>0?-1:0;else if(Math.abs(proj)>W()*.28)dir=proj<0?1:-1;
+    const n=i+dir;if(!dir||n<0||n>=TABS.length)back(vel);else commit(dir,vel)};
+  document.addEventListener('touchend',end);document.addEventListener('touchcancel',end)})();
 
 /* ========== отрисовка ========== */
 function render(top){
