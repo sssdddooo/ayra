@@ -125,13 +125,14 @@ function Accounts({ s }: { s: State }) {
     brand: a.name,
     number: fmtMoney(accountBalance(s, a.id), s.currency),
     cvv: String(s.transactions.filter((t) => t.accountId === a.id).length),
-    video: CARD_VIDEOS[a.video % CARD_VIDEOS.length],
+    // в режиме экономии энергии карты без видео
+    video: s.saver ? "" : CARD_VIDEOS[a.video % CARD_VIDEOS.length],
   }));
 
   return (
     <Card className="overflow-hidden p-0">
       {cards.length ? (
-        <div className="mono-video relative h-[300px]" data-no-swipe>
+        <div className="mono-video relative h-[250px]" data-no-swipe>
           <CardCarousel cards={cards} metaLabel="Операций" onActiveChange={setActive} />
         </div>
       ) : null}

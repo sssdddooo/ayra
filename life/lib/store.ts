@@ -99,6 +99,8 @@ export type State = {
   budgets: Budget[];
   folders: DocFolder[];
   currency: string;
+  /** Экономия энергии: без анимированного фона, надписи и видео на картах. */
+  saver?: boolean;
 };
 
 export const EXPENSE_CATEGORIES = [

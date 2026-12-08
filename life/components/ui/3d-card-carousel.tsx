@@ -11,6 +11,7 @@ import React, { useState, useEffect, useRef } from 'react';
  * - стрелки клавиатуры работают, только когда блок в фокусе;
  * - добавлен необязательный проп `metaLabel` (подпись вместо «CVV») и `onActiveChange`;
  * - видео на iPhone запускаются принудительно (muted + play), без значка «Play»;
+ * - если video = "" — карта без видео (режим экономии энергии);
  * - играет только видео карты в центре, на обороте вместо второго видео — градиент (бережём батарею);
  * - у карты есть поле `brand`: если оно задано, на лицевой стороне пишется этот текст вместо логотипа.
  */
@@ -402,14 +403,16 @@ export function Component({
                         boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.15)',
                       }}
                     >
-                      <video
-                        src={videoSrc}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        className="absolute inset-0 w-full h-full object-cover rounded-[16px]"
-                      />
+                      {videoSrc ? (
+                        <video
+                          src={videoSrc}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          className="absolute inset-0 w-full h-full object-cover rounded-[16px]"
+                        />
+                      ) : null}
 
                       <div className="absolute inset-0 p-5 sm:p-6 text-white h-full w-full font-sans z-10 bg-black/15">
                         <div className="absolute left-5 sm:left-6 top-1/2 -translate-y-1/2">

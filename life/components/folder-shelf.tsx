@@ -25,7 +25,7 @@ function useFolderWidth(row: boolean) {
   const [w, setW] = useState(row ? 230 : 320);
   useEffect(() => {
     // В ленте папка чуть уже экрана, чтобы была видна следующая и было ясно, что ленту можно листать.
-    const f = () => setW(row ? Math.min(250, Math.round(window.innerWidth * 0.6)) : Math.min(340, window.innerWidth - 40));
+    const f = () => setW(row ? Math.min(210, Math.round(window.innerWidth * 0.52)) : Math.min(340, window.innerWidth - 40));
     f();
     window.addEventListener("resize", f);
     return () => window.removeEventListener("resize", f);
@@ -191,21 +191,36 @@ export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder
             />
           );
         })}
+        {row ? (
+          // Последняя плитка ленты — «Новая папка». Видно, что лента продолжается, без подсказок текстом.
+          <button
+            type="button"
+            onClick={addFolder}
+            className="mb-[6%] flex shrink-0 snap-start flex-col items-center justify-center gap-2 rounded-xl bg-white/[0.05] text-sub text-muted-foreground transition-colors active:bg-white/[0.1]"
+            style={{ width: Math.round(width * 0.62), height: Math.round(width * 0.72) }}
+          >
+            <span className="grid size-10 place-items-center rounded-full bg-white/[0.08] text-foreground">
+              <FolderPlus className="size-5" />
+            </span>
+            {busy ? "Сохраняю…" : "Новая папка"}
+          </button>
+        ) : null}
       </div>
 
-      <div className={row ? "mt-3 flex gap-2" : "mt-2 grid grid-cols-2 gap-2"}>
-        <Button variant="secondary" size={row ? "sm" : "default"} onClick={addFolder}>
+      {row ? null : (
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        <Button variant="secondary" onClick={addFolder}>
           <FolderPlus /> Новая папка
         </Button>
         <Button
           variant="secondary"
-          size={row ? "sm" : "default"}
           disabled={!folders.length || busy}
           onClick={() => pick(folders.find((x) => x.id === lastOpen.current)?.id ?? folders[0].id)}
         >
           <Upload /> {busy ? "Сохраняю…" : "Добавить файл"}
         </Button>
       </div>
+      )}
       {row ? null : (
         <p className="px-1 text-caption text-muted-foreground">
           Нажмите на папку, чтобы открыть, на «···» — чтобы добавить файл, переименовать или удалить.
