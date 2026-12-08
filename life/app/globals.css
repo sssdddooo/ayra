@@ -1,0 +1,77 @@
+@import "tailwindcss";
+
+/* Тёмная тема по умолчанию — под тёмные эффекты компонентов (стекло, свечение). */
+:root {
+  --background: #000000;
+  --foreground: #f4f4f2;
+  --card: #111112;
+  --card-foreground: #f4f4f2;
+  --secondary: #1c1c1e;
+  --secondary-foreground: #f4f4f2;
+  --muted-foreground: #9a9a9a;
+  --border: #262628;
+  --input: #161618;
+  --ring: #338ced;
+  --primary: #f4f4f2;
+  --primary-foreground: #0a0a0a;
+  --destructive: #eb6263;
+  /* палитра графиков: проверена на различимость при дальтонизме (тёмная тема) */
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-5: #e24d8b;
+  --series-6: #0aac23;
+  --series-7: #9887ef;
+  --series-8: #eb6263;
+  --good: #0aac23;
+  --bad: #eb6263;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-destructive: var(--destructive);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-s1: var(--series-1);
+  --color-s2: var(--series-2);
+  --color-s3: var(--series-3);
+  --color-s4: var(--series-4);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+html {
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* recharts: убрать рамку фокуса вокруг графика при нажатии */
+.recharts-wrapper,
+.recharts-surface {
+  outline: none;
+}
