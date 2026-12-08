@@ -8,6 +8,7 @@
 | `glass-folder-cards.tsx` | Стеклянная папка с «листками» внутри: открывается по нажатию | ничего |
 | `fluid-type.tsx` | Крупная надпись из контуров, которая «стекленеет» под пальцем (WebGL2) | ничего |
 | `3d-card-carousel.tsx` | Стопка 3D-банковских карт с видео, листается свайпом | ничего |
+| `liquid-glass-tab-bar.tsx` | Нижнее меню «жидкое стекло» на 3 вкладки: линза переезжает на пружине (сцена 1920×1080, демо на весь экран) | ничего |
 | `backgrounds-glyph.tsx` | Фон из бегущих символов с волнами от касания (WebGL) | `motion`, `@animate-ui/react`, файл `lib/utils.ts` с функцией `cn` |
 
 ## Требования к проекту
@@ -36,3 +37,6 @@ export function cn(...inputs: ClassValue[]) { return twMerge(clsx(inputs)); }
 - **backgrounds-glyph**: импорт `cn` из npm-пакета `cn` заменён на
   `@/lib/utils` — как принято в shadcn.
 - **glass-folder-cards**: пункты меню «Открыть/Закрыть папку» переведены на русский.
+- **liquid-glass-tab-bar**: сохранён как есть. В приложении `life` на его основе
+  сделан островок на 4 вкладки размером под телефон: `life/components/bottom-nav.tsx`
+  + стили `.lg-*` в `life/app/globals.css`.
