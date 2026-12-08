@@ -10,6 +10,7 @@ import React, { useState, useEffect, useRef } from 'react';
  * - события колеса и касаний слушаются только внутри самого блока, а не на всём окне;
  * - стрелки клавиатуры работают, только когда блок в фокусе;
  * - добавлен необязательный проп `metaLabel` (подпись вместо «CVV») и `onActiveChange`;
+ * - видео на iPhone запускаются принудительно (muted + play), без значка «Play»;
  * - у карты есть поле `brand`: если оно задано, на лицевой стороне пишется этот текст вместо логотипа.
  */
 
@@ -162,6 +163,34 @@ export function Component({
       el.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
+
+  // iPhone: запуск видео. React не пишет атрибут `muted` в готовый HTML, поэтому Safari
+  // считает видео «со звуком» и не запускает его само. Включаем звук-выкл. вручную и
+  // запускаем. В режиме энергосбережения iOS разрешает видео только после касания —
+  // поэтому пробуем ещё раз при первом прикосновении к экрану.
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const playAll = () => {
+      el.querySelectorAll('video').forEach((v) => {
+        v.muted = true;
+        v.defaultMuted = true;
+        v.setAttribute('muted', '');
+        v.setAttribute('playsinline', '');
+        if (v.paused) v.play().catch(() => {});
+      });
+    };
+    playAll();
+    const opts = { passive: true } as const;
+    document.addEventListener('touchend', playAll, opts);
+    document.addEventListener('click', playAll, opts);
+    document.addEventListener('visibilitychange', playAll);
+    return () => {
+      document.removeEventListener('touchend', playAll);
+      document.removeEventListener('click', playAll);
+      document.removeEventListener('visibilitychange', playAll);
+    };
+  }, [cardCount]);
 
   useEffect(() => {
     const handleResize = () => {
