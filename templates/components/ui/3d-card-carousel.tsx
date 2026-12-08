@@ -9,7 +9,8 @@ import React, { useState, useEffect, useRef } from 'react';
  * Изменения относительно оригинала (чтобы не ломать прокрутку страницы на iPhone):
  * - события колеса и касаний слушаются только внутри самого блока, а не на всём окне;
  * - стрелки клавиатуры работают, только когда блок в фокусе;
- * - добавлен необязательный проп `metaLabel` (подпись вместо «CVV») и `onActiveChange`.
+ * - добавлен необязательный проп `metaLabel` (подпись вместо «CVV») и `onActiveChange`;
+ * - у карты есть поле `brand`: если оно задано, на лицевой стороне пишется этот текст вместо логотипа.
  */
 
 export interface BankCardDetails {
@@ -17,6 +18,8 @@ export interface BankCardDetails {
   name: string;
   cvv: string;
   video?: string;
+  /** Надпись на лицевой стороне вместо логотипа (например, название банка). */
+  brand?: string;
 }
 
 export interface BankCardCarouselProps {
@@ -407,6 +410,11 @@ export function Component({
                         </div>
 
                         <div className="absolute right-5 sm:right-6 top-5 sm:top-6 opacity-95">
+                          {details.brand ? (
+                            <span className="block max-w-[180px] truncate text-right text-[17px] sm:text-[22px] font-semibold tracking-tight text-white drop-shadow">
+                              {details.brand}
+                            </span>
+                          ) : (
                           <svg
                             className="w-[84px] sm:w-[120px] h-auto"
                             viewBox="0 0 341 49"
@@ -442,6 +450,7 @@ export function Component({
                               fill="white"
                             />
                           </svg>
+                          )}
                         </div>
 
                         <div className="absolute right-5 sm:right-6 bottom-5 sm:bottom-6 flex -space-x-3 items-center opacity-90">

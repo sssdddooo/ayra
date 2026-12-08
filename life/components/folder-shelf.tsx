@@ -1,0 +1,364 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { ExternalLink, FileText, FolderPlus, Pencil, Share2, Trash2, Upload } from "lucide-react";
+import GlassFolder, { type FolderFile } from "@/components/ui/glass-folder-cards";
+import { Sheet } from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { update, type DocFolder, type FolderArt, type FolderItem } from "@/lib/store";
+import { askPersist, deleteFile, fmtSize, getFile, kindOf, putFile } from "@/lib/files";
+import { shortDate, todayKey } from "@/lib/date";
+import { uid } from "@/lib/format";
+
+const ARTS: FolderArt[] = ["aurora", "ember", "verdant", "dusk", "glacier"];
+
+function plural(n: number) {
+  const a = n % 10;
+  const b = n % 100;
+  if (a === 1 && b !== 11) return "файл";
+  if (a >= 2 && a <= 4 && (b < 10 || b >= 20)) return "файла";
+  return "файлов";
+}
+
+function useFolderWidth() {
+  const [w, setW] = useState(320);
+  useEffect(() => {
+    const f = () => setW(Math.min(340, window.innerWidth - 40));
+    f();
+    window.addEventListener("resize", f);
+    return () => window.removeEventListener("resize", f);
+  }, []);
+  return w;
+}
+
+/** Ссылки на картинки для превью внутри папок (создаются из файлов в IndexedDB). */
+function useThumbs(folders: DocFolder[]) {
+  const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  const ids = folders.flatMap((f) => f.files.filter((x) => x.type.startsWith("image/")).map((x) => x.id)).join(",");
+  useEffect(() => {
+    let live = true;
+    const made: string[] = [];
+    (async () => {
+      const next: Record<string, string> = {};
+      for (const id of ids ? ids.split(",") : []) {
+        const blob = await getFile(id).catch(() => undefined);
+        if (blob) {
+          next[id] = URL.createObjectURL(blob);
+          made.push(next[id]);
+        }
+      }
+      if (live) setThumbs(next);
+    })();
+    return () => {
+      live = false;
+      made.forEach((u) => URL.revokeObjectURL(u));
+    };
+  }, [ids]);
+  return thumbs;
+}
+
+export function FolderShelf({ folders }: { folders: DocFolder[] }) {
+  const width = useFolderWidth();
+  const thumbs = useThumbs(folders);
+  const input = useRef<HTMLInputElement>(null);
+  const target = useRef<string>("");
+  const [openId, setOpenId] = useState<string | null>(null);
+  // какую папку открывали последней: кнопка «Добавить файл» кладёт файл туда
+  const lastOpen = useRef<string | null>(null);
+  const [listId, setListId] = useState<string | null>(null);
+  const [viewing, setViewing] = useState<{ folder: string; file: FolderItem } | null>(null);
+  const [renaming, setRenaming] = useState<{ folder: string; file?: string; name: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const pick = (folderId: string) => {
+    target.current = folderId;
+    input.current?.click();
+  };
+
+  const onFiles = async (list: FileList | null) => {
+    if (!list?.length) return;
+    const folderId = target.current;
+    setBusy(true);
+    askPersist();
+    const items: FolderItem[] = [];
+    try {
+      for (const f of Array.from(list)) {
+        const id = uid();
+        await putFile(id, f);
+        items.push({ id, name: f.name || "Файл", type: f.type, size: f.size, date: todayKey() });
+      }
+    } catch {
+      alert("Не удалось сохранить файл. Возможно, на телефоне закончилось место.");
+    }
+    update((s) => ({
+      ...s,
+      folders: s.folders.map((x) => (x.id === folderId ? { ...x, files: [...x.files, ...items] } : x)),
+    }));
+    lastOpen.current = folderId;
+    setOpenId(folderId);
+    setBusy(false);
+  };
+
+  const removeFile = async (folderId: string, file: FolderItem) => {
+    if (!confirm(`Удалить «${file.name}»?`)) return;
+    await deleteFile(file.id).catch(() => {});
+    update((s) => ({
+      ...s,
+      folders: s.folders.map((x) => (x.id === folderId ? { ...x, files: x.files.filter((y) => y.id !== file.id) } : x)),
+    }));
+    setViewing(null);
+  };
+
+  const removeFolder = async (f: DocFolder) => {
+    if (!confirm(`Удалить папку «${f.name}»${f.files.length ? ` и ${f.files.length} ${plural(f.files.length)} в ней` : ""}?`)) return;
+    for (const x of f.files) await deleteFile(x.id).catch(() => {});
+    update((s) => ({ ...s, folders: s.folders.filter((x) => x.id !== f.id) }));
+  };
+
+  const addFolder = () => {
+    const name = prompt("Название папки", "Новая папка")?.trim();
+    if (!name) return;
+    update((s) => ({
+      ...s,
+      folders: [
+        ...s.folders,
+        { id: uid(), name, art: ARTS[s.folders.length % ARTS.length], seed: 3 + s.folders.length * 4, files: [] },
+      ],
+    }));
+  };
+
+  const listFolder = folders.find((f) => f.id === listId);
+
+  return (
+    <>
+      <input
+        ref={input}
+        type="file"
+        multiple
+        accept="image/*,application/pdf,.pdf,.doc,.docx,.xls,.xlsx,.txt"
+        className="hidden"
+        onChange={(e) => {
+          onFiles(e.target.files);
+          e.target.value = "";
+        }}
+      />
+
+      <div className="flex flex-col items-center gap-2">
+        {folders.map((f, i) => {
+          const files: FolderFile[] = f.files.map((x) => ({
+            name: x.name,
+            meta: x.type.startsWith("image/") ? shortDate(x.date) : kindOf(x.type, x.name),
+            image: thumbs[x.id],
+          }));
+          // Папка читает список файлов один раз, поэтому при изменениях пересоздаём её (key).
+          const key = f.id + "|" + f.files.map((x) => x.id + (thumbs[x.id] ? "+" : "")).join(",") + "|" + f.name + "|" + width;
+          return (
+            <GlassFolder
+              key={key}
+              label={f.name}
+              meta={f.files.length ? `${f.files.length} ${plural(f.files.length)}` : "пусто"}
+              art={f.art}
+              seed={f.seed}
+              tone="dark"
+              files={files}
+              width={width}
+              action="more"
+              appear={i < 3}
+              appearDelay={i * 120}
+              open={openId === f.id}
+              onOpenChange={(o) => {
+                if (o) lastOpen.current = f.id;
+                setOpenId(o ? f.id : null);
+              }}
+              menu={[
+                { label: "Добавить файл или фото", onSelect: () => pick(f.id) },
+                ...(f.files.length ? [{ label: `Все файлы (${f.files.length})`, onSelect: () => setListId(f.id) }] : []),
+                { label: "Переименовать", onSelect: () => setRenaming({ folder: f.id, name: f.name }) },
+                { label: "Удалить папку", danger: true, onSelect: () => removeFolder(f) },
+              ]}
+              onFileSelect={(_, idx) => setViewing({ folder: f.id, file: f.files[idx] })}
+            />
+          );
+        })}
+      </div>
+
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        <Button variant="secondary" onClick={addFolder}>
+          <FolderPlus /> Новая папка
+        </Button>
+        <Button
+          variant="secondary"
+          disabled={!folders.length || busy}
+          onClick={() => pick(folders.find((x) => x.id === lastOpen.current)?.id ?? folders[0].id)}
+        >
+          <Upload /> {busy ? "Сохраняю…" : "Добавить файл"}
+        </Button>
+      </div>
+      <p className="px-1 text-[12px] text-muted-foreground">
+        Нажмите на папку, чтобы открыть, на «···» — чтобы добавить файл, переименовать или удалить. «Добавить файл»
+        кладёт файл в последнюю открытую папку.
+      </p>
+
+      {/* все файлы папки */}
+      <Sheet open={!!listFolder} onClose={() => setListId(null)} title={listFolder?.name}>
+        <ul className="divide-y divide-border">
+          {listFolder?.files.map((x) => (
+            <li key={x.id}>
+              <button
+                className="flex w-full items-center gap-3 py-3 text-left"
+                onClick={() => setViewing({ folder: listFolder.id, file: x })}
+              >
+                {thumbs[x.id] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={thumbs[x.id]} alt="" className="size-11 rounded-lg object-cover" />
+                ) : (
+                  <span className="grid size-11 place-items-center rounded-lg bg-secondary">
+                    <FileText className="size-5 text-muted-foreground" />
+                  </span>
+                )}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[15px]">{x.name}</span>
+                  <span className="block text-[12px] text-muted-foreground">
+                    {kindOf(x.type, x.name)} · {fmtSize(x.size)} · {shortDate(x.date)}
+                  </span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        {listFolder ? (
+          <Button className="mt-3 w-full" onClick={() => pick(listFolder.id)}>
+            <Upload /> Добавить файл
+          </Button>
+        ) : null}
+      </Sheet>
+
+      {/* просмотр файла */}
+      <FileViewer
+        viewing={viewing}
+        onClose={() => setViewing(null)}
+        onDelete={(v) => removeFile(v.folder, v.file)}
+        onRename={(v) => setRenaming({ folder: v.folder, file: v.file.id, name: v.file.name })}
+      />
+
+      {/* переименование папки или файла */}
+      <Sheet open={!!renaming} onClose={() => setRenaming(null)} title="Новое название">
+        {renaming ? (
+          <form
+            className="space-y-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const name = renaming.name.trim();
+              if (!name) return;
+              update((s) => ({
+                ...s,
+                folders: s.folders.map((x) =>
+                  x.id !== renaming.folder
+                    ? x
+                    : renaming.file
+                      ? { ...x, files: x.files.map((y) => (y.id === renaming.file ? { ...y, name } : y)) }
+                      : { ...x, name },
+                ),
+              }));
+              if (renaming.file && viewing) setViewing({ ...viewing, file: { ...viewing.file, name } });
+              setRenaming(null);
+            }}
+          >
+            <Input autoFocus value={renaming.name} onChange={(e) => setRenaming({ ...renaming, name: e.target.value })} />
+            <Button type="submit" className="w-full">
+              Сохранить
+            </Button>
+          </form>
+        ) : null}
+      </Sheet>
+    </>
+  );
+}
+
+function FileViewer({
+  viewing,
+  onClose,
+  onDelete,
+  onRename,
+}: {
+  viewing: { folder: string; file: FolderItem } | null;
+  onClose: () => void;
+  onDelete: (v: { folder: string; file: FolderItem }) => void;
+  onRename: (v: { folder: string; file: FolderItem }) => void;
+}) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [blob, setBlob] = useState<Blob | null>(null);
+  const id = viewing?.file.id;
+
+  useEffect(() => {
+    if (!id) return;
+    let live = true;
+    let made = "";
+    getFile(id)
+      .then((b) => {
+        if (!live || !b) return;
+        made = URL.createObjectURL(b);
+        setBlob(b);
+        setUrl(made);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+      if (made) URL.revokeObjectURL(made);
+      setUrl(null);
+      setBlob(null);
+    };
+  }, [id]);
+
+  if (!viewing) return null;
+  const f = viewing.file;
+  const isImage = f.type.startsWith("image/");
+  const canShare = typeof navigator !== "undefined" && !!navigator.share;
+
+  return (
+    <Sheet open onClose={onClose} title={f.name}>
+      <p className="mb-3 text-[12px] text-muted-foreground">
+        {kindOf(f.type, f.name)} · {fmtSize(f.size)} · добавлен {shortDate(f.date)}
+      </p>
+      {isImage && url ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={url} alt={f.name} className="mb-3 max-h-[55svh] w-full rounded-2xl object-contain" />
+      ) : !url ? (
+        <p className="mb-3 rounded-2xl bg-secondary/60 p-4 text-center text-[13px] text-muted-foreground">
+          Файл не найден на этом устройстве.
+        </p>
+      ) : null}
+      <div className="grid grid-cols-2 gap-2">
+        {url ? (
+          <a
+            href={url}
+            target="_blank"
+            rel="noreferrer"
+            download={isImage ? undefined : f.name}
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-medium text-primary-foreground"
+          >
+            <ExternalLink className="size-4" /> Открыть
+          </a>
+        ) : null}
+        {canShare && blob ? (
+          <Button
+            variant="secondary"
+            onClick={() => {
+              const file = new File([blob], f.name, { type: f.type || blob.type });
+              navigator.share({ files: [file], title: f.name }).catch(() => {});
+            }}
+          >
+            <Share2 /> Поделиться
+          </Button>
+        ) : null}
+        <Button variant="secondary" onClick={() => onRename(viewing)}>
+          <Pencil /> Переименовать
+        </Button>
+        <Button variant="destructive" onClick={() => onDelete(viewing)}>
+          <Trash2 /> Удалить
+        </Button>
+      </div>
+    </Sheet>
+  );
+}
