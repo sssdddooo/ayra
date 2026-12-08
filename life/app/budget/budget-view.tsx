@@ -24,6 +24,7 @@ import { lastMonths, monthKey, monthLabel, monthShort, shortDate, todayKey, week
 import { fmtMoney, parseNum, uid } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Empty } from "@/components/empty";
+import { C } from "@/lib/colors";
 
 export function accountBalance(s: State, id: string) {
   const a = s.accounts.find((x) => x.id === id);
@@ -78,7 +79,7 @@ export function BudgetView() {
           <Button variant="ghost" size="icon" aria-label="Предыдущий месяц" onClick={() => setMonth(shiftMonth(month, -1))}>
             <ChevronLeft />
           </Button>
-          <button className="text-[15px] font-semibold" onClick={() => setMonth(monthKey(todayKey()))}>
+          <button className="text-body font-semibold" onClick={() => setMonth(monthKey(todayKey()))}>
             {monthLabel(month)}
           </button>
           <Button variant="ghost" size="icon" aria-label="Следующий месяц" onClick={() => setMonth(shiftMonth(month, 1))}>
@@ -87,12 +88,12 @@ export function BudgetView() {
         </div>
 
         <div className="grid grid-cols-3 gap-2">
-          <Stat label="Доходы" value={<span className="text-[17px]">{fmtMoney(income, cur)}</span>} />
-          <Stat label="Расходы" value={<span className="text-[17px]">{fmtMoney(expense, cur)}</span>} />
+          <Stat label="Доходы" value={<span className="text-headline">{fmtMoney(income, cur)}</span>} />
+          <Stat label="Расходы" value={<span className="text-headline">{fmtMoney(expense, cur)}</span>} />
           <Stat
             label="Итог"
             value={
-              <span className={cn("text-[17px]", income - expense > 0 ? "text-good" : income - expense < 0 ? "text-bad" : "")}>
+              <span className={cn("text-headline", income - expense > 0 ? "text-good" : income - expense < 0 ? "text-bad" : "")}>
                 {income - expense > 0 ? "+" : ""}
                 {fmtMoney(income - expense, cur)}
               </span>
@@ -138,10 +139,10 @@ function Accounts({ s }: { s: State }) {
         {acc ? (
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+              <p className="flex items-center gap-1.5 text-sub text-muted-foreground">
                 <CreditCard className="size-3.5" /> {acc.name}
               </p>
-              <p className="num text-[26px] font-bold tracking-tight">{fmtMoney(accountBalance(s, acc.id), s.currency)}</p>
+              <p className="num text-display font-bold tracking-tight">{fmtMoney(accountBalance(s, acc.id), s.currency)}</p>
             </div>
             <div className="flex shrink-0">
             <Button variant="ghost" size="icon" aria-label="Переименовать счёт" onClick={() => setRename(acc.name)}>
@@ -187,7 +188,7 @@ function Accounts({ s }: { s: State }) {
           </form>
         ) : null}
         {cards.length > 1 ? (
-          <p className="text-[12px] text-muted-foreground">Листайте карты вверх-вниз, чтобы выбрать счёт.</p>
+          <p className="text-caption text-muted-foreground">Листайте карты вверх-вниз, чтобы выбрать счёт.</p>
         ) : null}
         {adding ? (
           <form
@@ -278,7 +279,7 @@ export function AddTransaction({ s, onDone }: { s: State; onDone?: () => void })
           placeholder={`Сумма, ${s.currency}`}
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          className="h-12 text-[20px] font-semibold"
+          className="h-12 text-title font-semibold"
         />
         <div className="grid grid-cols-2 gap-2">
           <Select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Категория">
@@ -325,8 +326,8 @@ function ByCategory({ s, month }: { s: State; month: string }) {
           unit={s.currency}
           center={
             <>
-              <span className="text-[11px] text-muted-foreground">всего</span>
-              <span className="num text-[15px] font-semibold">{fmtMoney(total, s.currency)}</span>
+              <span className="text-caption text-muted-foreground">всего</span>
+              <span className="num text-body font-semibold">{fmtMoney(total, s.currency)}</span>
             </>
           }
         />
@@ -352,7 +353,7 @@ function Budgets({ s, month }: { s: State; month: string }) {
     <Card>
       <CardHeader>
         <div className="flex items-center gap-2">
-          <PiggyBank className="size-4 text-s3" />
+          <PiggyBank className="size-4 text-d-money" />
           <div>
             <CardTitle>План на месяц</CardTitle>
             <CardDescription>Лимиты по категориям расходов</CardDescription>
@@ -362,13 +363,13 @@ function Budgets({ s, month }: { s: State; month: string }) {
       {s.budgets.length ? (
         <>
           <div className="mb-3 rounded-lg border border-white/10 bg-white/[0.03] p-3">
-            <div className="mb-1.5 flex justify-between text-[13px]">
+            <div className="mb-1.5 flex justify-between text-sub">
               <span className="text-muted-foreground">Потрачено из плана</span>
               <span className="num font-medium">
                 {fmtMoney(totalSpent, s.currency)} / {fmtMoney(totalLimit, s.currency)}
               </span>
             </div>
-            <Progress value={(totalSpent / totalLimit) * 100} tone={totalSpent > totalLimit ? "bad" : "good"} />
+            <Progress value={(totalSpent / totalLimit) * 100} color={totalSpent > totalLimit ? C.bad : C.money} />
           </div>
           <ul className="space-y-3">
             {s.budgets.map((b) => {
@@ -376,7 +377,7 @@ function Budgets({ s, month }: { s: State; month: string }) {
               const over = sp > b.limit;
               return (
                 <li key={b.category}>
-                  <div className="mb-1 flex items-center justify-between gap-2 text-[13px]">
+                  <div className="mb-1 flex items-center justify-between gap-2 text-sub">
                     <span className="font-medium">{b.category}</span>
                     <span className="flex items-center gap-1">
                       <span className={cn("num", over ? "text-bad" : "text-muted-foreground")}>
@@ -392,7 +393,7 @@ function Budgets({ s, month }: { s: State; month: string }) {
                       </button>
                     </span>
                   </div>
-                  <Progress value={(sp / b.limit) * 100} tone={over ? "bad" : "good"} />
+                  <Progress value={(sp / b.limit) * 100} color={over ? C.bad : C.money} />
                 </li>
               );
             })}
@@ -438,8 +439,8 @@ function History6({ s }: { s: State }) {
       <CardTitle className="mb-3">Доходы и расходы за полгода</CardTitle>
       <PairBars
         data={data}
-        a={{ name: "Доходы", color: SERIES[2] }}
-        b={{ name: "Расходы", color: SERIES[1] }}
+        a={{ name: "Доходы", color: C.good }}
+        b={{ name: "Расходы", color: C.money }}
         unit={s.currency}
       />
     </Card>
@@ -469,20 +470,20 @@ function TxList({ s, month, onAdd }: { s: State; month: string; onAdd: () => voi
       ) : null}
       {[...byDay.entries()].map(([day, items]) => (
         <div key={day} className="mb-2">
-          <p className="py-1 text-[12px] text-muted-foreground">
+          <p className="py-1 text-caption text-muted-foreground">
             {weekday(day)}, {shortDate(day)}
           </p>
           <ul className="divide-y divide-border">
             {items.map((t) => (
               <li key={t.id} className="flex items-center gap-3 py-2">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px]">{t.note || t.category}</p>
-                  <p className="truncate text-[12px] text-muted-foreground">
+                  <p className="truncate text-body">{t.note || t.category}</p>
+                  <p className="truncate text-caption text-muted-foreground">
                     {t.note ? `${t.category} · ` : ""}
                     {s.accounts.find((a) => a.id === t.accountId)?.name}
                   </p>
                 </div>
-                <span className={cn("num text-[15px] font-medium", t.type === "income" ? "text-good" : "")}>
+                <span className={cn("num text-body font-medium", t.type === "income" ? "text-good" : "")}>
                   {t.type === "income" ? "+" : "−"}
                   {fmtMoney(t.amount, s.currency)}
                 </span>

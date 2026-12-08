@@ -38,7 +38,7 @@ function Tip({
   if (!active || !payload?.length) return null;
   const p = payload[0].payload;
   return (
-    <div className="rounded-md border border-white/10 bg-black/85 px-3 py-2 text-[12px] shadow-xl backdrop-blur">
+    <div className="rounded-md border border-white/10 bg-black/85 px-3 py-2 text-caption shadow-xl backdrop-blur">
       <p className="text-muted-foreground">{p?.hint ?? p?.label}</p>
       {payload.map((it, i) =>
         it.value == null ? null : (
@@ -154,7 +154,7 @@ export function PairBars({
 }) {
   return (
     <div>
-      <div className="mb-2 flex gap-4 text-[12px] text-muted-foreground">
+      <div className="mb-2 flex gap-4 text-caption text-muted-foreground">
         {[a, b].map((s) => (
           <span key={s.name} className="flex items-center gap-1.5">
             <span className="size-2.5 rounded-sm" style={{ background: s.color }} />
@@ -201,7 +201,7 @@ export function Donut({
             <Tooltip
               content={({ active, payload }) =>
                 active && payload?.length ? (
-                  <div className="rounded-md border border-white/10 bg-black/85 px-3 py-2 text-[12px]">
+                  <div className="rounded-md border border-white/10 bg-black/85 px-3 py-2 text-caption">
                     <p className="text-muted-foreground">{payload[0].name}</p>
                     <p className="num font-medium">
                       {fmtNum(Number(payload[0].value))} {unit}
@@ -230,7 +230,7 @@ export function Donut({
           {center}
         </div>
       </div>
-      <ul className="min-w-0 flex-1 space-y-1.5 text-[13px]">
+      <ul className="min-w-0 flex-1 space-y-1.5 text-sub">
         {data.map((d) => (
           <li key={d.name} className="flex items-center gap-2">
             <span className="size-2.5 shrink-0 rounded-sm" style={{ background: d.color }} />

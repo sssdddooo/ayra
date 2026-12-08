@@ -9,7 +9,7 @@ import { Input, Select } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Segmented } from "@/components/ui/segmented";
 import { Stat } from "@/components/stat";
-import { BarTrend, SERIES } from "@/components/charts";
+import { BarTrend } from "@/components/charts";
 import { update, useAppState, type Goal, type Habit, type State, type Task } from "@/lib/store";
 import {
   PERIOD_LABEL,
@@ -30,6 +30,7 @@ import {
 import { uid } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Empty } from "@/components/empty";
+import { C } from "@/lib/colors";
 
 type Tab = "tasks" | "habits" | "goals";
 
@@ -130,7 +131,7 @@ export function TasksView() {
               <Button variant="ghost" size="icon" aria-label="Назад" onClick={() => setAnchor(shift(anchor, period, -1))}>
                 <ChevronLeft />
               </Button>
-              <button className="text-[15px] font-semibold" onClick={() => setAnchor(todayKey())}>
+              <button className="text-body font-semibold" onClick={() => setAnchor(todayKey())}>
                 {periodTitle(anchor, period)}
               </button>
               <Button variant="ghost" size="icon" aria-label="Вперёд" onClick={() => setAnchor(shift(anchor, period, 1))}>
@@ -147,7 +148,7 @@ export function TasksView() {
         {/* Статистика — только когда есть что показать */}
         {trend.some((t) => t.value != null) ? (
           <>
-            <h2 className="px-1 pt-4 text-[20px] font-semibold tracking-tight">Статистика</h2>
+            <h2 className="px-1 pt-4 text-title font-semibold tracking-tight">Статистика</h2>
             <div className="grid grid-cols-3 gap-2">
               <Stat label="Сегодня" value={today == null ? "—" : `${today}%`} />
               <Stat label="За 14 дней" value={avg == null ? "—" : `${avg}%`} />
@@ -160,7 +161,7 @@ export function TasksView() {
                   <CardDescription>Доля выполненных дневных задач и привычек</CardDescription>
                 </div>
               </CardHeader>
-              <BarTrend data={trend} unit="%" max={100} color={SERIES[0]} />
+              <BarTrend data={trend} unit="%" max={100} color={C.tasks} />
             </Card>
           </>
         ) : null}
@@ -213,7 +214,7 @@ function TaskList({ s, period, anchor }: { s: State; period: Period; anchor: str
         <CardTitle>
           Задачи · {PERIOD_LABEL[period].toLowerCase()}
         </CardTitle>
-        <span className="num text-[13px] text-muted-foreground">
+        <span className="num text-sub text-muted-foreground">
           {done}/{list.length}
         </span>
       </CardHeader>
@@ -241,7 +242,7 @@ function TaskList({ s, period, anchor }: { s: State; period: Period; anchor: str
           </Select>
         ) : null}
       </form>
-      {list.length ? <Progress value={(done / list.length) * 100} tone="good" className="mb-3" /> : null}
+      {list.length ? <Progress value={(done / list.length) * 100} color={C.tasks} className="mb-3" /> : null}
 
       <ul className="divide-y divide-border">
         {list.map((t) => {
@@ -261,9 +262,9 @@ function TaskList({ s, period, anchor }: { s: State; period: Period; anchor: str
                 }
               />
               <div className="min-w-0 flex-1">
-                <p className={cn("truncate text-[15px]", t.done && "text-muted-foreground line-through")}>{t.title}</p>
+                <p className={cn("truncate text-body", t.done && "text-muted-foreground line-through")}>{t.title}</p>
                 {goal ? (
-                  <p className="flex items-center gap-1 truncate text-[12px] text-muted-foreground">
+                  <p className="flex items-center gap-1 truncate text-caption text-muted-foreground">
                     <Target className="size-3" /> {goal.title}
                   </p>
                 ) : null}
@@ -336,8 +337,8 @@ function HabitList({ s }: { s: State }) {
               </Button>
             </CardHeader>
             <div className="mb-3 flex items-center gap-3">
-              <Progress value={pct} tone="good" />
-              <span className="num shrink-0 text-[13px] text-muted-foreground">
+              <Progress value={pct} color={C.tasks} />
+              <span className="num shrink-0 text-sub text-muted-foreground">
                 {count}/{h.target}
               </span>
             </div>
@@ -352,13 +353,13 @@ function HabitList({ s }: { s: State }) {
                     aria-label={`${weekday(d)} ${shortDate(d)}`}
                     onClick={() => toggleDay(h, d)}
                     className={cn(
-                      "flex flex-col items-center gap-0.5 rounded-md py-1.5 text-[11px] transition-colors",
+                      "flex flex-col items-center gap-0.5 rounded-md py-1.5 text-caption transition-colors",
                       on ? "bg-good text-black" : "bg-secondary text-muted-foreground",
                       d === today && !on && "ring-1 ring-white/40",
                     )}
                   >
                     <span>{weekday(d)}</span>
-                    <span className="num text-[13px] font-semibold">{dayLabel(d)}</span>
+                    <span className="num text-sub font-semibold">{dayLabel(d)}</span>
                   </button>
                 );
               })}
@@ -454,8 +455,8 @@ function GoalList({ s, period, anchor }: { s: State; period: Period; anchor: str
               </Button>
             </CardHeader>
             <div className="flex items-center gap-3">
-              <Progress value={p} tone="good" />
-              <span className="num w-10 shrink-0 text-right text-[13px] text-muted-foreground">{p}%</span>
+              <Progress value={p} color={C.tasks} />
+              <span className="num w-10 shrink-0 text-right text-sub text-muted-foreground">{p}%</span>
             </div>
             {!linked.length && !g.done ? (
               <input
@@ -471,7 +472,7 @@ function GoalList({ s, period, anchor }: { s: State; period: Period; anchor: str
                     goals: st.goals.map((x) => (x.id === g.id ? { ...x, progress: Number(e.target.value) } : x)),
                   }))
                 }
-                className="mt-3 w-full accent-[var(--good)]"
+                className="mt-3 w-full accent-[var(--c-tasks)]"
               />
             ) : null}
           </Card>
@@ -507,7 +508,7 @@ function GoalList({ s, period, anchor }: { s: State; period: Period; anchor: str
           }}
         >
           <Input placeholder="Чего хотите достичь?" value={title} onChange={(e) => setTitle(e.target.value)} />
-          <label className="block text-[12px] text-muted-foreground">
+          <label className="block text-caption text-muted-foreground">
             Срок (необязательно)
             <Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} className="mt-1" />
           </label>

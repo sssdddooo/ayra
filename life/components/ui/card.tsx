@@ -16,11 +16,11 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function CardTitle({ className, ...props }: React.ComponentProps<"h3">) {
-  return <h3 className={cn("text-[15px] font-semibold tracking-tight", className)} {...props} />;
+  return <h3 className={cn("text-body font-semibold tracking-tight", className)} {...props} />;
 }
 
 function CardDescription({ className, ...props }: React.ComponentProps<"p">) {
-  return <p className={cn("text-[13px] text-muted-foreground", className)} {...props} />;
+  return <p className={cn("text-sub text-muted-foreground", className)} {...props} />;
 }
 
 export { Card, CardHeader, CardTitle, CardDescription };

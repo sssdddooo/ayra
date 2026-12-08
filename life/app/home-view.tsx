@@ -13,6 +13,7 @@ import { shortDate, todayKey, weekday } from "@/lib/date";
 import { fmtNum, uid } from "@/lib/format";
 import { dayCompletion } from "./tasks/tasks-view";
 import { AddTransaction } from "./budget/budget-view";
+import { C } from "@/lib/colors";
 
 function greeting() {
   const h = new Date().getHours();
@@ -43,10 +44,10 @@ export function HomeView() {
     <div>
       <header className="flex items-start justify-between gap-3 px-5 pt-[calc(env(safe-area-inset-top)+18px)]">
         <div>
-          <p className="text-[13px] text-white/60">
+          <p className="text-sub text-white/60">
             {weekday(today)}, {shortDate(today)}
           </p>
-          <p className="text-[24px] font-semibold tracking-tight">{greeting()}</p>
+          <p className="text-display font-bold tracking-tight">{greeting()}</p>
         </div>
         <Button
           variant="secondary"
@@ -59,36 +60,37 @@ export function HomeView() {
         </Button>
       </header>
 
-      <div className="relative h-[128px]" data-no-swipe>
-        <FluidType lines={["ayra"]} className="font-bold tracking-[-0.04em]" outline="rgba(255,255,255,0.3)" />
+      {/* Фирменная надпись: ярче контур и больше воздуха — это лицо приложения */}
+      <div className="relative my-1 h-[150px]" data-no-swipe>
+        <FluidType lines={["ayra"]} className="font-bold tracking-[-0.04em]" outline="rgba(255,255,255,0.6)" />
       </div>
 
       <section className="space-y-3 px-4">
         <Card>
           <div className="mb-4 flex items-baseline justify-between">
             <CardTitle>Сегодня</CardTitle>
-            <span className="text-[12px] text-muted-foreground">
+            <span className="text-caption text-muted-foreground">
               {tasksToday.length ? `${tasksToday.filter((t) => t.done).length} из ${tasksToday.length} задач` : "задач нет"}
             </span>
           </div>
           <div className="grid grid-cols-3 gap-2">
             <Ring
               pct={done ?? 0}
-              color="#9887ef"
+              color={C.tasks}
               value={done == null ? "—" : `${done}%`}
               label="Дела"
-              sub={done == null ? "нет планов" : "задачи и привычки"}
+              sub={done == null ? "нет планов" : "на сегодня"}
             />
             <Ring
               pct={(water / Math.max(1, s.profile.waterGoal)) * 100}
-              color="#338ced"
+              color={C.water}
               value={water >= 1000 ? `${fmtNum(Math.round(water / 100) / 10)} л` : fmtNum(water)}
               label="Вода"
               sub={`из ${fmtNum(s.profile.waterGoal)} мл`}
             />
             <Ring
               pct={(steps / Math.max(1, s.profile.stepsGoal)) * 100}
-              color="#e76624"
+              color={C.steps}
               value={steps >= 1000 ? `${fmtNum(Math.round(steps / 100) / 10)}k` : fmtNum(steps)}
               label="Шаги"
               sub={`из ${fmtNum(s.profile.stepsGoal)}`}
@@ -96,22 +98,23 @@ export function HomeView() {
           </div>
 
           <div className="mt-4 grid grid-cols-3 gap-2">
-            <Quick icon={<ListPlus />} label="Задача" onClick={() => setSheet("task")} />
+            <Quick icon={<ListPlus />} color={C.tasks} label="Задача" onClick={() => setSheet("task")} />
             <Quick
               icon={<Droplets />}
+              color={C.water}
               label={`+${WATER_STEP} мл`}
               onClick={() =>
                 update((st) => ({ ...st, water: { ...st.water, [today]: (st.water[today] ?? 0) + WATER_STEP } }))
               }
             />
-            <Quick icon={<Wallet />} label="Расход" onClick={() => setSheet("expense")} />
+            <Quick icon={<Wallet />} color={C.money} label="Расход" onClick={() => setSheet("expense")} />
           </div>
         </Card>
 
         <div className="flex items-baseline justify-between px-1 pt-3">
-          <h2 className="text-[20px] font-semibold tracking-tight">Мои папки</h2>
+          <h2 className="text-title font-semibold tracking-tight">Мои папки</h2>
           {ready && s.folders.length > 1 ? (
-            <span className="text-[12px] text-muted-foreground">листайте вбок →</span>
+            <span className="text-caption text-muted-foreground">листайте вбок →</span>
           ) : null}
         </div>
         {ready ? <FolderShelf folders={s.folders} layout="row" /> : <div className="h-[260px]" />}
@@ -153,22 +156,24 @@ function Ring({ pct, color, value, label, sub }: { pct: number; color: string; v
             style={{ transition: "stroke-dashoffset .6s cubic-bezier(.22,1,.36,1)", opacity: v ? 1 : 0 }}
           />
         </svg>
-        <span className="num absolute inset-0 grid place-items-center text-[15px] font-semibold">{value}</span>
+        <span className="num absolute inset-0 grid place-items-center text-body font-semibold">{value}</span>
       </div>
-      <p className="mt-1.5 text-[13px] font-medium">{label}</p>
-      <p className="text-[11.5px] leading-tight text-muted-foreground">{sub}</p>
+      <p className="mt-1.5 text-sub font-medium">{label}</p>
+      <p className="text-caption leading-tight text-muted-foreground">{sub}</p>
     </div>
   );
 }
 
-function Quick({ icon, label, onClick }: { icon: React.ReactNode; label: string; onClick: () => void }) {
+function Quick({ icon, color, label, onClick }: { icon: React.ReactNode; color: string; label: string; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="flex h-12 items-center justify-center gap-1.5 rounded-lg bg-accent-soft text-[13.5px] font-medium text-white transition-transform active:scale-[0.97] [&_svg]:size-4 [&_svg]:text-primary"
+      className="flex h-12 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.08] text-body font-semibold text-white transition-transform active:scale-[0.97] active:bg-white/[0.12] [&_svg]:size-[18px]"
     >
-      {icon}
+      <span style={{ color }} className="contents">
+        {icon}
+      </span>
       {label}
     </button>
   );
