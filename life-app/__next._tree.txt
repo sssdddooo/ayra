@@ -1,3 +1,3 @@
-:HL["/ayra/life-app/_next/static/chunks/0fkex2ejm1kap.css","style"]
+:HL["/ayra/life-app/_next/static/chunks/3yz6l8v3d770f.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"bGLCmQxntdr9spgNdfxXj","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"tpfaXKUCQROKOFpDn7gTV","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

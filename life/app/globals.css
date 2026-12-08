@@ -192,23 +192,13 @@ body {
 video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
 video::-webkit-media-controls { display: none !important; }
 
-/* ── Заставка «Символы → ayra» (components/splash.tsx) ── */
+/* ── Заставка при запуске (components/splash.tsx): надпись ayra как на главной ── */
 .splash {
   position: fixed; inset: 0; z-index: 300; background: #000; overflow: hidden;
-  transition: opacity .45s ease, transform .45s ease;
+  transition: opacity .5s ease, transform .5s ease;
   /* запасной вариант: если скрипт не загрузился, заставка всё равно исчезнет */
-  animation: splash-fallback .4s ease 4.5s forwards;
+  animation: splash-fallback .4s ease 5s forwards;
 }
 .splash.done { opacity: 0; transform: scale(1.04); pointer-events: none; }
 .no-splash .splash { display: none; }
 @keyframes splash-fallback { to { opacity: 0; visibility: hidden; } }
-.splash-canvas { position: absolute; inset: 0; }
-.splash-glow {
-  position: absolute; left: 50%; top: 44%; width: 90vw; max-width: 600px; height: 34vw; max-height: 220px;
-  transform: translate(-50%, -50%); border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(51,140,237,.38), rgba(51,140,237,.1) 60%, transparent);
-  filter: blur(18px);
-  animation: splash-glow 1s ease .9s both;
-}
-@keyframes splash-glow { from { opacity: 0; transform: translate(-50%, -50%) scale(.6); } }
-@media (prefers-reduced-motion: reduce) { .splash-glow { animation: none; } }
