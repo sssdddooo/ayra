@@ -16,6 +16,7 @@ import { dayLabel, lastDays, shortDate, todayKey, weekday, addDays } from "@/lib
 import { fmtNum, parseNum } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Empty } from "@/components/empty";
+import { Sheet } from "@/components/ui/sheet";
 import { C } from "@/lib/colors";
 
 type Tab = "body" | "sleep" | "water" | "steps";
@@ -97,13 +98,25 @@ function Body({ s }: { s: State }) {
   const lastM = measures.at(-1);
   const fat = bodyFat(p, lastM);
   const whtr = lastM?.waist && p.height ? lastM.waist / p.height : null;
-  const [editState, setEditProfile] = useState<boolean | null>(null);
-  // Пока пользователь сам не открыл/закрыл форму — показываем её, только если рост не указан.
-  const editProfile = editState ?? !p.height;
+  // Профиль редактируется в шторке; пока рост не указан — над весом короткое приглашение заполнить.
+  const [editProfile, setEditProfile] = useState(false);
 
   return (
     <>
-      {editProfile ? <ProfileForm p={p} onDone={() => setEditProfile(false)} /> : null}
+      <Sheet open={editProfile} onClose={() => setEditProfile(false)} title="Профиль">
+        <ProfileForm p={p} onDone={() => setEditProfile(false)} />
+      </Sheet>
+      {!p.height ? (
+        <Card className="flex items-center justify-between gap-3">
+          <div>
+            <CardTitle>Заполните профиль</CardTitle>
+            <CardDescription>Рост и цели нужны для ИМТ и дневных норм.</CardDescription>
+          </div>
+          <Button size="sm" className="shrink-0" onClick={() => setEditProfile(true)}>
+            Заполнить
+          </Button>
+        </Card>
+      ) : null}
 
       <Card>
         <CardHeader>
@@ -111,7 +124,7 @@ function Body({ s }: { s: State }) {
             <Scale className="size-4 text-d-body" />
             <CardTitle>Вес и оценка тела</CardTitle>
           </div>
-          <Button variant="ghost" size="sm" onClick={() => setEditProfile(!editProfile)}>
+          <Button variant="ghost" size="sm" onClick={() => setEditProfile(true)}>
             <Settings2 /> Профиль
           </Button>
         </CardHeader>
@@ -219,9 +232,8 @@ function ProfileForm({ p, onDone }: { p: Profile; onDone: () => void }) {
     return Number.isFinite(n) && n > 0 ? n : undefined;
   };
   return (
-    <Card>
-      <CardTitle className="mb-1">Базовые параметры</CardTitle>
-      <CardDescription className="mb-3">Нужны для расчёта ИМТ, процента жира и целей.</CardDescription>
+    <div>
+      <CardDescription className="mb-3">Нужны для расчёта ИМТ, процента жира и дневных норм.</CardDescription>
       <form
         className="grid grid-cols-2 gap-2"
         onSubmit={(e) => {
@@ -258,7 +270,7 @@ function ProfileForm({ p, onDone }: { p: Profile; onDone: () => void }) {
           Сохранить
         </Button>
       </form>
-    </Card>
+    </div>
   );
 }
 
@@ -479,7 +491,7 @@ function Sleep({ s }: { s: State }) {
                   aria-pressed={quality === q}
                   onClick={() => setQuality(q)}
                   className={cn(
-                    "h-10 rounded-md text-sub font-medium",
+                    "h-10 rounded-md px-0.5 text-caption font-medium leading-tight",
                     quality === q ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground",
                   )}
                 >

@@ -85,11 +85,6 @@ export function BottomNav() {
       <div ref={bar} className="lg-bar pointer-events-auto" style={{ "--p": active } as React.CSSProperties}>
         <div className="lg-pill" />
         <div className="lg-lens" aria-hidden="true">
-          <div className="lg-dark lg-cap-l" />
-          <div className="lg-dark lg-mid" />
-          <div className="lg-dark lg-cap-r" />
-          <div className="lg-band lg-band-t" />
-          <div className="lg-band lg-band-b" />
           <div className="lg-glow" />
         </div>
         {ITEMS.map(({ href, label, icon: Icon }, j) => (

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { GlyphBackground } from "@/components/ui/backgrounds-glyph";
+import { useAppState } from "@/lib/store";
 
 /** Порядок вкладок — такой же, как в нижнем меню. */
 export const TABS = ["/", "/tasks/", "/health/", "/budget/"];
@@ -137,8 +138,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, [router]);
 
+  // В режиме экономии энергии вместо анимированного фона — просто чёрный.
+  const saver = useAppState().saver;
+  const Root = saver ? PlainBackground : GlyphBackground;
+
   return (
-    <GlyphBackground className="fixed inset-0 bg-black text-white/90" glowColor="#cfcfcf" shapeColor="#8e8e93">
+    <Root className="fixed inset-0 bg-black text-white/90" glowColor="#cfcfcf" shapeColor="#8e8e93">
       {/* Приглушаем фон под содержимым: ярко символы видны только вверху, ниже — тише, чтобы не мешать читать. */}
       <div
         aria-hidden="true"
@@ -156,6 +161,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {children}
         </div>
       </div>
-    </GlyphBackground>
+    </Root>
   );
+}
+
+function PlainBackground({ className, children }: { className?: string; children: React.ReactNode; glowColor?: string; shapeColor?: string }) {
+  return <div className={className}>{children}</div>;
 }

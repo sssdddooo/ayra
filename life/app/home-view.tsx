@@ -62,7 +62,14 @@ export function HomeView() {
 
       {/* Фирменная надпись: ярче контур и больше воздуха — это лицо приложения */}
       <div className="relative my-1 h-[150px]" data-no-swipe>
-        <FluidType lines={["ayra"]} colors={MONO_GLASS} className="font-bold tracking-[-0.04em]" outline="rgba(255,255,255,0.6)" />
+        {s.saver ? (
+          // экономия энергии: та же надпись, но неподвижная
+          <p className="grid h-full place-items-center text-[128px] font-bold leading-none tracking-[-0.04em] text-transparent [-webkit-text-stroke:1.5px_rgba(255,255,255,0.6)]">
+            ayra
+          </p>
+        ) : (
+          <FluidType lines={["ayra"]} colors={MONO_GLASS} className="font-bold tracking-[-0.04em]" outline="rgba(255,255,255,0.6)" />
+        )}
       </div>
 
       <section className="space-y-3 px-4">
@@ -111,12 +118,7 @@ export function HomeView() {
           </div>
         </Card>
 
-        <div className="flex items-baseline justify-between px-1 pt-3">
-          <h2 className="text-title font-semibold tracking-tight">Мои папки</h2>
-          {ready && s.folders.length > 1 ? (
-            <span className="text-caption text-muted-foreground">листайте вбок →</span>
-          ) : null}
-        </div>
+        <h2 className="px-1 pt-3 text-title font-semibold tracking-tight">Мои папки</h2>
         {ready ? <FolderShelf folders={s.folders} layout="row" /> : <div className="h-[260px]" />}
       </section>
 
@@ -127,6 +129,8 @@ export function HomeView() {
         <AddTransaction s={s} onDone={() => setSheet(null)} />
       </Sheet>
       <Sheet open={sheet === "settings"} onClose={() => setSheet(null)} title="Настройки">
+        <EnergySetting on={!!s.saver} />
+        <div className="my-4 h-px bg-border" />
         <DataSettings />
       </Sheet>
     </div>
@@ -200,6 +204,34 @@ function QuickTask({ onDone }: { onDone: () => void }) {
         Добавить
       </Button>
     </form>
+  );
+}
+
+function EnergySetting({ on }: { on: boolean }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <div>
+        <CardTitle>Экономия энергии</CardTitle>
+        <CardDescription className="mt-1">Без анимированного фона, живой надписи и видео на картах.</CardDescription>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-label="Экономия энергии"
+        onClick={() => update((st) => ({ ...st, saver: !st.saver }))}
+        className={
+          "relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors " + (on ? "bg-primary" : "bg-white/[0.16]")
+        }
+      >
+        <span
+          className={
+            "absolute top-[2px] size-[27px] rounded-full shadow transition-[left] " +
+            (on ? "left-[22px] bg-black" : "left-[2px] bg-white")
+          }
+        />
+      </button>
+    </div>
   );
 }
 
