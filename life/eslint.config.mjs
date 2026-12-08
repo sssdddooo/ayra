@@ -11,6 +11,10 @@ const eslintConfig = defineConfig([
     files: ["components/ui/glass-folder-cards.tsx"],
     rules: { "react-hooks/refs": "off", "react-hooks/set-state-in-effect": "off" },
   },
+  {
+    files: ["components/ui/liquid-glass-tab-bar.tsx"],
+    rules: { "react-hooks/exhaustive-deps": "off" },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

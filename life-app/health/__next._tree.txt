@@ -1,4 +1,4 @@
-:HL["/ayra/life-app/_next/static/chunks/1n1zw2kbntc24.css","style"]
+:HL["/ayra/life-app/_next/static/chunks/1n8qjbn836au8.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"health","h":96,"c":"$Q2"}]]
-0:{"b":"6v71wxI_Rcr1X8Bql7rju","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"KaMrU1oJyavq3nhruFbO3","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
