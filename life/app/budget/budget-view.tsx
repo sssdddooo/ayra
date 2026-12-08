@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Plus, Trash2, PiggyBank, CreditCard } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Trash2, PiggyBank, CreditCard, Pencil } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -106,10 +106,12 @@ function Accounts({ s }: { s: State }) {
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
   const [start, setStart] = useState("");
+  const [rename, setRename] = useState<string | null>(null);
   const acc = s.accounts[Math.min(active, s.accounts.length - 1)];
 
   const cards = s.accounts.map((a) => ({
     name: a.name,
+    brand: a.name,
     number: fmtMoney(accountBalance(s, a.id), s.currency),
     cvv: String(s.transactions.filter((t) => t.accountId === a.id).length),
     video: CARD_VIDEOS[a.video % CARD_VIDEOS.length],
@@ -120,9 +122,6 @@ function Accounts({ s }: { s: State }) {
       {cards.length ? (
         <div className="relative h-[300px]">
           <CardCarousel cards={cards} metaLabel="Операций" onActiveChange={setActive} />
-          <p className="pointer-events-none absolute inset-x-0 top-3 text-center text-[11px] text-white/50">
-            Листайте карты вверх-вниз
-          </p>
         </div>
       ) : null}
       <div className="space-y-3 p-4">
@@ -134,6 +133,10 @@ function Accounts({ s }: { s: State }) {
               </p>
               <p className="num text-[26px] font-bold tracking-tight">{fmtMoney(accountBalance(s, acc.id), s.currency)}</p>
             </div>
+            <div className="flex shrink-0">
+            <Button variant="ghost" size="icon" aria-label="Переименовать счёт" onClick={() => setRename(acc.name)}>
+              <Pencil className="text-muted-foreground" />
+            </Button>
             {s.accounts.length > 1 ? (
               <Button
                 variant="ghost"
@@ -153,7 +156,28 @@ function Accounts({ s }: { s: State }) {
                 <Trash2 className="text-muted-foreground" />
               </Button>
             ) : null}
+            </div>
           </div>
+        ) : null}
+        {acc && rename != null ? (
+          <form
+            className="flex gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const n = rename.trim();
+              if (!n) return;
+              update((st) => ({ ...st, accounts: st.accounts.map((a) => (a.id === acc.id ? { ...a, name: n } : a)) }));
+              setRename(null);
+            }}
+          >
+            <Input autoFocus value={rename} onChange={(e) => setRename(e.target.value)} aria-label="Название счёта" />
+            <Button type="submit" className="shrink-0">
+              Сохранить
+            </Button>
+          </form>
+        ) : null}
+        {cards.length > 1 ? (
+          <p className="text-[12px] text-muted-foreground">Листайте карты вверх-вниз, чтобы выбрать счёт.</p>
         ) : null}
         {adding ? (
           <form

@@ -78,6 +78,11 @@ export type Transaction = {
 };
 export type Budget = { category: string; limit: number };
 
+/** Файл в папке на главной. Сам файл (фото, PDF) лежит в IndexedDB, здесь — только описание. */
+export type FolderItem = { id: string; name: string; type: string; size: number; date: string };
+export type FolderArt = "aurora" | "ember" | "dusk" | "glacier" | "verdant";
+export type DocFolder = { id: string; name: string; art: FolderArt; seed: number; files: FolderItem[] };
+
 export type State = {
   version: 1;
   goals: Goal[];
@@ -92,6 +97,7 @@ export type State = {
   accounts: Account[];
   transactions: Transaction[];
   budgets: Budget[];
+  folders: DocFolder[];
   currency: string;
 };
 
@@ -127,6 +133,11 @@ export const DEFAULT_STATE: State = {
   ],
   transactions: [],
   budgets: [],
+  folders: [
+    { id: "docs", name: "Документы", art: "aurora", seed: 3, files: [] },
+    { id: "receipts", name: "Квитанции", art: "ember", seed: 11, files: [] },
+    { id: "misc", name: "Разное", art: "verdant", seed: 7, files: [] },
+  ],
   currency: "₽",
 };
 
