@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Sheet } from "@/components/ui/sheet";
 import { ChevronLeft, ChevronRight, Plus, Trash2, PiggyBank, CreditCard, Pencil } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,6 +23,7 @@ import {
 import { lastMonths, monthKey, monthLabel, monthShort, shortDate, todayKey, weekday } from "@/lib/date";
 import { fmtMoney, parseNum, uid } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Empty } from "@/components/empty";
 
 export function accountBalance(s: State, id: string) {
   const a = s.accounts.find((x) => x.id === id);
@@ -53,10 +55,22 @@ export function BudgetView() {
   const cur = s.currency;
   const { income, expense } = monthTotals(s, month);
   const total = s.accounts.reduce((sum, a) => sum + accountBalance(s, a.id), 0);
+  const [adding, setAdding] = useState(false);
 
   return (
     <main>
-      <PageHeader title="Бюджет" subtitle={`Всего на счетах: ${fmtMoney(total, cur)}`} />
+      <PageHeader
+        title="Бюджет"
+        subtitle={`Всего на счетах: ${fmtMoney(total, cur)}`}
+        right={
+          <Button size="sm" onClick={() => setAdding(true)}>
+            <Plus /> Операция
+          </Button>
+        }
+      />
+      <Sheet open={adding} onClose={() => setAdding(false)} title="Новая операция">
+        <AddTransaction s={s} onDone={() => setAdding(false)} />
+      </Sheet>
       <section className="space-y-3 px-4">
         <Accounts s={s} />
 
@@ -78,7 +92,7 @@ export function BudgetView() {
           <Stat
             label="Итог"
             value={
-              <span className={cn("text-[17px]", income - expense >= 0 ? "text-good" : "text-bad")}>
+              <span className={cn("text-[17px]", income - expense > 0 ? "text-good" : income - expense < 0 ? "text-bad" : "")}>
                 {income - expense > 0 ? "+" : ""}
                 {fmtMoney(income - expense, cur)}
               </span>
@@ -86,19 +100,15 @@ export function BudgetView() {
           />
         </div>
 
-        <AddTransaction s={s} />
+        <TxList s={s} month={month} onAdd={() => setAdding(true)} />
         <ByCategory s={s} month={month} />
         <Budgets s={s} month={month} />
         <History6 s={s} />
-        <TxList s={s} month={month} />
       </section>
     </main>
   );
 }
 
-function Empty({ text }: { text: string }) {
-  return <p className="rounded-lg border border-dashed border-white/15 p-4 text-center text-[13px] text-muted-foreground">{text}</p>;
-}
 
 // ---------------------------------------------------------------- счета (3D-карточки)
 function Accounts({ s }: { s: State }) {
@@ -223,7 +233,7 @@ function Accounts({ s }: { s: State }) {
 }
 
 // ---------------------------------------------------------------- новая операция
-function AddTransaction({ s }: { s: State }) {
+export function AddTransaction({ s, onDone }: { s: State; onDone?: () => void }) {
   const [type, setType] = useState<TxType>("expense");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState(EXPENSE_CATEGORIES[0]);
@@ -234,9 +244,7 @@ function AddTransaction({ s }: { s: State }) {
   const acc = s.accounts.some((a) => a.id === accountId) ? accountId : s.accounts[0]?.id;
 
   return (
-    <Card>
-      <CardTitle className="mb-3">Новая операция</CardTitle>
-      <form
+    <form
         className="space-y-2"
         onSubmit={(e) => {
           e.preventDefault();
@@ -251,6 +259,7 @@ function AddTransaction({ s }: { s: State }) {
           }));
           setAmount("");
           setNote("");
+          onDone?.();
         }}
       >
         <Segmented
@@ -291,7 +300,6 @@ function AddTransaction({ s }: { s: State }) {
           <Plus /> Добавить
         </Button>
       </form>
-    </Card>
   );
 }
 
@@ -439,7 +447,7 @@ function History6({ s }: { s: State }) {
 }
 
 // ---------------------------------------------------------------- список операций
-function TxList({ s, month }: { s: State; month: string }) {
+function TxList({ s, month, onAdd }: { s: State; month: string; onAdd: () => void }) {
   const list = s.transactions
     .filter((t) => monthKey(t.date) === month)
     .sort((a, b) => b.date.localeCompare(a.date));
@@ -449,7 +457,16 @@ function TxList({ s, month }: { s: State; month: string }) {
   return (
     <Card>
       <CardTitle className="mb-2">Операции</CardTitle>
-      {!list.length ? <Empty text="Операций за этот месяц нет." /> : null}
+      {!list.length ? (
+        <Empty
+          text="Операций за этот месяц пока нет."
+          action={
+            <Button size="sm" variant="secondary" onClick={onAdd}>
+              <Plus /> Добавить операцию
+            </Button>
+          }
+        />
+      ) : null}
       {[...byDay.entries()].map(([day, items]) => (
         <div key={day} className="mb-2">
           <p className="py-1 text-[12px] text-muted-foreground">

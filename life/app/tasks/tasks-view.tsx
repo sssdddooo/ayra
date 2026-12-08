@@ -29,6 +29,7 @@ import {
 } from "@/lib/date";
 import { uid } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Empty } from "@/components/empty";
 
 type Tab = "tasks" | "habits" | "goals";
 
@@ -112,26 +113,6 @@ export function TasksView() {
       <PageHeader title="Задачи и привычки" subtitle={`${weekday(todayKey())}, ${shortDate(todayKey())}`} />
 
       <section className="space-y-3 px-4">
-        <div className="grid grid-cols-3 gap-2">
-          <Stat label="Сегодня" value={today == null ? "—" : `${today}%`} />
-          <Stat label="За 14 дней" value={avg == null ? "—" : `${avg}%`} />
-          <Stat label="Серия" value={bestStreak ? `${bestStreak} дн.` : "—"} />
-        </div>
-
-        <Card>
-          <CardHeader>
-            <div>
-              <CardTitle>Прогресс по дням</CardTitle>
-              <CardDescription>Доля выполненных дневных задач и привычек</CardDescription>
-            </div>
-          </CardHeader>
-          {trend.some((t) => t.value != null) ? (
-            <BarTrend data={trend} unit="%" max={100} color={SERIES[0]} />
-          ) : (
-            <Empty text="Добавьте задачи или привычки на день — здесь появится график." />
-          )}
-        </Card>
-
         <Segmented
           value={tab}
           onChange={setTab}
@@ -143,8 +124,8 @@ export function TasksView() {
         />
 
         {tab !== "habits" ? (
-          <>
-            <Segmented value={period} onChange={(p) => setPeriod(p)} options={PERIODS} />
+          <div className="space-y-1">
+            <Segmented variant="pills" value={period} onChange={(p) => setPeriod(p)} options={PERIODS} />
             <div className="flex items-center justify-between">
               <Button variant="ghost" size="icon" aria-label="Назад" onClick={() => setAnchor(shift(anchor, period, -1))}>
                 <ChevronLeft />
@@ -156,20 +137,38 @@ export function TasksView() {
                 <ChevronRight />
               </Button>
             </div>
-          </>
+          </div>
         ) : null}
 
         {tab === "tasks" ? <TaskList s={s} period={period} anchor={anchor} /> : null}
         {tab === "habits" ? <HabitList s={s} /> : null}
         {tab === "goals" ? <GoalList s={s} period={period} anchor={anchor} /> : null}
+
+        {/* Статистика — только когда есть что показать */}
+        {trend.some((t) => t.value != null) ? (
+          <>
+            <h2 className="px-1 pt-4 text-[20px] font-semibold tracking-tight">Статистика</h2>
+            <div className="grid grid-cols-3 gap-2">
+              <Stat label="Сегодня" value={today == null ? "—" : `${today}%`} />
+              <Stat label="За 14 дней" value={avg == null ? "—" : `${avg}%`} />
+              <Stat label="Серия" value={bestStreak ? `${bestStreak} дн.` : "—"} />
+            </div>
+            <Card>
+              <CardHeader>
+                <div>
+                  <CardTitle>Прогресс по дням</CardTitle>
+                  <CardDescription>Доля выполненных дневных задач и привычек</CardDescription>
+                </div>
+              </CardHeader>
+              <BarTrend data={trend} unit="%" max={100} color={SERIES[0]} />
+            </Card>
+          </>
+        ) : null}
       </section>
     </main>
   );
 }
 
-function Empty({ text }: { text: string }) {
-  return <p className="rounded-lg border border-dashed border-white/15 p-4 text-center text-[13px] text-muted-foreground">{text}</p>;
-}
 
 function Check2({ on, onClick, label }: { on: boolean; onClick: () => void; label: string }) {
   return (
@@ -218,6 +217,30 @@ function TaskList({ s, period, anchor }: { s: State; period: Period; anchor: str
           {done}/{list.length}
         </span>
       </CardHeader>
+      <form
+        className="mb-3 space-y-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          add();
+        }}
+      >
+        <div className="flex gap-2">
+          <Input placeholder="Новая задача" value={title} onChange={(e) => setTitle(e.target.value)} />
+          <Button type="submit" size="icon" aria-label="Добавить задачу" className="size-11 shrink-0">
+            <Plus />
+          </Button>
+        </div>
+        {goals.length ? (
+          <Select value={goalId} onChange={(e) => setGoalId(e.target.value)} aria-label="Цель">
+            <option value="">Без цели</option>
+            {goals.map((g) => (
+              <option key={g.id} value={g.id}>
+                Цель: {g.title}
+              </option>
+            ))}
+          </Select>
+        ) : null}
+      </form>
       {list.length ? <Progress value={(done / list.length) * 100} tone="good" className="mb-3" /> : null}
 
       <ul className="divide-y divide-border">
@@ -257,32 +280,8 @@ function TaskList({ s, period, anchor }: { s: State; period: Period; anchor: str
           );
         })}
       </ul>
-      {!list.length ? <Empty text="Задач на этот период пока нет." /> : null}
+      {!list.length ? <Empty text="Задач пока нет — впишите первую выше." /> : null}
 
-      <form
-        className="mt-3 space-y-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          add();
-        }}
-      >
-        <div className="flex gap-2">
-          <Input placeholder="Новая задача" value={title} onChange={(e) => setTitle(e.target.value)} />
-          <Button type="submit" size="icon" aria-label="Добавить задачу" className="size-11 shrink-0">
-            <Plus />
-          </Button>
-        </div>
-        {goals.length ? (
-          <Select value={goalId} onChange={(e) => setGoalId(e.target.value)} aria-label="Цель">
-            <option value="">Без цели</option>
-            {goals.map((g) => (
-              <option key={g.id} value={g.id}>
-                Цель: {g.title}
-              </option>
-            ))}
-          </Select>
-        ) : null}
-      </form>
     </Card>
   );
 }

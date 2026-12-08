@@ -15,6 +15,7 @@ import { update, useAppState, type MeasureEntry, type Profile, type State } from
 import { dayLabel, lastDays, shortDate, todayKey, weekday, addDays } from "@/lib/date";
 import { fmtNum, parseNum } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Empty } from "@/components/empty";
 
 type Tab = "body" | "sleep" | "water" | "steps";
 
@@ -81,9 +82,6 @@ export function HealthView() {
   );
 }
 
-function Empty({ text }: { text: string }) {
-  return <p className="rounded-lg border border-dashed border-white/15 p-4 text-center text-[13px] text-muted-foreground">{text}</p>;
-}
 
 // ---------------------------------------------------------------- тело
 function Body({ s }: { s: State }) {
@@ -117,6 +115,18 @@ function Body({ s }: { s: State }) {
           </Button>
         </CardHeader>
 
+        <AddValue
+          label="Вес сегодня, кг"
+          placeholder="Например, 72,5"
+          onAdd={(v) =>
+            update((st) => ({
+              ...st,
+              weights: [...st.weights.filter((w) => w.date !== todayKey()), { date: todayKey(), kg: v }],
+            }))
+          }
+        />
+        {weights.length ? (
+          <div className="mt-3">
         <div className="mb-3 grid grid-cols-2 gap-2">
           <Stat
             label="Текущий вес"
@@ -169,20 +179,12 @@ function Body({ s }: { s: State }) {
             goal={p.goalWeight}
             color={SERIES[0]}
           />
-        ) : (
-          <Empty text="Запишите вес хотя бы 2 раза — появится график." />
-        )}
+        ) : null}
 
-        <AddValue
-          label="Вес сегодня, кг"
-          placeholder="Например, 72,5"
-          onAdd={(v) =>
-            update((st) => ({
-              ...st,
-              weights: [...st.weights.filter((w) => w.date !== todayKey()), { date: todayKey(), kg: v }],
-            }))
-          }
-        />
+          </div>
+        ) : (
+          <Empty text="Запишите вес — появятся ИМТ, оценка тела и график." />
+        )}
         {weights.length ? (
           <History
             items={weights

@@ -4,16 +4,17 @@
 :root {
   --background: #000000;
   --foreground: #f4f4f2;
-  --card: rgba(17, 17, 18, 0.66);
+  --card: rgba(18, 18, 20, 0.86);
   --card-foreground: #f4f4f2;
   --secondary: #1c1c1e;
   --secondary-foreground: #f4f4f2;
-  --muted-foreground: #9a9a9a;
-  --border: rgba(255, 255, 255, 0.1);
+  --muted-foreground: #a1a1a8;
+  --border: rgba(255, 255, 255, 0.08);
   --input: #161618;
   --ring: #338ced;
-  --primary: #f4f4f2;
-  --primary-foreground: #0a0a0a;
+  --primary: #338ced;
+  --primary-foreground: #ffffff;
+  --accent-soft: rgba(51, 140, 237, 0.22);
   --destructive: #eb6263;
   /* палитра графиков: проверена на различимость при дальтонизме (тёмная тема) */
   --series-1: #338ced;
@@ -41,6 +42,7 @@
   --color-ring: var(--ring);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-accent-soft: var(--accent-soft);
   --color-destructive: var(--destructive);
   --color-good: var(--good);
   --color-bad: var(--bad);
@@ -114,8 +116,8 @@ body {
 .lg-bar {
   --n: 4;               /* число вкладок */
   --h: 62px;            /* высота капсулы */
-  --over: 12px;         /* насколько линза выступает сверху и снизу */
-  --lw: calc(100% / var(--n) + 14px); /* ширина линзы */
+  --over: 4px;          /* насколько линза выступает сверху и снизу */
+  --lw: calc(100% / var(--n) + 8px); /* ширина линзы */
   position: relative;
   width: 100%;
   max-width: 26rem;
@@ -144,16 +146,16 @@ body {
 .lg-dark { position: absolute; background: #0a0a0a; }
 .lg-cap-l { left: 0; top: 0; bottom: 0; width: calc(18% + 1px); }
 .lg-cap-r { right: 0; top: 0; bottom: 0; width: calc(18% + 1px); }
-.lg-mid { left: 18%; right: 18%; top: 14%; bottom: 15%; }
+.lg-mid { left: 18%; right: 18%; top: 7%; bottom: 7%; }
 .lg-band { position: absolute; }
 .lg-band-t {
-  left: 18%; right: 18%; top: 0; height: 14%;
+  left: 18%; right: 18%; top: 0; height: 7%;
   border-radius: 10px 10px 7px 7px / 7px 7px 6px 6px;
   background: linear-gradient(rgba(0,0,0,.16), rgba(0,0,0,.1));
   box-shadow: inset 1.5px 0 1.5px -.5px rgba(70,120,255,.9), inset -1.5px 0 1.5px -.5px rgba(70,120,255,.9);
 }
 .lg-band-b {
-  left: 16%; right: 16%; bottom: 0; height: 15%;
+  left: 16%; right: 16%; bottom: 0; height: 7%;
   border-radius: 6px 6px 0 0 / 5px 5px 0 0;
   background: linear-gradient(rgba(0,0,0,.1), rgba(255,255,255,.15));
   box-shadow: inset 1.5px 0 1.5px -.5px rgba(70,120,255,.9), inset -1.5px 0 1.5px -.5px rgba(70,120,255,.9);
@@ -168,21 +170,21 @@ body {
   position: absolute; z-index: 3; top: 0; height: 100%;
   width: calc(100% / var(--n));
   left: calc(var(--j) * 100% / var(--n));
-  display: flex; align-items: center; justify-content: center;
-  color: #6b6b6b; outline: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  color: #8e8e93; outline: none;
   transform: translate3d(var(--o, 0px), 0, 0);
 }
 .lg-item > * { transition: transform .32s cubic-bezier(.2,.8,.2,1), opacity .24s ease, color .24s ease, filter .24s ease; }
-.lg-ic { width: 23px; height: 23px; }
+.lg-ic { width: 22px; height: 22px; }
 .lg-lbl {
-  position: absolute; top: calc(50% + 13px); font-size: 10.5px; line-height: 12px; font-weight: 600;
-  letter-spacing: -.01em; color: #fff; white-space: nowrap; opacity: 0;
+  font-size: 10px; line-height: 12px; font-weight: 600;
+  letter-spacing: -.01em; white-space: nowrap;
 }
+.lg-item.on { color: #fff; }
 .lg-item.on .lg-ic {
-  color: #fff; transform: translateY(-8px);
   filter: drop-shadow(0 0 2px rgba(255,255,255,.9)) drop-shadow(0 0 7px rgba(255,255,255,.45));
 }
-.lg-item.on .lg-lbl { opacity: 1; transform: translateY(-8px); }
+.lg-item.on .lg-lbl { color: #fff; }
 .lg-item:focus-visible .lg-ic { outline: 2px solid rgba(70,120,255,.9); outline-offset: 5px; border-radius: 6px; }
 @media (prefers-reduced-motion: reduce) {
   .lg-item > * { transition: none; }
@@ -202,3 +204,14 @@ video::-webkit-media-controls { display: none !important; }
 .splash.done { opacity: 0; transform: scale(1.04); pointer-events: none; }
 .no-splash .splash { display: none; }
 @keyframes splash-fallback { to { opacity: 0; visibility: hidden; } }
+
+/* Горизонтальные ленты без полосы прокрутки */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Папки в ленте на главной уменьшены (~0.7), поэтому меню и подписи внутри делаем крупнее,
+   чтобы на экране они остались читаемыми и в пункты меню было легко попасть. */
+.gf-root.gf-row .gf-menu { min-width: 240px; padding: 8px; border-radius: 20px; }
+.gf-root.gf-row .gf-menu-item { font-size: 19px; padding: 13px 16px; border-radius: 13px; }
+.gf-root.gf-row .gf-label { font-size: 23px; }
+.gf-root.gf-row .gf-meta { font-size: 16px; }
