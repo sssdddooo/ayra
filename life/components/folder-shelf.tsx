@@ -149,7 +149,7 @@ export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder
       <div
         className={
           row
-            ? "no-scrollbar -mx-4 flex snap-x snap-mandatory items-end gap-3 overflow-x-auto px-4 pb-1"
+            ? "no-scrollbar -mx-4 flex snap-x snap-mandatory items-end gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain px-4 pb-7"
             : "flex flex-col items-center gap-2"
         }
         data-no-swipe={row ? "" : undefined}
