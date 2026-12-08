@@ -11,6 +11,7 @@ import React, { useState, useEffect, useRef } from 'react';
  * - стрелки клавиатуры работают, только когда блок в фокусе;
  * - добавлен необязательный проп `metaLabel` (подпись вместо «CVV») и `onActiveChange`;
  * - видео на iPhone запускаются принудительно (muted + play), без значка «Play»;
+ * - играет только видео карты в центре, на обороте вместо второго видео — градиент (бережём батарею);
  * - у карты есть поле `brand`: если оно задано, на лицевой стороне пишется этот текст вместо логотипа.
  */
 
@@ -73,6 +74,7 @@ export function Component({
   });
 
   const mouse = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
+  const syncVideos = useRef<() => void>(() => {});
 
   const [metrics, setMetrics] = useState({
     cardW: 336,
@@ -171,15 +173,21 @@ export function Component({
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
+    // Играет только видео карты в центре, остальные на паузе — так меньше нагрузка на батарею.
     const playAll = () => {
-      el.querySelectorAll('video').forEach((v) => {
-        v.muted = true;
-        v.defaultMuted = true;
-        v.setAttribute('muted', '');
-        v.setAttribute('playsinline', '');
-        if (v.paused) v.play().catch(() => {});
+      cardsRefs.current.forEach((card, i) => {
+        card?.querySelectorAll('video').forEach((v) => {
+          v.muted = true;
+          v.defaultMuted = true;
+          v.setAttribute('muted', '');
+          v.setAttribute('playsinline', '');
+          const front = i === Math.max(0, lastActive.current);
+          if (front && v.paused) v.play().catch(() => {});
+          if (!front && !v.paused) v.pause();
+        });
       });
     };
+    syncVideos.current = playAll;
     playAll();
     const opts = { passive: true } as const;
     document.addEventListener('touchend', playAll, opts);
@@ -228,6 +236,7 @@ export function Component({
         if (active !== lastActive.current) {
           lastActive.current = active;
           onActiveRef.current?.(active);
+          syncVideos.current();
         }
       }
 
@@ -505,17 +514,11 @@ export function Component({
                     >
                       <div
                         className="absolute inset-0 pointer-events-none"
-                        style={{ filter: 'blur(16px)', transform: 'scale(1.15)' }}
-                      >
-                        <video
-                          src={videoSrc}
-                          autoPlay
-                          loop
-                          muted
-                          playsInline
-                          className="absolute inset-0 w-full h-full object-cover"
-                        />
-                      </div>
+                        style={{
+                          background:
+                            'radial-gradient(120% 90% at 20% 10%, rgba(51,140,237,.45), transparent 60%), radial-gradient(90% 80% at 90% 100%, rgba(231,102,36,.35), transparent 60%), #0f0f0f',
+                        }}
+                      />
 
                       <div className="absolute left-0 right-0 top-4 sm:top-5 h-7 sm:h-9 bg-black/85 backdrop-blur-md z-10" />
 

@@ -1,16 +1,18 @@
 "use client";
 
-import { useRef } from "react";
-import { Download, Upload } from "lucide-react";
+import { useRef, useState } from "react";
+import { Download, Droplets, ListPlus, Settings2, Upload, Wallet } from "lucide-react";
 import { FluidType } from "@/components/ui/fluid-type";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
+import { Input } from "@/components/ui/input";
+import { Sheet } from "@/components/ui/sheet";
 import { FolderShelf } from "@/components/folder-shelf";
-import { exportData, importData, useAppState, useHydrated } from "@/lib/store";
+import { exportData, importData, update, useAppState, useHydrated } from "@/lib/store";
 import { shortDate, todayKey, weekday } from "@/lib/date";
-import { fmtNum } from "@/lib/format";
+import { fmtNum, uid } from "@/lib/format";
 import { dayCompletion } from "./tasks/tasks-view";
+import { AddTransaction } from "./budget/budget-view";
 
 function greeting() {
   const h = new Date().getHours();
@@ -20,107 +22,227 @@ function greeting() {
   return "Добрый вечер";
 }
 
+const WATER_STEP = 250; // мл за одно нажатие
+
+/**
+ * Главная — «пульт на день»: компактная надпись ayra, три кольца прогресса,
+ * быстрые действия и папки лентой. Резервная копия данных — в «Настройках» (шестерёнка).
+ */
 export function HomeView() {
   const s = useAppState();
   const ready = useHydrated();
-  const fileInput = useRef<HTMLInputElement>(null);
+  const [sheet, setSheet] = useState<null | "task" | "expense" | "settings">(null);
 
   const today = todayKey();
   const done = dayCompletion(s, today);
   const water = s.water[today] ?? 0;
   const steps = s.steps[today] ?? 0;
+  const tasksToday = s.tasks.filter((t) => t.period === "day" && t.date === today);
 
   return (
     <div>
-          <div className="relative h-[38svh] min-h-[260px]">
-            <div className="pointer-events-none absolute inset-x-0 top-0 z-10 px-5 pt-[calc(env(safe-area-inset-top)+18px)]">
-              <p className="text-[13px] text-white/60">
-                {weekday(today)}, {shortDate(today)}
-              </p>
-              <p className="text-[22px] font-semibold tracking-tight">{greeting()}</p>
-            </div>
-            <div className="absolute inset-x-0 bottom-4 top-16" data-no-swipe>
-              <FluidType lines={["ayra"]} className="font-bold tracking-[-0.04em]" outline="rgba(255,255,255,0.28)" />
-            </div>
+      <header className="flex items-start justify-between gap-3 px-5 pt-[calc(env(safe-area-inset-top)+18px)]">
+        <div>
+          <p className="text-[13px] text-white/60">
+            {weekday(today)}, {shortDate(today)}
+          </p>
+          <p className="text-[24px] font-semibold tracking-tight">{greeting()}</p>
+        </div>
+        <Button
+          variant="secondary"
+          size="icon"
+          className="size-11 rounded-full bg-white/[0.07]"
+          aria-label="Настройки"
+          onClick={() => setSheet("settings")}
+        >
+          <Settings2 className="size-5" />
+        </Button>
+      </header>
+
+      <div className="relative h-[128px]" data-no-swipe>
+        <FluidType lines={["ayra"]} className="font-bold tracking-[-0.04em]" outline="rgba(255,255,255,0.3)" />
+      </div>
+
+      <section className="space-y-3 px-4">
+        <Card>
+          <div className="mb-4 flex items-baseline justify-between">
+            <CardTitle>Сегодня</CardTitle>
+            <span className="text-[12px] text-muted-foreground">
+              {tasksToday.length ? `${tasksToday.filter((t) => t.done).length} из ${tasksToday.length} задач` : "задач нет"}
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            <Ring
+              pct={done ?? 0}
+              color="#9887ef"
+              value={done == null ? "—" : `${done}%`}
+              label="Дела"
+              sub={done == null ? "нет планов" : "задачи и привычки"}
+            />
+            <Ring
+              pct={(water / Math.max(1, s.profile.waterGoal)) * 100}
+              color="#338ced"
+              value={water >= 1000 ? `${fmtNum(Math.round(water / 100) / 10)} л` : fmtNum(water)}
+              label="Вода"
+              sub={`из ${fmtNum(s.profile.waterGoal)} мл`}
+            />
+            <Ring
+              pct={(steps / Math.max(1, s.profile.stepsGoal)) * 100}
+              color="#e76624"
+              value={steps >= 1000 ? `${fmtNum(Math.round(steps / 100) / 10)}k` : fmtNum(steps)}
+              label="Шаги"
+              sub={`из ${fmtNum(s.profile.stepsGoal)}`}
+            />
           </div>
 
-          <section className="space-y-3 px-4">
-            <Card>
-              <CardTitle className="mb-3">Сегодня</CardTitle>
-              <div className="space-y-3 text-[13px]">
-                <Row label="Задачи и привычки" value={done == null ? "нет планов" : `${done}%`} pct={done ?? 0} />
-                <Row
-                  label="Вода"
-                  value={`${fmtNum(water)} / ${fmtNum(s.profile.waterGoal)} мл`}
-                  pct={(water / s.profile.waterGoal) * 100}
-                />
-                <Row
-                  label="Шаги"
-                  value={`${fmtNum(steps)} / ${fmtNum(s.profile.stepsGoal)}`}
-                  pct={(steps / s.profile.stepsGoal) * 100}
-                />
-              </div>
-            </Card>
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            <Quick icon={<ListPlus />} label="Задача" onClick={() => setSheet("task")} />
+            <Quick
+              icon={<Droplets />}
+              label={`+${WATER_STEP} мл`}
+              onClick={() =>
+                update((st) => ({ ...st, water: { ...st.water, [today]: (st.water[today] ?? 0) + WATER_STEP } }))
+              }
+            />
+            <Quick icon={<Wallet />} label="Расход" onClick={() => setSheet("expense")} />
+          </div>
+        </Card>
 
-            <h2 className="px-1 pt-3 text-[20px] font-semibold tracking-tight">Мои папки</h2>
-            {ready ? <FolderShelf folders={s.folders} /> : <div className="h-[900px]" />}
+        <div className="flex items-baseline justify-between px-1 pt-3">
+          <h2 className="text-[20px] font-semibold tracking-tight">Мои папки</h2>
+          {ready && s.folders.length > 1 ? (
+            <span className="text-[12px] text-muted-foreground">листайте вбок →</span>
+          ) : null}
+        </div>
+        {ready ? <FolderShelf folders={s.folders} layout="row" /> : <div className="h-[260px]" />}
+      </section>
 
-            <Card>
-              <CardTitle>Ваши данные</CardTitle>
-              <CardDescription className="mb-3">
-                Всё хранится только на этом устройстве, в браузере. Иногда скачивайте копию записей — она пригодится
-                при смене телефона. Файлы из папок в копию не входят: храните оригиналы важных документов.
-              </CardDescription>
-              <div className="grid grid-cols-2 gap-2">
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    const blob = new Blob([exportData()], { type: "application/json" });
-                    const a = document.createElement("a");
-                    a.href = URL.createObjectURL(blob);
-                    a.download = `ayra-life-${todayKey()}.json`;
-                    a.click();
-                    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-                  }}
-                >
-                  <Download /> Скачать копию
-                </Button>
-                <Button variant="secondary" onClick={() => fileInput.current?.click()}>
-                  <Upload /> Загрузить
-                </Button>
-                <input
-                  ref={fileInput}
-                  type="file"
-                  accept="application/json,.json"
-                  className="hidden"
-                  onChange={async (e) => {
-                    const f = e.target.files?.[0];
-                    e.target.value = "";
-                    if (!f) return;
-                    if (!confirm("Заменить текущие данные данными из файла?")) return;
-                    try {
-                      importData(await f.text());
-                      alert("Готово! Данные загружены.");
-                    } catch {
-                      alert("Не получилось прочитать файл. Нужен файл, скачанный из ayra life.");
-                    }
-                  }}
-                />
-              </div>
-            </Card>
-          </section>
+      <Sheet open={sheet === "task"} onClose={() => setSheet(null)} title="Задача на сегодня">
+        <QuickTask onDone={() => setSheet(null)} />
+      </Sheet>
+      <Sheet open={sheet === "expense"} onClose={() => setSheet(null)} title="Новая операция">
+        <AddTransaction s={s} onDone={() => setSheet(null)} />
+      </Sheet>
+      <Sheet open={sheet === "settings"} onClose={() => setSheet(null)} title="Настройки">
+        <DataSettings />
+      </Sheet>
     </div>
   );
 }
 
-function Row({ label, value, pct }: { label: string; value: string; pct: number }) {
+/** Кольцо прогресса с числом в центре. */
+function Ring({ pct, color, value, label, sub }: { pct: number; color: string; value: string; label: string; sub: string }) {
+  const r = 30;
+  const c = 2 * Math.PI * r;
+  const v = Math.max(0, Math.min(100, pct));
+  return (
+    <div className="flex flex-col items-center text-center">
+      <div className="relative size-[76px]">
+        <svg viewBox="0 0 76 76" className="size-full -rotate-90" aria-hidden="true">
+          <circle cx="38" cy="38" r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="7" />
+          <circle
+            cx="38"
+            cy="38"
+            r={r}
+            fill="none"
+            stroke={color}
+            strokeWidth="7"
+            strokeLinecap="round"
+            strokeDasharray={c}
+            strokeDashoffset={c * (1 - v / 100)}
+            style={{ transition: "stroke-dashoffset .6s cubic-bezier(.22,1,.36,1)", opacity: v ? 1 : 0 }}
+          />
+        </svg>
+        <span className="num absolute inset-0 grid place-items-center text-[15px] font-semibold">{value}</span>
+      </div>
+      <p className="mt-1.5 text-[13px] font-medium">{label}</p>
+      <p className="text-[11.5px] leading-tight text-muted-foreground">{sub}</p>
+    </div>
+  );
+}
+
+function Quick({ icon, label, onClick }: { icon: React.ReactNode; label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex h-12 items-center justify-center gap-1.5 rounded-lg bg-accent-soft text-[13.5px] font-medium text-white transition-transform active:scale-[0.97] [&_svg]:size-4 [&_svg]:text-primary"
+    >
+      {icon}
+      {label}
+    </button>
+  );
+}
+
+function QuickTask({ onDone }: { onDone: () => void }) {
+  const [title, setTitle] = useState("");
+  return (
+    <form
+      className="space-y-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const t = title.trim();
+        if (!t) return;
+        update((st) => ({
+          ...st,
+          tasks: [...st.tasks, { id: uid(), title: t, period: "day", date: todayKey(), done: false }],
+        }));
+        onDone();
+      }}
+    >
+      <Input autoFocus placeholder="Что нужно сделать?" value={title} onChange={(e) => setTitle(e.target.value)} />
+      <Button type="submit" className="w-full">
+        Добавить
+      </Button>
+    </form>
+  );
+}
+
+function DataSettings() {
+  const fileInput = useRef<HTMLInputElement>(null);
   return (
     <div>
-      <div className="mb-1 flex justify-between">
-        <span className="text-muted-foreground">{label}</span>
-        <span className="num font-medium">{value}</span>
+      <CardTitle>Резервная копия</CardTitle>
+      <CardDescription className="mb-3 mt-1">
+        Всё хранится только на этом устройстве. Иногда скачивайте копию — она пригодится при смене телефона. Файлы из
+        папок в копию не входят.
+      </CardDescription>
+      <div className="grid grid-cols-2 gap-2">
+        <Button
+          variant="secondary"
+          onClick={() => {
+            const blob = new Blob([exportData()], { type: "application/json" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = `ayra-life-${todayKey()}.json`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+          }}
+        >
+          <Download /> Скачать
+        </Button>
+        <Button variant="secondary" onClick={() => fileInput.current?.click()}>
+          <Upload /> Загрузить
+        </Button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept="application/json,.json"
+          className="hidden"
+          onChange={async (e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (!f) return;
+            if (!confirm("Заменить текущие данные данными из файла?")) return;
+            try {
+              importData(await f.text());
+              alert("Готово! Данные загружены.");
+            } catch {
+              alert("Не получилось прочитать файл. Нужен файл, скачанный из ayra life.");
+            }
+          }}
+        />
       </div>
-      <Progress value={pct} tone={pct >= 100 ? "good" : "default"} />
     </div>
   );
 }

@@ -139,6 +139,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <GlyphBackground className="fixed inset-0 bg-black text-white/90" glowColor="#cfcfcf" shapeColor="#338ced">
+      {/* Приглушаем фон под содержимым: ярко символы видны только вверху, ниже — тише, чтобы не мешать читать. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0)_0px,rgba(0,0,0,0.35)_140px,rgba(0,0,0,0.62)_320px,rgba(0,0,0,0.7)_100%)]"
+      />
       <div id="app-scroll" ref={scroller} className="absolute inset-0 overflow-x-hidden overflow-y-auto overscroll-contain">
         <div
           key={path}

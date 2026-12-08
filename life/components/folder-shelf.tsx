@@ -21,14 +21,15 @@ function plural(n: number) {
   return "файлов";
 }
 
-function useFolderWidth() {
-  const [w, setW] = useState(320);
+function useFolderWidth(row: boolean) {
+  const [w, setW] = useState(row ? 230 : 320);
   useEffect(() => {
-    const f = () => setW(Math.min(340, window.innerWidth - 40));
+    // В ленте папка чуть уже экрана, чтобы была видна следующая и было ясно, что ленту можно листать.
+    const f = () => setW(row ? Math.min(250, Math.round(window.innerWidth * 0.6)) : Math.min(340, window.innerWidth - 40));
     f();
     window.addEventListener("resize", f);
     return () => window.removeEventListener("resize", f);
-  }, []);
+  }, [row]);
   return w;
 }
 
@@ -58,8 +59,9 @@ function useThumbs(folders: DocFolder[]) {
   return thumbs;
 }
 
-export function FolderShelf({ folders }: { folders: DocFolder[] }) {
-  const width = useFolderWidth();
+export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder[]; layout?: "column" | "row" }) {
+  const row = layout === "row";
+  const width = useFolderWidth(row);
   const thumbs = useThumbs(folders);
   const input = useRef<HTMLInputElement>(null);
   const target = useRef<string>("");
@@ -144,7 +146,14 @@ export function FolderShelf({ folders }: { folders: DocFolder[] }) {
         }}
       />
 
-      <div className="flex flex-col items-center gap-2">
+      <div
+        className={
+          row
+            ? "no-scrollbar -mx-4 flex snap-x snap-mandatory items-end gap-3 overflow-x-auto px-4 pb-1"
+            : "flex flex-col items-center gap-2"
+        }
+        data-no-swipe={row ? "" : undefined}
+      >
         {folders.map((f, i) => {
           const files: FolderFile[] = f.files.map((x) => ({
             name: x.name,
@@ -159,13 +168,13 @@ export function FolderShelf({ folders }: { folders: DocFolder[] }) {
               label={f.name}
               meta={f.files.length ? `${f.files.length} ${plural(f.files.length)}` : "пусто"}
               art="none"
-              className="gf-clear"
               seed={f.seed}
               tone="dark"
               files={files}
               width={width}
               action="more"
               appear={i < 3}
+              className={row ? "gf-clear gf-row shrink-0 snap-start" : "gf-clear"}
               appearDelay={i * 120}
               open={openId === f.id}
               onOpenChange={(o) => {
@@ -184,22 +193,24 @@ export function FolderShelf({ folders }: { folders: DocFolder[] }) {
         })}
       </div>
 
-      <div className="mt-2 grid grid-cols-2 gap-2">
-        <Button variant="secondary" onClick={addFolder}>
+      <div className={row ? "mt-3 flex gap-2" : "mt-2 grid grid-cols-2 gap-2"}>
+        <Button variant="secondary" size={row ? "sm" : "default"} onClick={addFolder}>
           <FolderPlus /> Новая папка
         </Button>
         <Button
           variant="secondary"
+          size={row ? "sm" : "default"}
           disabled={!folders.length || busy}
           onClick={() => pick(folders.find((x) => x.id === lastOpen.current)?.id ?? folders[0].id)}
         >
           <Upload /> {busy ? "Сохраняю…" : "Добавить файл"}
         </Button>
       </div>
-      <p className="px-1 text-[12px] text-muted-foreground">
-        Нажмите на папку, чтобы открыть, на «···» — чтобы добавить файл, переименовать или удалить. «Добавить файл»
-        кладёт файл в последнюю открытую папку.
-      </p>
+      {row ? null : (
+        <p className="px-1 text-[12px] text-muted-foreground">
+          Нажмите на папку, чтобы открыть, на «···» — чтобы добавить файл, переименовать или удалить.
+        </p>
+      )}
 
       {/* все файлы папки */}
       <Sheet open={!!listFolder} onClose={() => setListId(null)} title={listFolder?.name}>
@@ -326,7 +337,7 @@ function FileViewer({
         // eslint-disable-next-line @next/next/no-img-element
         <img src={url} alt={f.name} className="mb-3 max-h-[55svh] w-full rounded-lg object-contain" />
       ) : !url ? (
-        <p className="mb-3 rounded-lg border border-dashed border-white/15 p-4 text-center text-[13px] text-muted-foreground">
+        <p className="mb-3 rounded-lg bg-white/[0.04] p-4 text-center text-[13px] text-muted-foreground">
           Файл не найден на этом устройстве.
         </p>
       ) : null}
