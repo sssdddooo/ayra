@@ -219,22 +219,28 @@ svg{flex:none}
 
 /* ---------- навигация (стекло — только здесь и в плавающих элементах) ---------- */
 #nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:20;display:flex;padding:0 6px;height:62px;border-radius:31px;
-  background:#0a0a0a;box-shadow:0 14px 40px 1px rgba(28,34,42,.27),0 3px 8px -3px rgba(0,0,0,.16);width:min(calc(100% - 28px),420px);touch-action:manipulation;-webkit-user-select:none;user-select:none}
-:root[data-theme="dark"] #nav{box-shadow:0 14px 40px 1px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.07)}
-#nav button{position:relative;z-index:3;flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#5b5b5b;-webkit-tap-highlight-color:transparent;will-change:transform}
-#nav button svg{width:23px;height:23px;stroke-width:1.9;transition:color .24s ease,filter .24s ease,transform .32s cubic-bezier(.2,.8,.2,1)}
-#nav button span{position:absolute;left:0;right:0;bottom:9px;text-align:center;font-size:10.5px;font-weight:600;letter-spacing:.01em;color:#fff;white-space:nowrap;opacity:0;transform:translateY(3px);transition:opacity .24s ease,transform .32s cubic-bezier(.2,.8,.2,1)}
-#nav button.on{color:#fff}
-#nav button.on svg{transform:translateY(-7px);filter:drop-shadow(0 0 2px rgba(255,255,255,.9)) drop-shadow(0 0 7px rgba(255,255,255,.45))}
+  --ni:var(--ink2);--na:var(--ink);--nglow:none;
+  background:var(--glass);border:1px solid var(--glass-line);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);
+  box-shadow:0 14px 40px rgba(28,34,42,.14),0 2px 6px -2px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.9);width:min(calc(100% - 28px),440px);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+:root[data-theme="dark"] #nav{--ni:#6d6d6a;--na:#fff;--nglow:drop-shadow(0 0 2px rgba(255,255,255,.85)) drop-shadow(0 0 7px rgba(255,255,255,.4));
+  background:rgba(30,30,30,.78);border-color:rgba(255,255,255,.08);box-shadow:0 14px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06)}
+#nav button{position:relative;z-index:3;flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--ni);-webkit-tap-highlight-color:transparent;will-change:transform}
+#nav button svg{width:23px;height:23px;stroke-width:1.8;transition:color .24s ease,filter .24s ease,transform .32s cubic-bezier(.2,.8,.2,1)}
+#nav button span{position:absolute;left:-4px;right:-4px;bottom:8px;text-align:center;font-size:10px;font-weight:650;letter-spacing:.01em;color:var(--na);white-space:nowrap;opacity:0;transform:translateY(3px);transition:opacity .24s ease,transform .32s cubic-bezier(.2,.8,.2,1)}
+#nav button.on{color:var(--na)}
+#nav button.on svg{transform:translateY(-7px);stroke-width:2;filter:var(--nglow)}
 #nav button.on span{opacity:1;transform:none}
 #nav button:focus-visible{outline:none}#nav button:focus-visible svg{outline:2px solid rgba(70,120,255,.9);outline-offset:6px;border-radius:6px}
-/* стеклянная линза: выходит за края островка, сквозь неё видно фон */
-#nav .lens{position:absolute;z-index:2;left:0;top:-8px;bottom:-8px;width:86px;border-radius:999px;pointer-events:none;will-change:transform;
-  background:linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,.05) 14%,rgba(255,255,255,.03) 50%,rgba(255,255,255,.05) 86%,rgba(255,255,255,.2));
-  -webkit-backdrop-filter:blur(1.5px) saturate(1.4) brightness(1.06);backdrop-filter:blur(1.5px) saturate(1.4) brightness(1.06);
-  box-shadow:inset 0 0 0 1px rgba(236,240,242,.55),inset 0 1.5px 1px -.5px rgba(255,255,255,.95),inset 0 -1.5px 1px -.5px rgba(255,255,255,.65),inset 0 0 14px 3px rgba(165,170,175,.32),0 8px 16px -8px rgba(10,14,20,.35)}
-#nav .lens::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 2px 0 1.5px -1px rgba(70,120,255,.85),inset -2px 0 1.5px -1px rgba(70,120,255,.85);
-  -webkit-mask:linear-gradient(90deg,#000 0 14px,transparent 24px calc(100% - 24px),#000 calc(100% - 14px));mask:linear-gradient(90deg,#000 0 14px,transparent 24px calc(100% - 24px),#000 calc(100% - 14px))}
+/* стеклянная линза: выходит за края островка */
+#nav .lens{position:absolute;z-index:2;left:0;top:-7px;bottom:-7px;width:74px;border-radius:999px;pointer-events:none;will-change:transform;
+  background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,.35) 18%,rgba(255,255,255,.22) 50%,rgba(255,255,255,.35) 82%,rgba(255,255,255,.8));
+  -webkit-backdrop-filter:blur(2px) saturate(1.5) brightness(1.04);backdrop-filter:blur(2px) saturate(1.5) brightness(1.04);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),inset 0 1.5px 1px -.5px #fff,inset 0 -1.5px 1px -.5px rgba(255,255,255,.9),inset 0 0 12px 2px rgba(150,150,140,.22),0 8px 18px -8px rgba(28,34,42,.3),0 0 0 .5px rgba(0,0,0,.06)}
+:root[data-theme="dark"] #nav .lens{background:linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,.05) 14%,rgba(255,255,255,.03) 50%,rgba(255,255,255,.05) 86%,rgba(255,255,255,.2));
+  box-shadow:inset 0 0 0 1px rgba(236,240,242,.5),inset 0 1.5px 1px -.5px rgba(255,255,255,.9),inset 0 -1.5px 1px -.5px rgba(255,255,255,.6),inset 0 0 14px 3px rgba(165,170,175,.28),0 8px 16px -8px rgba(0,0,0,.5)}
+#nav .lens::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 2px 0 1.5px -1px rgba(70,120,255,.55),inset -2px 0 1.5px -1px rgba(70,120,255,.55);
+  -webkit-mask:linear-gradient(90deg,#000 0 12px,transparent 22px calc(100% - 22px),#000 calc(100% - 12px));mask:linear-gradient(90deg,#000 0 12px,transparent 22px calc(100% - 22px),#000 calc(100% - 12px))}
+:root[data-theme="dark"] #nav .lens::before{box-shadow:inset 2px 0 1.5px -1px rgba(70,120,255,.85),inset -2px 0 1.5px -1px rgba(70,120,255,.85)}
 #nav.press .lens{transition:scale .2s cubic-bezier(.2,.8,.2,1);scale:1.06}
 body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 96px);z-index:15;pointer-events:none;background:linear-gradient(to bottom,transparent,var(--bg) 70%);opacity:.92}
 body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);z-index:15;pointer-events:none;background:var(--bg)}
@@ -335,8 +341,8 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 }
 @media (min-width:1080px){
   #nav{left:20px;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;width:72px;height:auto;padding:6px 0;border-radius:36px}
-  #nav button{height:70px;flex:none}
-  #nav .lens{left:-7px;right:-7px;top:0;bottom:auto;width:auto;height:78px}
+  #nav button{height:64px;flex:none}
+  #nav .lens{left:-7px;right:-7px;top:0;bottom:auto;width:auto;height:74px}
   #view{margin-left:max(120px,calc(50% - 380px))}
   body::after{display:none}
   #sheet{border-radius:26px;bottom:20px}
@@ -379,6 +385,7 @@ label.item{cursor:pointer}
 <div id="dlg" role="alertdialog" aria-modal="true"><div class="box"></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="docfile" accept="image/*" hidden>
+<input type="file" id="fdfile" accept="image/*,application/pdf,.pdf" hidden>
 <input type="file" id="bkfile" accept="application/json,.json,text/plain" hidden>
 <input type="file" id="impfile" accept=".csv,.txt,.xlsx,.xls,.pdf,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
 <script>
@@ -412,6 +419,7 @@ const pct1=x=>(x>=0?'+':'−')+Math.abs(x).toFixed(1).replace('.',',')+'%';
 
 /* ================= ИКОНКИ (outline, 1.6) ================= */
 const I={
+  house:'<path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5h-6v5.5H5.5A1.5 1.5 0 0 1 4 19z"/>',
   capital:'<path d="M3.5 19.5h17"/><path d="M5 15.5 9.5 11l3.5 3 6-7"/><path d="M15 7h4v4"/>',
   accounts:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/>',
   tx:'<path d="M7.5 4v16M7.5 4 4 7.5M7.5 4 11 7.5M16.5 20V4M16.5 20 13 16.5M16.5 20l3.5-3.5"/>',
@@ -471,7 +479,7 @@ const OPS={in:'Пополнение',out:'Вывод',buy:'Покупка',sell:
 const SHADE=['var(--a1)','var(--a2)','var(--a3)','var(--a4)','var(--a5)','var(--a6)'];
 
 /* ================= ДАННЫЕ ================= */
-function blank(){return{v:4,base:'RUB',theme:'light',rates:{...DEF_RATES},chg:{},ratesAt:0,rsrc:{},rh:{},accs:[],crypto:[],inv:[],other:[],loans:[],subs:[],tx:[],inc:[],budget:{},goals:[],docs:[],hist:{},pays:[],imports:[]}}
+function blank(){return{v:4,base:'RUB',theme:'light',rates:{...DEF_RATES},chg:{},ratesAt:0,rsrc:{},rh:{},accs:[],crypto:[],inv:[],other:[],loans:[],subs:[],tx:[],inc:[],budget:{},goals:[],docs:[],hist:{},pays:[],imports:[],me:{},files:[]}}
 function upgrade(s){
   if(s.v===4)return s;
   try{localStorage.setItem(KEY+'_backup_v3',JSON.stringify(s))}catch(e){}
@@ -1168,7 +1176,8 @@ function vDocs(){const L=S.docs.slice().sort((a,b)=>a.d<b.d?1:-1);
     :`<div class="panel">${emptyState('doc','Здесь появятся сохранённые чеки и квитанции')}</div>`}`}
 const idb=(()=>{let p;const db=()=>p||(p=new Promise((ok,no)=>{const r=indexedDB.open('ayra-docs',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
   const op=(m,f)=>db().then(d=>new Promise((ok,no)=>{const t=d.transaction('img',m);const q=f(t.objectStore('img'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)}));
-  return{get:k=>op('readonly',s=>s.get(k)),set:(k,v)=>op('readwrite',s=>s.put(v,k)),del:k=>op('readwrite',s=>s.delete(k))}})();
+  return{get:k=>op('readonly',s=>s.get(k)),set:(k,v)=>op('readwrite',s=>s.put(v,k)),del:k=>op('readwrite',s=>s.delete(k)),
+    all:()=>db().then(d=>new Promise((ok,no)=>{const o={};const t=d.transaction('img','readonly');const c=t.objectStore('img').openCursor();c.onsuccess=()=>{const r=c.result;if(r){if(typeof r.value==='string')o[r.key]=r.value;r.continue()}};t.oncomplete=()=>ok(o);t.onerror=()=>no(t.error)}))}})();
 function fillThumbs(){document.querySelectorAll('img[data-img]').forEach(im=>idb.get(im.dataset.img).then(v=>{if(v)im.src=v}).catch(()=>{}))}
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s)})}
 function fileToImg(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=u})}
@@ -1551,7 +1560,7 @@ async function impUndo(id){const r=S.imports.find(x=>x.id===id);if(!r||r.undone)
   L.forEach(t=>delTx(t.id));r.undone=Date.now();if(IMP&&IMP.done===id)IMP=null;save();render();toast('Импорт отменён')}
 
 /* ================= НАСТРОЙКИ, КУРСЫ, РЕЗЕРВНАЯ КОПИЯ ================= */
-const VERSION='4.4';
+const VERSION='4.5';
 function applyTheme(){const t=S.theme||'light';const dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#111111':'#F7F7F4';if(typeof NAT!=='undefined')NAT.bar()}
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S&&S.theme==='auto')applyTheme()});
@@ -1562,7 +1571,7 @@ function settings(){const fx=fxMissing();
    <button class="item tap" data-act="page" data-p="fx"><span class="ic">${ic('refresh')}</span><span class="main"><b>Курсы валют</b><span class="t-xs">${S.ratesAt?'Обновлены '+ago(S.ratesAt):'Ещё не загружались'}${fx?' · '+fx+' без курса на дату':''}</span></span>${ic('chev')}</button>
    <button class="item tap" data-act="page" data-p="import"><span class="ic">${ic('import')}</span><span class="main"><b>Импорт выписки</b><span class="t-xs">CSV, XLSX, PDF</span></span>${ic('chev')}</button></div>
   <div class="t-label" style="margin:16px 0 8px">Резервная копия</div><div class="panel tight">
-   <button class="item tap" data-act="export"><span class="ic">${ic('import')}</span><span class="main"><b>Сохранить копию</b><span class="t-xs">Файл .json — сохраните в «Файлы» или iCloud</span></span></button>
+   <button class="item tap" data-act="export"><span class="ic">${ic('import')}</span><span class="main"><b>Сохранить копию</b><span class="t-xs">Файл .json с папками и фото — сохраните в «Файлы» или iCloud</span></span></button>
    <button class="item tap" data-act="restore"><span class="ic">${ic('undo')}</span><span class="main"><b>Восстановить из копии</b><span class="t-xs">Текущие данные будут заменены</span></span></button></div>
   <div id="natSet"></div>
   ${notice(NAT.on?'Все данные хранятся только на этом телефоне, внутри приложения. Если удалить приложение — они пропадут. Регулярно сохраняйте копию.':'Все данные хранятся только на этом телефоне, в памяти браузера. Если очистить данные Safari — они пропадут. Регулярно сохраняйте копию.','','lock')}
@@ -1571,14 +1580,14 @@ function settings(){const fx=fxMissing();
 function pickBase(){const L=['RUB','USD','EUR','CNY','KZT','GBP','USDT','BTC'];
   openSheet('Основная валюта',`<p class="t-sm" style="margin-bottom:12px">Капитал, итоги и аналитика будут показаны в этой валюте. Исходные суммы операций не меняются.</p><div class="panel tight">${L.map(c=>`<button class="item tap" data-act="setBase" data-c="${c}"><span class="main"><b>${c}</b><span class="t-xs">${esc(curName(c))}</span></span>${c===B()?ic('check'):''}</button>`).join('')}</div>`)}
 async function wipe(){if(!await ask({title:'Удалить все данные?',text:'Счета, операции, цели и история будут удалены с этого телефона. Отменить нельзя. Сначала сохраните копию.',ok:'Удалить всё',danger:true}))return;
-  const th=S.theme;S=blank();S.theme=th;try{indexedDB.deleteDatabase('ayra-docs')}catch(e){}UI.pages=[];UI.tab='home';save();closeSheet();render();toast('Данные удалены')}
-async function exportData(){const txt=JSON.stringify(S,null,1);const name='ayra-копия-'+today()+'.json';if(NAT.on&&await NAT.share(name,txt))return;const blob=new Blob([txt],{type:'application/json'});const file=new File([blob],name,{type:'application/json'});
+  const th=S.theme;S=blank();S.theme=th;try{indexedDB.deleteDatabase('ayra-docs')}catch(e){}UI.pages=[];UI.tab='main';save();closeSheet();render();toast('Данные удалены')}
+async function exportData(){let blobs={};try{blobs=await idb.all()}catch(e){}const txt=Object.keys(blobs).length?JSON.stringify(Object.assign({},S,{blobs})):JSON.stringify(S,null,1);const name='ayra-копия-'+today()+'.json';if(NAT.on&&await NAT.share(name,txt))return;const blob=new Blob([txt],{type:'application/json'});const file=new File([blob],name,{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).catch(()=>{})}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}}
 $('#bkfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=async()=>{let o;try{o=JSON.parse(r.result)}catch(x){toast('Это не файл копии ayra');return}
-  let s=null;if(o&&(o.v===3||o.v===4))s=norm(upgrade(o));else if(o&&(o.banks||o.crypto||o.debts))s=norm(migrateV2(o));if(!s){toast('Это не файл копии ayra');return}
+  const blobs=o&&o.blobs;if(blobs)delete o.blobs;let s=null;if(o&&(o.v===3||o.v===4))s=norm(upgrade(o));else if(o&&(o.banks||o.crypto||o.debts))s=norm(migrateV2(o));if(!s){toast('Это не файл копии ayra');return}
   if(!await ask({title:'Восстановить копию?',text:'Текущие данные на телефоне будут заменены данными из файла.',ok:'Восстановить'}))return;
-  S=s;S.demo=false;UI.pages=[];applyTheme();save();closeSheet();render();toast('Копия восстановлена')};r.readAsText(f)};
+  if(blobs)for(const k in blobs){try{await idb.set(k,blobs[k])}catch(e){}}S=s;S.demo=false;UI.pages=[];applyTheme();save();closeSheet();render();toast('Копия восстановлена')};r.readAsText(f)};
 
 /* --- курсы: текущие, исторические, ручные --- */
 async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
@@ -1620,9 +1629,9 @@ function editHist(c,d){const n=!d;form(n?'Курс '+c+' на дату':'Кур�
   v=>{if(!(v.r>0)||!v.d){toast('Укажите дату и курс');return false}(S.rh[v.d]=S.rh[v.d]||{})[c]=v.r;setTimeout(()=>resolveFx(true),50)},{note:'Операции в этой валюте с этой датой, у которых не было курса, получат его автоматически.'})}
 
 /* ================= НАВИГАЦИЯ, ДЕЙСТВИЯ, ЗАПУСК ================= */
-const TABS=['home','acc','tx','pay','goals'];
-const TABL={home:['capital','Капитал'],acc:['accounts','Счета'],tx:['tx','Траты'],pay:['pay','Платежи'],goals:['goals','Цели']};
-const UI0={tab:'home',pages:[],per:'1m',af:'all',card:0,atf:'all',ts:'ops',tt:'all',tp:'m',tacc:'',tcat:'',tq:'',tlim:60,am:null,pt:'cal',pm:null,psel:null,fxc:null};
+const TABS=['main','home','acc','tx','pay','goals'];
+const TABL={main:['house','Главная'],home:['capital','Капитал'],acc:['accounts','Счета'],tx:['tx','Траты'],pay:['pay','Платежи'],goals:['goals','Цели']};
+const UI0={tab:'main',fopen:null,pages:[],per:'1m',af:'all',card:0,atf:'all',ts:'ops',tt:'all',tp:'m',tacc:'',tcat:'',tq:'',tlim:60,am:null,pt:'cal',pm:null,psel:null,fxc:null};
 let UI={...UI0};
 try{const u=JSON.parse(sessionStorage.getItem('ayra_ui')||'null');if(u)UI=Object.assign({...UI0},u)}catch(e){}
 function persistUI(){try{sessionStorage.setItem('ayra_ui',JSON.stringify(UI))}catch(e){}}
@@ -1647,19 +1656,20 @@ function navSync(){if(!NAV.built)navBuild();const n=$('#nav');const vert=navVert
 let lastView='';
 function render(){const pg=UI.pages[UI.pages.length-1];let h;
   if(S.budget&&Object.keys(S.budget).length&&!S.budget[monthKey()])budgetOf(monthKey());
-  try{if(pg){h=pg.p==='acc'?pAcc(pg.id):pg.p==='inv'?pInv(pg.id):pg.p==='portfolio'?pPortfolio():pg.p==='goal'?pGoal(pg.id):pg.p==='import'?pImport():pg.p==='fx'?pFx():'';if(!h){UI.pages.pop();return render()}}
-    else h=UI.tab==='acc'?vAcc():UI.tab==='tx'?vTx():UI.tab==='pay'?vPay():UI.tab==='goals'?vGoals():vHome()}
+  try{if(pg){h=pg.p==='acc'?pAcc(pg.id):pg.p==='inv'?pInv(pg.id):pg.p==='portfolio'?pPortfolio():pg.p==='goal'?pGoal(pg.id):pg.p==='import'?pImport():pg.p==='fx'?pFx():pg.p==='folder'?pFolder(pg.id):'';if(!h){UI.pages.pop();return render()}}
+    else h=UI.tab==='main'?vMain():UI.tab==='acc'?vAcc():UI.tab==='tx'?vTx():UI.tab==='pay'?vPay():UI.tab==='goals'?vGoals():vHome()}
   catch(e){console.error(e);h=`${topbar()}${notice('Не удалось показать экран: '+esc(e.message)+'. Данные не повреждены — перейдите в другой раздел.','neg')}`}
   const v=$('#view');v.innerHTML=h+'<div style="height:12px"></div>';navSync();
   const key=UI.tab+'/'+(pg?pg.p+pg.id:'')+'/'+(UI.ts||'')+(UI.pt||'');if(key!==lastView){window.scrollTo(0,0);lastView=key}
-  mountStack();mountCharts(x=>money(x,B(),{d:CRYPTO[B()]?4:0}));if(UI.tab==='tx'&&!pg)mountTx();if(pg&&pg.p==='import')mountImport();fillThumbs();persistUI()}
+  mountStack();mountCharts(x=>money(x,B(),{d:CRYPTO[B()]?4:0}));if(UI.tab==='tx'&&!pg)mountTx();if(pg&&pg.p==='import')mountImport();if(UI.tab==='main'&&!pg)mountMain();fillThumbs();persistUI()}
 function go(kind,d){if(kind==='page'){closeSheet();const top=UI.pages[UI.pages.length-1];if(!top||top.p!==d.p||top.id!==d.id)UI.pages.push({p:d.p,id:d.id||''});render()}}
 const ACT={
   close:()=>closeSheet(),settings:()=>settings(),
+  fold:d=>foldToggle(d.f),fadd:d=>fileAdd(d.f),fview:d=>fileView(d.id),editMe:()=>meForm(),
   back:()=>{UI.pages.pop();if(!UI.pages.length&&IMP&&IMP.step===4)IMP=null;render()},
   page:d=>go('page',d),
   tab:d=>{const same=UI.tab===d.t;UI.tab=d.t;UI.pages=[];if(same)window.scrollTo({top:0,behavior:RM.matches?'auto':'smooth'});render()},
-  go:d=>{const[t,s]=d.to.split(':');UI.tab=t==='acc'?'acc':t==='tx'?'tx':t==='pay'?'pay':t==='goals'?'goals':'home';UI.pages=[];if(t==='tx'&&s)UI.ts=s;if(t==='pay'&&s)UI.pt=s;render()},
+  go:d=>{const[t,s]=d.to.split(':');UI.tab=t==='main'?'main':t==='acc'?'acc':t==='tx'?'tx':t==='pay'?'pay':t==='goals'?'goals':'home';UI.pages=[];if(t==='tx'&&s)UI.ts=s;if(t==='pay'&&s)UI.pt=s;render()},
   per:d=>{UI.per=d.p;render()},pickBase:()=>pickBase(),setBase:d=>{S.base=d.c;save();closeSheet();render()},howNet:()=>howNet(),
   clearDemo:async()=>{if(!await ask({title:'Начать с чистого листа?',text:'Демонстрационные данные будут удалены.',ok:'Начать'}))return;const th=S.theme;S=blank();S.theme=th;UI={...UI0};save();render();toast('Добавьте первый счёт')},
   okMig:()=>{delete S.migrated;save();render()},refresh:()=>refresh(),
@@ -1693,6 +1703,7 @@ const ACT={
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.closest('#dlg'))return;const f=ACT[b.dataset.act];if(!f)return;e.preventDefault();
   if(b.dataset.act==='page'&&b.closest('#sheet'))closeSheet();try{f(b.dataset,b)}catch(err){console.error(err);toast('Ошибка: '+err.message)}});
+$('#fdfile').onchange=e=>{const f=e.target.files[0];e.target.value='';fileGot(f)};
 $('#docfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)scanFile(f)};
 
 /* свайп между разделами (пружины, инерция, резинка). На внутренних страницах выключен. */
@@ -1757,6 +1768,9 @@ const NAT=(()=>{const C=window.Capacitor;const on=!!(C&&C.isNativePlatform&&C.is
   async function share(name,text){if(!on||!P.Filesystem||!P.Share)return false;
     return safe(async()=>{const w=await P.Filesystem.writeFile({path:name,data:text,directory:'CACHE',encoding:'utf8'});await P.Share.share({title:name,url:w.uri,dialogTitle:'Сохранить копию'});return true},false)}
 
+  /* файл из папки (data:URL) → «Поделиться» */
+  async function shareData(name,dataUrl){if(!on||!P.Filesystem||!P.Share)return false;
+    return safe(async()=>{const w=await P.Filesystem.writeFile({path:name,data:dataUrl.split(',')[1],directory:'CACHE'});await P.Share.share({title:name,url:w.uri,dialogTitle:name});return true},false)}
   /* настройки */
   async function settingsBlock(){if(!on)return'';const k=await bioKind();
     return`<div class="t-label" style="margin:16px 0 8px">Приложение</div><div class="panel tight">
@@ -1780,11 +1794,246 @@ const NAT=(()=>{const C=window.Capacitor;const on=!!(C&&C.isNativePlatform&&C.is
       if($('#dlg').classList.contains('on')){const n=$('#dlg [data-r="0"]');if(n)n.click();return}
       if($('#sheet').classList.contains('on')){closeSheet();return}
       if(UI.pages.length){ACT.back();return}
-      if(UI.tab!=='home'){ACT.tab({t:'home'});return}
+      if(UI.tab!==TABS[0]){ACT.tab({t:TABS[0]});return}
       P.App.minimizeApp?safe(()=>P.App.minimizeApp()):safe(()=>P.App.exitApp())});
     document.addEventListener('click',e=>{if(e.target.closest('#nav button,.seg button,.act,.chips button,[data-act="pay"]'))tap()},true);
     replan()}
-  return{on,android,tap,ok,bar,share,replan,settingsBlock,mountSettings,boot}})();
+  return{on,android,tap,ok,bar,share,shareData,replan,settingsBlock,mountSettings,boot}})();
+
+/* ================= ГЛАВНАЯ: ЛИЧНАЯ ИНФОРМАЦИЯ И СТЕКЛЯННЫЕ ПАПКИ =================
+   Папки: задняя стенка с узором (рисуется в браузере), файлы, матовая стеклянная крышка.
+   Нажмите на папку — крышка откидывается, файлы веером поднимаются. «+» — добавить файл.
+   Сами файлы (фото и PDF) лежат только на этом телефоне, в IndexedDB. */
+
+/* --- генератор узора (жидкий мрамор / длинная выдержка) --- */
+const GF_ART={
+  docs:{style:'marble',colors:['#151514','#34332f','#77766f','#c9c7bf','#f3f2ec','#a9a79f','#4e4d48'],scale:.7,warp:3.2,angle:-.5,gloss:.45,veins:.35},
+  pay:{style:'streak',colors:['#eef1ea','#b9cdbd','#3f7a58','#173326','#21402e','#8fb39b','#f2f4ee'],scale:.7,warp:1.5,angle:-.6,gloss:.2,veins:0},
+  util:{style:'marble',colors:['#16120a','#43331a','#93702a','#d6b878','#f7efdd','#b78c48','#5c4520'],scale:.72,warp:3.4,angle:.8,gloss:.45,veins:.4}};
+function gfRng(seed){let a=seed>>>0;return()=>{a=(a+0x6d2b79f5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+function gfHex(h){h=h.replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');const n=parseInt(h,16)||0x808080;return[(n>>16)&255,(n>>8)&255,n&255]}
+function gfFbm(seed){const r=gfRng(seed),perm=new Uint8Array(512),grad=new Float32Array(512),p=[];for(let i=0;i<256;i++)p.push(i);
+  for(let i=255;i>0;i--){const j=Math.floor(r()*(i+1));[p[i],p[j]]=[p[j],p[i]]}for(let i=0;i<512;i++)perm[i]=p[i&255];
+  for(let i=0;i<256;i++){const a=r()*Math.PI*2;grad[i*2]=Math.cos(a);grad[i*2+1]=Math.sin(a)}
+  const noise=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,X=xi&255,Y=yi&255;
+    const h00=perm[X+perm[Y]]*2,h10=perm[X+1+perm[Y]]*2,h01=perm[X+perm[Y+1]]*2,h11=perm[X+1+perm[Y+1]]*2;
+    const d00=grad[h00]*xf+grad[h00+1]*yf,d10=grad[h10]*(xf-1)+grad[h10+1]*yf,d01=grad[h01]*xf+grad[h01+1]*(yf-1),d11=grad[h11]*(xf-1)+grad[h11+1]*(yf-1);
+    const u=xf*xf*xf*(xf*(xf*6-15)+10),v=yf*yf*yf*(yf*(yf*6-15)+10);return d00+u*(d10-d00)+v*(d01-d00+u*(d11-d01-d10+d00))};
+  return(x,y,o)=>{let s=0,a=.5;for(let i=0;i<o;i++){s+=a*noise(x,y);const nx=1.6*x+1.2*y+7.1;y=-1.2*x+1.6*y+3.3;x=nx;a*=.5}return s}}
+function gfArtJob(w,h,R,seed){const stops=R.colors.map((c,i)=>({t:i/(R.colors.length-1),c:gfHex(c)}));const scale=R.scale||.7,warp=R.warp||3,gloss=R.gloss||.4,veins=R.veins||0,streak=R.style==='streak';
+  const fbm=gfFbm(seed*977+13),r=gfRng(seed+1),ox=r()*50,oy=r()*50,ang=(R.angle||0)+(r()-.5)*.5,ca=Math.cos(ang),sa=Math.sin(ang),m=Math.min(w,h);
+  const gw=Math.ceil(w/2)+3,gh=Math.ceil(h/2)+3,G=new Float32Array(gw*gh),GQ=new Float32Array(gw*gh),F=new Float32Array(w*h),Q=new Float32Array(w*h),px=new Uint8ClampedArray(w*h*4);let row=0;
+  const field=gy=>{for(let gx=0;gx<gw;gx++){const u=((gx-1)*2-w/2)/m,v=((gy-1)*2-h/2)/m;let X=(u*ca-v*sa)*scale,Y=(u*sa+v*ca)*scale;if(streak){X*=.14;Y*=2.2}X+=ox;Y+=oy;
+    const qx=fbm(X,Y,3),qy=fbm(X+5.2,Y+1.3,3),rx=fbm(X+warp*qx+1.7,Y+warp*qy+9.2,3),ry=fbm(X+warp*qx+8.3,Y+warp*qy+2.8,3);G[gy*gw+gx]=fbm(X+warp*rx,Y+warp*ry,4);GQ[gy*gw+gx]=Math.sqrt(qx*qx+qy*qy)}};
+  const up=()=>{const cr=(a,b,c,d)=>(-a+9*b+9*c-d)/16,T=new Float32Array(w*gh);
+    for(let gy=0;gy<gh;gy++){const rr=gy*gw;for(let x=0;x<w;x++){const c=(x>>1)+1;T[gy*w+x]=x&1?cr(G[rr+c-1],G[rr+c],G[rr+c+1],G[rr+c+2]):G[rr+c]}}
+    for(let y=0;y<h;y++){const c=(y>>1)+1;for(let x=0;x<w;x++){F[y*w+x]=y&1?cr(T[(c-1)*w+x],T[c*w+x],T[(c+1)*w+x],T[(c+2)*w+x]):T[c*w+x];const gx=(x>>1)+1;Q[y*w+x]=GQ[c*gw+gx]}}};
+  const color=()=>{const sm=[],st=Math.max(1,Math.floor(F.length/4096));for(let i=0;i<F.length;i+=st)sm.push(F[i]);sm.sort((a,b)=>a-b);
+    const lo=sm[Math.floor(sm.length*.02)],hi=sm[Math.floor(sm.length*.98)],k=1/(hi-lo||1),lx=-.55,ly=-.65,lz=.52,sl=k*m*.012;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;let t=(F[i]-lo)*k;t=t<0?0:t>1?1:t;let j=1;while(j<stops.length-1&&stops[j].t<t)j++;const a=stops[j-1],b=stops[j];
+      let f=(t-a.t)/(b.t-a.t||1);f=f<0?0:f>1?1:f;f=f*f*(3-2*f);const gx=(F[x<w-1?i+1:i]-F[x>0?i-1:i])*sl,gy=(F[y<h-1?i+w:i]-F[y>0?i-w:i])*sl;
+      const nd=(-gx*lx-gy*ly+lz)/Math.sqrt(gx*gx+gy*gy+1),spec=Math.pow(nd>0?nd:0,24)*gloss*255,silk=1+.035*Math.sin(t*150+Q[i]*24),vein=veins*Math.max(0,1-Math.abs(Q[i]-.42)*14)*.6,lit=(.82+.28*nd)*silk*(1-vein);
+      for(let c=0;c<3;c++)px[i*4+c]=(a.c[c]+(b.c[c]-a.c[c])*f)*lit+spec;px[i*4+3]=255}};
+  return{w,h,px,step(n){if(row>=gh)return true;const e=Math.min(gh,row+n);while(row<e)field(row++);if(row<gh)return false;up();color();return true}}}
+const GF_CACHE={};
+function gfArt(id){if(GF_CACHE[id])return GF_CACHE[id];
+  return GF_CACHE[id]=new Promise(done=>{const job=gfArtJob(300,244,GF_ART[id],{docs:3,pay:7,util:11}[id]||3);
+    const tick=()=>{const t=performance.now()+7;while(performance.now()<t)if(job.step(4)){const c=document.createElement('canvas');c.width=job.w;c.height=job.h;
+        c.getContext('2d').putImageData(new ImageData(job.px,job.w,job.h),0,0);let u='';try{u=c.toDataURL('image/jpeg',.9)}catch(e){}done(u);return}
+      requestAnimationFrame(tick)};requestAnimationFrame(tick)})}
+
+/* --- папки --- */
+const FOLDERS=[['docs','Документы','Паспорт, СНИЛС, полисы, договоры'],['pay','Расчётные листы','Зарплата по месяцам'],['util','Квитанции ЖКХ','Счета за квартиру']];
+const fname=id=>(FOLDERS.find(f=>f[0]===id)||[])[1]||'Папка';
+const GF_W=340,GF_H=272,GF_HEAD=54,GF_FT=74,GF_FH=GF_H-GF_FT;
+const GF_BACK='M0 56A22 22 0 0 1 22 34L146 34C170 34 172 0 198 0L318 0A22 22 0 0 1 340 22L340 250A22 22 0 0 1 318 272L22 272A22 22 0 0 1 0 250Z';
+const GF_FRONT=`M0 22A22 22 0 0 1 22 0L118 0C144 0 146 32 172 32L318 32A22 22 0 0 1 340 54L340 ${GF_FH-22}A22 22 0 0 1 318 ${GF_FH}L22 ${GF_FH}A22 22 0 0 1 0 ${GF_FH-22}Z`;
+let GF_IN=false;
+const folderFiles=id=>(S.files||[]).filter(f=>f.folder===id).sort((a,b)=>(a.d||'')<(b.d||'')?-1:(a.d||'')>(b.d||'')?1:(a.at||0)-(b.at||0));
+const fileMeta=f=>[f.d?dShort(f.d):'',num(f.amt)?money(f.amt,'RUB',{d:0}):'',f.size?fsize(f.size):''].filter(Boolean).join(' · ');
+const fsize=b=>b>1048576?(b/1048576).toFixed(1).replace('.',',')+' МБ':Math.max(1,Math.round(b/1024))+' КБ';
+const isImg=f=>/^image\//.test(f.type||'');
+function folderHtml(id,w){const k=w/GF_W,L=folderFiles(id),vis=L.slice(-4),n=L.length,open=UI.fopen===id;
+  const tone=document.documentElement.dataset.theme==='dark'?'dark':'light';
+  const sheets=vis.map((f,v)=>{const slot=vis.length<=1?0:v/(vis.length-1)*2-1,depth=vis.length-1-v,j=gfRng([...f.id].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7));
+    return`<button type="button" class="gf-sheet${isImg(f)?' gf-sheet--art':''}" data-act="fview" data-id="${f.id}" style="--gf-slot:${slot};--gf-depth:${depth};--gf-jx:${((j()-.5)*10).toFixed(1)}px;--gf-jr:${((j()-.5)*3.2).toFixed(2)}deg;z-index:${v+1}">
+      ${isImg(f)?`<img class="gf-sheet-art" data-img="t:${f.id}" alt="">`:`<span class="gf-lines" aria-hidden="true"><i style="width:86%"></i><i style="width:92%"></i><i style="width:64%"></i><i style="width:88%"></i><i style="width:42%"></i></span>`}
+      <span class="gf-sheet-head"><span class="gf-sheet-name">${esc(f.name)}</span><span class="gf-sheet-meta">${f.type==='application/pdf'?'PDF':isImg(f)?'ФОТО':'ФАЙЛ'}</span></span></button>`}).join('');
+  return`<div class="gf-root" data-fid="${id}" data-tone="${tone}"${open?' data-open':''}${GF_IN?' data-entered':''} style="width:${w}px;height:${Math.round((GF_H+GF_HEAD)*k)}px">
+  <div class="gf-stage" style="transform:translateY(${(GF_HEAD*k).toFixed(1)}px) scale(${k.toFixed(4)})"><div class="gf-tilt" data-act="fold" data-f="${id}">
+   <div class="gf-shadow" aria-hidden="true"></div>
+   <div class="gf-back" style="clip-path:path('${GF_BACK}')" aria-hidden="true"><img class="gf-art" data-art="${id}" alt="" width="364" height="296"><div class="gf-back-sheen"></div></div>
+   <svg class="gf-rim gf-back-rim" viewBox="0 0 340 272" aria-hidden="true"><path d="${GF_BACK}"/></svg>
+   <div class="gf-front" style="clip-path:path('${GF_FRONT}')"><div class="gf-tint"></div><div class="gf-spec"></div>
+    <svg class="gf-rim gf-front-rim" viewBox="0 0 340 ${GF_FH}" aria-hidden="true"><defs><linearGradient id="gfr-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient></defs><path d="${GF_FRONT}" stroke="url(#gfr-${id})"/></svg>
+    <button type="button" class="gf-hit" data-act="fold" data-f="${id}" aria-expanded="${open}" aria-label="${open?'Закрыть':'Открыть'} папку ${esc(fname(id))}, файлов: ${n}"></button>
+    <div class="gf-label"><span class="gf-title">${esc(fname(id))}</span><span class="gf-meta">${n} ${plural(n,'файл','файла','файлов')}</span></div></div>
+   <div class="gf-files">${sheets}</div>
+   <button type="button" class="gf-key gf-key--add" data-act="fadd" data-f="${id}" aria-label="Добавить файл в папку ${esc(fname(id))}"><svg class="gf-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v15M4.5 12h15"/></svg></button>
+  </div></div></div>`}
+function foldLink(){const id=UI.fopen;if(!id)return'';const n=folderFiles(id).length;
+  return`<button class="lnk" data-act="page" data-p="folder" data-id="${id}">${n?`Все файлы в папке «${esc(fname(id))}» · ${n}`:`Открыть папку «${esc(fname(id))}»`}${ic('chev')}</button>`}
+
+/* --- экран «Главная» --- */
+function age(b){if(!b)return null;const d=pDate(b),n=new Date();let a=n.getFullYear()-d.getFullYear();if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))a--;return a>=0&&a<130?a:null}
+function vMain(){const me=S.me||{};const h=new Date().getHours();const hi=h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер';
+  const first=String(me.name||'').trim().split(/\s+/)[0];const ini=String(me.name||'').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+  const a=age(me.birth);const sub=[me.city,a!=null?a+' '+plural(a,'год','года','лет'):''].filter(Boolean).join(' · ');
+  const rows=[['Дата рождения',me.birth?dHuman(me.birth):''],['Телефон',me.phone],['Почта',me.email],['Работа',me.job]].filter(r=>r[1]);
+  const T=totals();const next=schedule(today(),addDays(today(),45)).filter(x=>!x.paid&&x.dir==='out')[0];
+  const w=Math.round(Math.min(310,Math.max(250,innerWidth*.76)));
+  return`${topbar()}${titleRow(esc(hi+(first?', '+first:'')))}
+  <section class="panel me"><div class="me-row"><span class="ava">${ini||ic('user')}</span><div class="me-n"><b class="t-h3 ell">${esc(me.name||'Ваше имя')}</b><span class="t-sm ell">${esc(sub||'Личная информация')}</span></div>
+   <button class="ibtn" data-act="editMe" aria-label="Изменить личную информацию">${ic('edit')}</button></div>
+   ${rows.length?rows.map(r=>`<div class="kv"><span>${r[0]}</span><b class="ell">${esc(r[1])}</b></div>`).join(''):`<p class="t-sm" style="margin-top:12px">Добавьте данные о себе. Они хранятся только на этом телефоне.</p>`}</section>
+  <div class="grid2" style="margin-bottom:6px">
+   <button class="panel tap mini" data-act="tab" data-t="home"><span class="t-label">Капитал</span><b class="num">${showB(T.net)}</b></button>
+   <button class="panel tap mini" data-act="go" data-to="pay"><span class="t-label">Ближайший платёж</span><b class="num ell">${next?money(next.amt,next.cur,{d:0}):'—'}</b><span class="t-xs ell">${next?esc(next.name)+' · '+dShort(next.d):'Нет платежей'}</span></button></div>
+  ${rule('Папки')}
+  <div class="scrollx gf-row"><div class="gf-track">${FOLDERS.map(f=>folderHtml(f[0],w)).join('')}</div></div>
+  <div id="foldLink" class="gf-link">${foldLink()}</div>
+  <p class="t-xs" style="margin-top:8px">Нажмите на папку, чтобы открыть её. «+» — добавить фото или PDF. Файлы хранятся только на этом телефоне и попадают в резервную копию.</p>`}
+function mountMain(){if(!$('.gf-row'))return;
+  document.querySelectorAll('img[data-art]').forEach(im=>gfArt(im.dataset.art).then(u=>{if(u){im.src=u;im.dataset.ready='1'}}));
+  if(!GF_IN){GF_IN=true;document.querySelectorAll('.gf-root').forEach((r,i)=>setTimeout(()=>r.setAttribute('data-entered',''),80+i*140))}
+  const op=$('.gf-root[data-open]');if(op&&op.scrollIntoView&&!op.dataset.seen){op.dataset.seen=1}}
+function foldToggle(id){const r=$(`.gf-root[data-fid="${id}"]`);if(!r)return;const was=UI.fopen===id;
+  document.querySelectorAll('.gf-root[data-open]').forEach(x=>{x.removeAttribute('data-open');const h=x.querySelector('.gf-hit');if(h)h.setAttribute('aria-expanded','false')});
+  UI.fopen=was?null:id;if(!was){r.setAttribute('data-open','');r.querySelector('.gf-hit').setAttribute('aria-expanded','true');if(typeof NAT!=='undefined')NAT.tap()}
+  const l=$('#foldLink');if(l)l.innerHTML=foldLink();persistUI()}
+
+/* --- страница папки со всеми файлами --- */
+function pFolder(id){if(!FOLDERS.find(f=>f[0]===id))return'';const L=folderFiles(id).slice().reverse();const money1=id!=='docs';
+  const yr=String(new Date().getFullYear());const sumY=sum(L.filter(f=>(f.d||'').startsWith(yr)),f=>num(f.amt));const withAmt=L.filter(f=>num(f.amt)>0);
+  return`${pageHead(esc(fname(id)),`<button class="ibtn" data-act="fadd" data-f="${id}" aria-label="Добавить файл">${ic('plus')}</button>`)}
+  ${money1&&withAmt.length?`<div class="panel tight">${id==='pay'?`<div class="kv"><span>Получено за ${yr} год</span><b class="num">${money(sumY,'RUB',{d:0})}</b></div><div class="kv"><span>В среднем за месяц</span><b class="num">${money(sum(withAmt,f=>num(f.amt))/withAmt.length,'RUB',{d:0})}</b></div>`
+    :`<div class="kv"><span>Оплачено за ${yr} год</span><b class="num">${money(sumY,'RUB',{d:0})}</b></div><div class="kv"><span>В среднем за квитанцию</span><b class="num">${money(sum(withAmt,f=>num(f.amt))/withAmt.length,'RUB',{d:0})}</b></div>`}</div>`:''}
+  ${L.length?`<div class="panel tight">${L.map(f=>`<button class="item tap" data-act="fview" data-id="${f.id}"><span class="ic fthumb">${isImg(f)?`<img data-img="t:${f.id}" alt="">`:ic('doc')}</span><span class="main"><b class="ell">${esc(f.name)}</b><span class="t-xs ell">${esc(fileMeta(f)||'—')}</span></span>${ic('chev')}</button>`).join('')}</div>`
+   :`<div class="panel">${emptyState('doc',id==='docs'?'Сфотографируйте паспорт, СНИЛС, полис или загрузите PDF — документы всегда будут под рукой.':id==='pay'?'Добавляйте расчётные листы каждый месяц — покажу, сколько вы получили за год.':'Сохраняйте квитанции ЖКХ — покажу, сколько уходит на квартиру.',`<button class="btn sm" data-act="fadd" data-f="${id}">Добавить файл</button>`)}</div>`}
+  <p class="t-xs" style="margin-top:6px">Файлы хранятся только на этом телефоне. Не пересылайте фото документов незнакомым людям.</p>`}
+
+/* --- добавление, просмотр, изменение --- */
+let FADD=null;
+function fileAdd(id){FADD=id;const i=$('#fdfile');i.value='';i.click()}
+function readURL(b){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(b)})}
+async function fileGot(file){const id=FADD;FADD=null;if(!id||!file)return;
+  const img=/^image\//.test(file.type),pdf=file.type==='application/pdf'||/\.pdf$/i.test(file.name);
+  if(!img&&!pdf){toast('Подходят только фото и PDF');return}if(file.size>25*1048576){toast('Файл больше 25 МБ — слишком большой');return}
+  toast('Обрабатываю файл…');let data,thumb='',type=pdf?'application/pdf':'image/jpeg',size=file.size;
+  try{if(img){const im=await fileToImg(file);data=toCanvas(im,2200).toDataURL('image/jpeg',.85);thumb=toCanvas(im,420).toDataURL('image/jpeg',.75);size=Math.round(data.length*.75)}else data=await readURL(file)}
+  catch(e){toast('Не удалось прочитать файл');return}
+  const base=file.name.replace(/\.[^.]+$/,'').replace(/^(IMG|image|photo|scan)[_ -]?\d*$/i,'').trim();
+  const m=new Date();const def=id==='pay'?'Расчётный лист за '+MON[m.getMonth()]:id==='util'?'Квитанция за '+MON[m.getMonth()]:'Документ';
+  fileForm({folder:id,name:base||def,d:today(),type,size,isNew:true},async f=>{f.id=uid();f.at=Date.now();
+    try{await idb.set('f:'+f.id,data);if(thumb)await idb.set('t:'+f.id,thumb)}catch(e){toast('Не хватает памяти на телефоне');return false}
+    (S.files=S.files||[]).push(f);UI.fopen=id;return true})}
+function fileForm(f,done){const n=!!f.isNew;const amtF=f.folder==='pay'?'Сумма к выплате, ₽':f.folder==='util'?'Сумма к оплате, ₽':null;
+  const fs=[F('name','Название','text',f.name,{ph:'Например, Паспорт'}),F('d',f.folder==='docs'?'Дата':'За какой месяц (любой день)','date',f.d)];if(amtF)fs.push(F('amt',amtF,'num',f.amt||''));fs.push(F('folder','Папка','select',null,{opts:FOLDERS.map(x=>`<option value="${x[0]}"${x[0]===f.folder?' selected':''}>${esc(x[1])}</option>`).join('')}),F('note','Заметка','area',f.note,{ph:'Необязательно'}));
+  form(n?'Новый файл':'Изменить файл',fs,v=>{if(!v.name){toast('Введите название');return false}
+    const o=Object.assign(n?{folder:f.folder,type:f.type,size:f.size}:f,{name:v.name,d:v.d||today(),amt:amtF?v.amt:0,folder:v.folder||f.folder,note:v.note});delete o.isNew;
+    if(n){done(o).then(ok=>{if(ok){S.demo=false;save();render();toast('Файл добавлен')}})}else toast('Сохранено')},
+   {ok:n?'Сохранить в папку':'Сохранить',del:n?null:()=>{fileDel(f)},delText:'Файл будет удалён с телефона. Отменить нельзя.'})}
+function fileDel(f){S.files=(S.files||[]).filter(x=>x.id!==f.id);idb.del('f:'+f.id).catch(()=>{});idb.del('t:'+f.id).catch(()=>{});UI.pages=UI.pages.filter(p=>!(p.p==='file'&&p.id===f.id))}
+async function fileView(fid){const f=(S.files||[]).find(x=>x.id===fid);if(!f)return;
+  openSheet(esc(f.name),`<div id="fvBody"><div class="prog"><i style="width:40%"></i></div></div>
+   <div class="panel tight" style="margin-top:12px"><div class="kv"><span>Папка</span><b>${esc(fname(f.folder))}</b></div>${f.d?`<div class="kv"><span>${f.folder==='docs'?'Дата':'Месяц'}</span><b>${f.folder==='docs'?dHuman(f.d):cap(MON[pDate(f.d).getMonth()])+' '+pDate(f.d).getFullYear()}</b></div>`:''}
+   ${num(f.amt)?`<div class="kv"><span>Сумма</span><b class="num">${money(f.amt,'RUB')}</b></div>`:''}${f.size?`<div class="kv"><span>Размер</span><b>${fsize(f.size)}</b></div>`:''}${f.note?`<div class="kv"><span>Заметка</span><b>${esc(f.note)}</b></div>`:''}</div>
+   <div class="acts" style="grid-template-columns:1fr 1fr;margin-top:4px"><button class="act" id="fvShare">${ic('import')}Сохранить</button><button class="act" id="fvEdit">${ic('edit')}Изменить</button></div>`,
+  async sh=>{sh.querySelector('#fvEdit').onclick=()=>fileForm(f);
+    let data=null;try{data=await idb.get('f:'+f.id)}catch(e){}
+    const body=sh.querySelector('#fvBody');if(!body)return;
+    if(!data){body.innerHTML=notice('Файл не найден в памяти телефона. Возможно, данные браузера были очищены.','warn');return}
+    body.innerHTML=isImg(f)?`<img class="prev" style="max-height:52vh" src="${data}" alt="${esc(f.name)}">`:`<div class="panel tight" style="text-align:center;padding:22px">${ic('doc')}<p class="t-sm" style="margin:8px 0 12px">PDF-документ</p><button class="btn sm" id="fvOpen">Открыть PDF</button></div>`;
+    const ext=isImg(f)?'.jpg':'.pdf',nm=f.name.replace(/[\\/:*?"<>|]/g,' ').trim()+ext;
+    const blob=()=>fetch(data).then(r=>r.blob());
+    const op=sh.querySelector('#fvOpen');if(op)op.onclick=async()=>{if(NAT.on){shareFile(nm,data);return}const u=URL.createObjectURL(await blob());const w=window.open(u,'_blank');if(!w)location.href=u};
+    sh.querySelector('#fvShare').onclick=()=>shareFile(nm,data)})}
+async function shareFile(nm,data){
+  if(NAT.on&&await NAT.shareData(nm,data))return;
+  const b=await fetch(data).then(r=>r.blob());const file=new File([b],nm,{type:b.type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:nm}).catch(()=>{});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nm;document.body.appendChild(a);a.click();a.remove()}
+
+/* --- личная информация --- */
+function meForm(){const m=S.me||{};
+  form('Личная информация',[F('name','Имя и фамилия','text',m.name,{ph:'Иван Петров'}),F('birth','Дата рождения','date',m.birth),F('phone','Телефон','text',m.phone,{ph:'+7 …'}),
+    F('email','Почта','text',m.email,{ph:'name@mail.ru'}),F('city','Город','text',m.city),F('job','Работа, должность','text',m.job)],
+  v=>{S.me=v},{note:'Эти данные видите только вы: они хранятся на этом телефоне и никуда не отправляются.'})}
+
+/* --- стили папок --- */
+(()=>{const st=document.createElement('style');st.textContent=`
+.me-row{display:flex;align-items:center;gap:14px}.me-n{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}.me .kv:first-of-type{margin-top:12px}
+.ava{width:52px;height:52px;border-radius:26px;flex:none;display:grid;place-items:center;background:linear-gradient(145deg,var(--ink) 0%,var(--a2) 100%);color:var(--bg);font-weight:650;font-size:18px;letter-spacing:.02em}
+.ava svg{width:24px;height:24px}
+.mini{display:flex;flex-direction:column;gap:6px;text-align:left;min-width:0}.mini b{font-size:19px;font-weight:650;letter-spacing:-.01em}
+.fthumb{overflow:hidden}.fthumb img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.gf-row{padding-top:66px;padding-bottom:22px;margin-top:-30px;scroll-snap-type:x mandatory;scrollbar-width:none}.gf-row::-webkit-scrollbar{display:none}
+.gf-track{display:flex;gap:16px;width:max-content;padding-right:18px}.gf-track>.gf-root{scroll-snap-align:center}
+.gf-link{min-height:22px;margin-top:-6px;font-size:14px;font-weight:600}.gf-link .lnk{color:var(--ink)}
+.gf-root{--gf-ease:cubic-bezier(.2,.8,.2,1);--gf-spring:cubic-bezier(.34,1.36,.5,1);--gf-hinge:0deg;--gf-lift:42px;--gf-spread:0px;--gf-fan:0deg;--gf-stack:15px;--gf-ink:#141416;--gf-ink-soft:rgba(20,20,22,.55);
+  position:relative;display:inline-block;flex:none;vertical-align:top;-webkit-tap-highlight-color:transparent;isolation:isolate}
+.gf-root[data-tone="dark"]{--gf-ink:#f5f5f7;--gf-ink-soft:rgba(245,245,247,.58)}
+@media (hover:hover){.gf-root:hover{--gf-hinge:-11deg;--gf-lift:-34px;--gf-spread:8px;--gf-fan:1.4deg;--gf-stack:10px}}
+.gf-root:focus-within{--gf-hinge:-11deg;--gf-lift:-34px;--gf-spread:8px;--gf-fan:1.4deg;--gf-stack:10px}
+.gf-root[data-open]{--gf-hinge:-24deg;--gf-lift:-96px;--gf-spread:40px;--gf-fan:5deg;--gf-stack:30px}
+.gf-stage{position:absolute;left:0;top:0;width:340px;height:272px;transform-origin:0 0}
+.gf-tilt{position:absolute;inset:0;cursor:pointer}
+.gf-shadow{position:absolute;left:18px;right:18px;bottom:-6px;height:60px;border-radius:40px;background:rgba(16,18,24,.24);filter:blur(22px);transition:opacity .9s var(--gf-ease)}
+.gf-root[data-tone="dark"] .gf-shadow{background:rgba(0,0,0,.62)}
+.gf-back{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#f3f3f1,#e3e3df)}
+.gf-root[data-tone="dark"] .gf-back{background:linear-gradient(180deg,#2a2a2a,#121212)}
+.gf-art{position:absolute;left:-12px;top:-12px;width:364px;height:296px;max-width:none;object-fit:cover;opacity:0;filter:blur(14px) saturate(.6);transition:opacity 1.2s var(--gf-ease),filter 1.2s var(--gf-ease)}
+.gf-art[data-ready]{opacity:1;filter:none}
+.gf-back-sheen{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 22%),radial-gradient(120% 80% at 80% 0%,rgba(255,255,255,.16),rgba(255,255,255,0) 60%)}
+.gf-rim{position:absolute;left:0;top:0;max-width:none;overflow:visible;pointer-events:none;fill:none}
+.gf-back-rim{width:340px;height:272px}.gf-back-rim path{stroke:rgba(255,255,255,.45);stroke-width:1}.gf-root[data-tone="dark"] .gf-back-rim path{stroke:rgba(255,255,255,.16)}
+.gf-files{position:absolute;inset:0;z-index:5;pointer-events:none;clip-path:inset(-400px -400px 10px -400px)}
+.gf-sheet{all:unset;box-sizing:border-box;position:absolute;left:34px;top:96px;width:272px;height:184px;border-radius:16px;overflow:hidden;cursor:pointer;pointer-events:none;
+  background:linear-gradient(180deg,#fff,#f2f2f0);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 .5px rgba(0,0,0,.1),0 10px 26px -8px rgba(10,12,20,.28);transform-origin:50% 100%;
+  transform:translate(calc(var(--gf-jx) + var(--gf-slot) * var(--gf-spread)),calc(var(--gf-lift) + var(--gf-depth) * var(--gf-stack) * -1)) rotate(calc(var(--gf-jr) + var(--gf-slot) * var(--gf-fan)));
+  transition:transform .75s var(--gf-spring) calc(var(--gf-depth) * 40ms),box-shadow .4s var(--gf-ease),translate .9s var(--gf-ease),opacity .9s var(--gf-ease)}
+.gf-root[data-open] .gf-sheet{pointer-events:auto}
+.gf-root[data-tone="dark"] .gf-sheet{background:linear-gradient(180deg,#2c2c2c,#1c1c1c);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 .5px rgba(255,255,255,.08),0 12px 28px -8px rgba(0,0,0,.7)}
+.gf-sheet--art{background:#1a1a1a}
+.gf-root[data-open] .gf-sheet:active{transform:translate(calc(var(--gf-jx) + var(--gf-slot) * var(--gf-spread)),calc(var(--gf-lift) + var(--gf-depth) * var(--gf-stack) * -1 - 14px)) rotate(calc(var(--gf-slot) * var(--gf-fan) * .6));transition-delay:0s}
+.gf-sheet:focus-visible{outline:2px solid #4c8dff;outline-offset:2px}
+.gf-sheet-art{position:absolute;left:0;top:0;width:272px;height:184px;max-width:none;object-fit:cover}
+.gf-sheet--art::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(0,0,0,.42),rgba(0,0,0,0) 34%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);pointer-events:none}
+.gf-sheet-head{position:absolute;left:14px;right:14px;top:11px;z-index:1;display:flex;align-items:baseline;justify-content:space-between;gap:10px;white-space:nowrap}
+.gf-sheet-name{overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:600;color:#18181b}
+.gf-sheet-meta{flex:none;font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:10px;letter-spacing:.04em;color:rgba(24,24,27,.5)}
+.gf-root[data-tone="dark"] .gf-sheet-name,.gf-sheet--art .gf-sheet-name{color:#fafafa}
+.gf-root[data-tone="dark"] .gf-sheet-meta,.gf-sheet--art .gf-sheet-meta{color:rgba(250,250,250,.66)}
+.gf-lines{position:absolute;left:14px;right:14px;top:40px;display:flex;flex-direction:column;gap:9px}
+.gf-lines i{display:block;height:5px;border-radius:3px;background:rgba(24,24,27,.08)}.gf-lines i:first-child{height:9px;margin-bottom:4px;background:rgba(24,24,27,.14)}
+.gf-root[data-tone="dark"] .gf-lines i{background:rgba(255,255,255,.08)}.gf-root[data-tone="dark"] .gf-lines i:first-child{background:rgba(255,255,255,.16)}
+.gf-front{position:absolute;left:0;top:74px;width:340px;height:198px;z-index:10;-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);
+  transform-origin:50% 100%;transform:perspective(760px) rotateX(var(--gf-hinge));transition:transform .8s var(--gf-spring),translate 1s var(--gf-ease),opacity 1s var(--gf-ease)}
+.gf-tint{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.5) 42%,rgba(250,250,247,.93))}
+.gf-root[data-tone="dark"] .gf-tint{background:linear-gradient(180deg,rgba(18,18,18,.18),rgba(14,14,14,.62) 46%,rgba(10,10,10,.94))}
+.gf-spec{position:absolute;inset:0;pointer-events:none;background:radial-gradient(260px 200px at 50% 30%,rgba(255,255,255,.5),rgba(255,255,255,0) 70%);mix-blend-mode:soft-light;opacity:.9}
+.gf-root[data-tone="dark"] .gf-spec{mix-blend-mode:screen;opacity:.16}
+.gf-front-rim{width:340px;height:198px}.gf-front-rim path{stroke-width:2.4}.gf-root[data-tone="dark"] .gf-front-rim{opacity:.55}
+.gf-hit{all:unset;position:absolute;inset:0;z-index:1;cursor:pointer}
+.gf-label{position:absolute;z-index:2;left:28px;bottom:30px;display:flex;flex-direction:column;gap:5px;max-width:200px;pointer-events:none;color:var(--gf-ink)}
+.gf-title{font-size:21px;font-weight:600;line-height:1.15;letter-spacing:-.015em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gf-meta{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:13px;letter-spacing:.03em;color:var(--gf-ink-soft);white-space:nowrap}
+.gf-key{all:unset;box-sizing:border-box;position:absolute;right:22px;bottom:22px;z-index:12;width:62px;height:62px;border-radius:19px;display:grid;place-items:center;cursor:pointer;color:#fff;
+  background:radial-gradient(120% 90% at 50% 0%,#3a3a3a 0%,#141414 55%,#060606 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -3px 8px rgba(0,0,0,.7),0 0 0 1px rgba(0,0,0,.75),0 14px 22px -8px rgba(0,0,0,.55);
+  transition:transform .35s var(--gf-spring),opacity .6s var(--gf-ease) .7s,scale .7s var(--gf-spring) .7s}
+.gf-key:active{transform:scale(.93);transition-duration:.12s}
+.gf-root[data-tone="dark"] .gf-key{color:#111;background:radial-gradient(120% 90% at 50% 0%,#fff 0%,#ececec 55%,#d2d2d2 100%);box-shadow:inset 0 1px 0 #fff,inset 0 -3px 8px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.4),0 14px 22px -8px rgba(0,0,0,.7)}
+.gf-glyph{display:block;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+.gf-root:not([data-entered]) .gf-back,.gf-root:not([data-entered]) .gf-back-rim{translate:0 22px;opacity:0}
+.gf-root:not([data-entered]) .gf-sheet{translate:0 -120px;opacity:0}
+.gf-root:not([data-entered]) .gf-front{translate:0 46px;opacity:0}
+.gf-root:not([data-entered]) .gf-key{opacity:0;scale:.6}
+.gf-root:not([data-entered]) .gf-shadow{opacity:0}
+.gf-back,.gf-back-rim{transition:translate 1s var(--gf-ease),opacity .9s var(--gf-ease)}
+.gf-root[data-entered] .gf-sheet{transition-delay:calc(var(--gf-depth) * 40ms),0s,calc(.18s + var(--gf-depth) * 90ms),calc(.18s + var(--gf-depth) * 90ms)}
+.gf-root[data-entered] .gf-front{transition-delay:0s,.42s,.42s}
+@media (prefers-reduced-motion:reduce){.gf-root *,.gf-root *::before,.gf-root *::after{transition-duration:0s!important;transition-delay:0s!important;animation:none!important}}
+`;document.head.appendChild(st)})();
 
 /* запуск */
 S=load();if(!TABS.includes(UI.tab))UI.tab='home';if(S.demo&&!S.pays.length)schedule(addDays(today(),-45),addDays(today(),-1)).forEach(x=>S.pays.push({id:uid(),ref:x.ref,due:x.d,d:x.d,amt:x.amt,cur:x.cur,name:x.name,demo:1}));UI.pages=(UI.pages||[]).filter(p=>p.p!=='import');applyTheme();save();render();NAT.boot();
