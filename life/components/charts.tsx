@@ -38,7 +38,7 @@ function Tip({
   if (!active || !payload?.length) return null;
   const p = payload[0].payload;
   return (
-    <div className="rounded-xl border border-white/10 bg-black/85 px-3 py-2 text-[12px] shadow-xl backdrop-blur">
+    <div className="rounded-md border border-white/10 bg-black/85 px-3 py-2 text-[12px] shadow-xl backdrop-blur">
       <p className="text-muted-foreground">{p?.hint ?? p?.label}</p>
       {payload.map((it, i) =>
         it.value == null ? null : (
@@ -201,7 +201,7 @@ export function Donut({
             <Tooltip
               content={({ active, payload }) =>
                 active && payload?.length ? (
-                  <div className="rounded-xl border border-white/10 bg-black/85 px-3 py-2 text-[12px]">
+                  <div className="rounded-md border border-white/10 bg-black/85 px-3 py-2 text-[12px]">
                     <p className="text-muted-foreground">{payload[0].name}</p>
                     <p className="num font-medium">
                       {fmtNum(Number(payload[0].value))} {unit}

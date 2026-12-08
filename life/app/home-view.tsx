@@ -39,7 +39,7 @@ export function HomeView() {
               </p>
               <p className="text-[22px] font-semibold tracking-tight">{greeting()}</p>
             </div>
-            <div className="absolute inset-x-0 bottom-4 top-16">
+            <div className="absolute inset-x-0 bottom-4 top-16" data-no-swipe>
               <FluidType lines={["ayra"]} className="font-bold tracking-[-0.04em]" outline="rgba(255,255,255,0.28)" />
             </div>
           </div>

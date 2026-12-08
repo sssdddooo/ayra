@@ -82,7 +82,7 @@ export function HealthView() {
 }
 
 function Empty({ text }: { text: string }) {
-  return <p className="rounded-2xl bg-secondary/60 p-4 text-center text-[13px] text-muted-foreground">{text}</p>;
+  return <p className="rounded-lg border border-dashed border-white/15 p-4 text-center text-[13px] text-muted-foreground">{text}</p>;
 }
 
 // ---------------------------------------------------------------- тело
@@ -351,7 +351,7 @@ function Measures({ s }: { s: State }) {
             const v = last[key];
             const d = v != null && prev?.[key] != null ? v - prev[key]! : null;
             return (
-              <div key={key} className="rounded-2xl bg-secondary/60 p-2.5">
+              <div key={key} className="rounded-lg border border-white/10 bg-white/[0.03] p-2.5">
                 <p className="text-[12px] text-muted-foreground">{label}</p>
                 <p className="num text-[17px] font-semibold">{v != null ? fmtNum(v, 1) : "—"}</p>
                 {d ? (
@@ -476,7 +476,7 @@ function Sleep({ s }: { s: State }) {
                   aria-pressed={quality === q}
                   onClick={() => setQuality(q)}
                   className={cn(
-                    "h-10 rounded-xl text-[13px] font-medium",
+                    "h-10 rounded-md text-[13px] font-medium",
                     quality === q ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground",
                   )}
                 >

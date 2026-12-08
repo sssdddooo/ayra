@@ -15,7 +15,7 @@ function Segmented<T extends string>({
   className?: string;
 }) {
   return (
-    <div role="tablist" className={cn("flex w-full gap-1 rounded-2xl bg-secondary p-1", className)}>
+    <div role="tablist" className={cn("flex w-full gap-1 rounded-lg border border-white/10 bg-black/40 p-1 backdrop-blur-md", className)}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -24,8 +24,8 @@ function Segmented<T extends string>({
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "h-9 flex-1 rounded-xl text-[13px] font-medium transition-colors",
-            value === o.value ? "bg-background text-foreground shadow-sm" : "text-muted-foreground",
+            "h-9 flex-1 rounded-md text-[13px] font-medium transition-colors",
+            value === o.value ? "bg-white/[0.12] text-foreground" : "text-muted-foreground",
           )}
         >
           {o.label}
