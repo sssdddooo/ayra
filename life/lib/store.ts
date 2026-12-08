@@ -1,0 +1,214 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import type { Period } from "./date";
+
+// ---------------------------------------------------------------------------
+// Типы данных приложения. Всё хранится в памяти браузера (localStorage) на
+// вашем телефоне: без регистрации и без сервера.
+
+export type Goal = {
+  id: string;
+  title: string;
+  period: Period;
+  /** Дата, с которой цель действует (начало периода). */
+  date: string;
+  deadline?: string;
+  /** Ручной прогресс 0–100, если к цели не привязаны задачи. */
+  progress: number;
+  done: boolean;
+};
+
+export type Task = {
+  id: string;
+  title: string;
+  period: Period;
+  /** Дата, к периоду которой относится задача. */
+  date: string;
+  goalId?: string;
+  done: boolean;
+  doneAt?: string;
+};
+
+export type Habit = {
+  id: string;
+  title: string;
+  period: Period;
+  /** Сколько раз за период нужно выполнить. */
+  target: number;
+  /** Даты выполнения (одна запись = один раз). */
+  log: string[];
+  /** Дата создания: до неё привычка не учитывается в статистике. */
+  createdAt?: string;
+  archived?: boolean;
+};
+
+export type Profile = {
+  sex: "m" | "f";
+  birthYear?: number;
+  height?: number; // см
+  goalWeight?: number; // кг
+  waterGoal: number; // мл
+  stepsGoal: number;
+  sleepGoal: number; // часы
+};
+
+export type WeightEntry = { date: string; kg: number };
+export type MeasureEntry = {
+  date: string;
+  neck?: number;
+  chest?: number;
+  waist?: number;
+  hips?: number;
+  arm?: number;
+  thigh?: number;
+};
+export type SleepEntry = { date: string; hours: number; quality?: number };
+
+export type Account = { id: string; name: string; start: number; video: number };
+export type TxType = "expense" | "income";
+export type Transaction = {
+  id: string;
+  type: TxType;
+  amount: number;
+  category: string;
+  accountId: string;
+  date: string;
+  note?: string;
+};
+export type Budget = { category: string; limit: number };
+
+export type State = {
+  version: 1;
+  goals: Goal[];
+  tasks: Task[];
+  habits: Habit[];
+  profile: Profile;
+  weights: WeightEntry[];
+  measures: MeasureEntry[];
+  sleep: SleepEntry[];
+  water: Record<string, number>;
+  steps: Record<string, number>;
+  accounts: Account[];
+  transactions: Transaction[];
+  budgets: Budget[];
+  currency: string;
+};
+
+export const EXPENSE_CATEGORIES = [
+  "Продукты",
+  "Кафе",
+  "Транспорт",
+  "Жильё",
+  "Связь",
+  "Здоровье",
+  "Одежда",
+  "Развлечения",
+  "Подписки",
+  "Подарки",
+  "Другое",
+];
+export const INCOME_CATEGORIES = ["Зарплата", "Подработка", "Подарки", "Кэшбэк", "Другое"];
+
+export const DEFAULT_STATE: State = {
+  version: 1,
+  goals: [],
+  tasks: [],
+  habits: [],
+  profile: { sex: "m", waterGoal: 2000, stepsGoal: 10000, sleepGoal: 8 },
+  weights: [],
+  measures: [],
+  sleep: [],
+  water: {},
+  steps: {},
+  accounts: [
+    { id: "cash", name: "Наличные", start: 0, video: 2 },
+    { id: "card", name: "Карта", start: 0, video: 0 },
+  ],
+  transactions: [],
+  budgets: [],
+  currency: "₽",
+};
+
+const KEY = "ayra-life-v1";
+let state: State = DEFAULT_STATE;
+let loaded = false;
+const listeners = new Set<() => void>();
+
+function load() {
+  if (loaded || typeof window === "undefined") return;
+  loaded = true;
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) state = { ...DEFAULT_STATE, ...JSON.parse(raw) };
+  } catch {
+    // повреждённые данные — начинаем с чистого листа, старые не трогаем
+  }
+}
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch {
+    // память переполнена или приватный режим Safari — данные останутся до перезагрузки
+  }
+}
+
+function subscribe(fn: () => void) {
+  listeners.add(fn);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === KEY && e.newValue) {
+      state = { ...DEFAULT_STATE, ...JSON.parse(e.newValue) };
+      listeners.forEach((l) => l());
+    }
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(fn);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function getSnapshot() {
+  load();
+  return state;
+}
+
+const getServerSnapshot = () => DEFAULT_STATE;
+
+/** Весь state целиком. Компонент перерисуется при любом изменении. */
+export function useAppState(): State {
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+}
+
+/** true после загрузки на устройстве — чтобы не мигали пустые экраны. */
+export function useHydrated(): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+}
+
+/** Изменить данные: передайте функцию, которая возвращает новую версию state. */
+export function update(fn: (s: State) => State) {
+  load();
+  state = fn(state);
+  save();
+  listeners.forEach((l) => l());
+}
+
+export function exportData(): string {
+  load();
+  return JSON.stringify(state, null, 2);
+}
+
+export function importData(json: string) {
+  const parsed = JSON.parse(json);
+  if (!parsed || typeof parsed !== "object" || parsed.version !== 1) throw new Error("Неверный файл");
+  update(() => ({ ...DEFAULT_STATE, ...parsed }));
+}
+
+export function resetData() {
+  update(() => DEFAULT_STATE);
+}

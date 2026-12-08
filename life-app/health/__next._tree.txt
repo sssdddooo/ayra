@@ -1,0 +1,4 @@
+:HL["/ayra/life-app/_next/static/chunks/13nc6ip7m_-ve.css","style"]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"health","h":96,"c":"$Q2"}]]
+0:{"b":"w0hguTDziSb_2UHE7svwH","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
