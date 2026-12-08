@@ -38,7 +38,7 @@ export function Sheet({
       <button aria-label="Закрыть" className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
       <div
         className={cn(
-          "relative max-h-[88svh] w-full max-w-xl overflow-y-auto rounded-t-[28px] border border-white/10 bg-[#121213] p-4 pb-[calc(env(safe-area-inset-bottom)+20px)]",
+          "relative max-h-[88svh] w-full max-w-xl overflow-y-auto rounded-t-xl border border-white/10 bg-[#121213] p-4 pb-[calc(env(safe-area-inset-bottom)+20px)]",
           className,
         )}
       >

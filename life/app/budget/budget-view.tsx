@@ -97,7 +97,7 @@ export function BudgetView() {
 }
 
 function Empty({ text }: { text: string }) {
-  return <p className="rounded-2xl bg-secondary/60 p-4 text-center text-[13px] text-muted-foreground">{text}</p>;
+  return <p className="rounded-lg border border-dashed border-white/15 p-4 text-center text-[13px] text-muted-foreground">{text}</p>;
 }
 
 // ---------------------------------------------------------------- счета (3D-карточки)
@@ -120,7 +120,7 @@ function Accounts({ s }: { s: State }) {
   return (
     <Card className="overflow-hidden p-0">
       {cards.length ? (
-        <div className="relative h-[300px]">
+        <div className="relative h-[300px]" data-no-swipe>
           <CardCarousel cards={cards} metaLabel="Операций" onActiveChange={setActive} />
         </div>
       ) : null}
@@ -353,7 +353,7 @@ function Budgets({ s, month }: { s: State; month: string }) {
       </CardHeader>
       {s.budgets.length ? (
         <>
-          <div className="mb-3 rounded-2xl bg-secondary/60 p-3">
+          <div className="mb-3 rounded-lg border border-white/10 bg-white/[0.03] p-3">
             <div className="mb-1.5 flex justify-between text-[13px]">
               <span className="text-muted-foreground">Потрачено из плана</span>
               <span className="num font-medium">

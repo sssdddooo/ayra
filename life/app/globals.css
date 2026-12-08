@@ -9,7 +9,7 @@
   --secondary: #1c1c1e;
   --secondary-foreground: #f4f4f2;
   --muted-foreground: #9a9a9a;
-  --border: #262628;
+  --border: rgba(255, 255, 255, 0.1);
   --input: #161618;
   --ring: #338ced;
   --primary: #f4f4f2;
@@ -74,4 +74,38 @@ body {
 .recharts-wrapper,
 .recharts-surface {
   outline: none;
+}
+
+/* ---- Прозрачные папки на главной ------------------------------------------
+   Переопределяем вид шаблона GlassFolder через класс .gf-clear, сам шаблон не меняем. */
+.gf-root.gf-clear[data-tone="dark"] .gf-back {
+  background: rgba(255, 255, 255, 0.035);
+}
+.gf-root.gf-clear[data-tone="dark"] .gf-back-rim path {
+  stroke: rgba(255, 255, 255, 0.22);
+}
+.gf-root.gf-clear[data-tone="dark"] .gf-tint {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.03) 60%, rgba(0, 0, 0, 0.25) 100%);
+}
+.gf-root.gf-clear .gf-front {
+  -webkit-backdrop-filter: blur(6px) saturate(1.2);
+  backdrop-filter: blur(6px) saturate(1.2);
+}
+.gf-root.gf-clear[data-tone="dark"] .gf-front-rim {
+  opacity: 0.45;
+}
+.gf-root.gf-clear[data-tone="dark"] .gf-shadow {
+  background: rgba(0, 0, 0, 0.25);
+}
+.gf-root.gf-clear[data-tone="dark"] .gf-key--more {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ---- Переход между вкладками ------------------------------------------------ */
+@keyframes page-from-right { from { opacity: 0; transform: translateX(36px); } }
+@keyframes page-from-left { from { opacity: 0; transform: translateX(-36px); } }
+.page-enter-right { animation: page-from-right 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.page-enter-left { animation: page-from-left 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .page-enter-right, .page-enter-left { animation: none; }
 }

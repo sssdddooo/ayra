@@ -158,7 +158,8 @@ export function FolderShelf({ folders }: { folders: DocFolder[] }) {
               key={key}
               label={f.name}
               meta={f.files.length ? `${f.files.length} ${plural(f.files.length)}` : "пусто"}
-              art={f.art}
+              art="none"
+              className="gf-clear"
               seed={f.seed}
               tone="dark"
               files={files}
@@ -323,9 +324,9 @@ function FileViewer({
       </p>
       {isImage && url ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt={f.name} className="mb-3 max-h-[55svh] w-full rounded-2xl object-contain" />
+        <img src={url} alt={f.name} className="mb-3 max-h-[55svh] w-full rounded-lg object-contain" />
       ) : !url ? (
-        <p className="mb-3 rounded-2xl bg-secondary/60 p-4 text-center text-[13px] text-muted-foreground">
+        <p className="mb-3 rounded-lg border border-dashed border-white/15 p-4 text-center text-[13px] text-muted-foreground">
           Файл не найден на этом устройстве.
         </p>
       ) : null}
@@ -336,7 +337,7 @@ function FileViewer({
             target="_blank"
             rel="noreferrer"
             download={isImage ? undefined : f.name}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-primary text-sm font-medium text-primary-foreground"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-primary text-sm font-medium text-primary-foreground"
           >
             <ExternalLink className="size-4" /> Открыть
           </a>

@@ -168,7 +168,7 @@ export function TasksView() {
 }
 
 function Empty({ text }: { text: string }) {
-  return <p className="rounded-2xl bg-secondary/60 p-4 text-center text-[13px] text-muted-foreground">{text}</p>;
+  return <p className="rounded-lg border border-dashed border-white/15 p-4 text-center text-[13px] text-muted-foreground">{text}</p>;
 }
 
 function Check2({ on, onClick, label }: { on: boolean; onClick: () => void; label: string }) {
@@ -353,7 +353,7 @@ function HabitList({ s }: { s: State }) {
                     aria-label={`${weekday(d)} ${shortDate(d)}`}
                     onClick={() => toggleDay(h, d)}
                     className={cn(
-                      "flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] transition-colors",
+                      "flex flex-col items-center gap-0.5 rounded-md py-1.5 text-[11px] transition-colors",
                       on ? "bg-good text-black" : "bg-secondary text-muted-foreground",
                       d === today && !on && "ring-1 ring-white/40",
                     )}
