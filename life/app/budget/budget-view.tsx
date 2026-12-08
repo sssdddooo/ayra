@@ -131,7 +131,7 @@ function Accounts({ s }: { s: State }) {
   return (
     <Card className="overflow-hidden p-0">
       {cards.length ? (
-        <div className="relative h-[300px]" data-no-swipe>
+        <div className="mono-video relative h-[300px]" data-no-swipe>
           <CardCarousel cards={cards} metaLabel="Операций" onActiveChange={setActive} />
         </div>
       ) : null}
@@ -314,7 +314,7 @@ function ByCategory({ s, month }: { s: State; month: string }) {
   const top = sorted.slice(0, 6);
   const rest = sorted.slice(6).reduce((x, [, v]) => x + v, 0);
   const data = top.map(([name, value], i) => ({ name, value, color: SERIES[i] }));
-  if (rest) data.push({ name: "Прочее", value: rest, color: "#6b6b6b" });
+  if (rest) data.push({ name: "Прочее", value: rest, color: "#36363a" });
   const total = sorted.reduce((x, [, v]) => x + v, 0);
 
   return (
@@ -439,8 +439,8 @@ function History6({ s }: { s: State }) {
       <CardTitle className="mb-3">Доходы и расходы за полгода</CardTitle>
       <PairBars
         data={data}
-        a={{ name: "Доходы", color: C.good }}
-        b={{ name: "Расходы", color: C.money }}
+        a={{ name: "Доходы", color: "#f4f4f2" }}
+        b={{ name: "Расходы", color: "#6e6e73" }}
         unit={s.currency}
       />
     </Card>

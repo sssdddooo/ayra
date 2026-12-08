@@ -13,7 +13,7 @@ import { shortDate, todayKey, weekday } from "@/lib/date";
 import { fmtNum, uid } from "@/lib/format";
 import { dayCompletion } from "./tasks/tasks-view";
 import { AddTransaction } from "./budget/budget-view";
-import { C } from "@/lib/colors";
+import { C, MONO_GLASS } from "@/lib/colors";
 
 function greeting() {
   const h = new Date().getHours();
@@ -62,7 +62,7 @@ export function HomeView() {
 
       {/* Фирменная надпись: ярче контур и больше воздуха — это лицо приложения */}
       <div className="relative my-1 h-[150px]" data-no-swipe>
-        <FluidType lines={["ayra"]} className="font-bold tracking-[-0.04em]" outline="rgba(255,255,255,0.6)" />
+        <FluidType lines={["ayra"]} colors={MONO_GLASS} className="font-bold tracking-[-0.04em]" outline="rgba(255,255,255,0.6)" />
       </div>
 
       <section className="space-y-3 px-4">

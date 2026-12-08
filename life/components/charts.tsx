@@ -18,7 +18,7 @@ import {
 import { fmtNum } from "@/lib/format";
 
 // Цвета серий (тёмная тема) — в фиксированном порядке, проверены на различимость.
-export const SERIES = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"];
+export const SERIES = ["#f4f4f2", "#c7c7cc", "#9d9da3", "#7a7a80", "#5c5c61", "#46464b", "#e3e3e6", "#b0b0b5"];
 const AXIS = "#7a7a7a";
 const GRID = "#222224";
 

@@ -138,7 +138,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [router]);
 
   return (
-    <GlyphBackground className="fixed inset-0 bg-black text-white/90" glowColor="#cfcfcf" shapeColor="#338ced">
+    <GlyphBackground className="fixed inset-0 bg-black text-white/90" glowColor="#cfcfcf" shapeColor="#8e8e93">
       {/* Приглушаем фон под содержимым: ярко символы видны только вверху, ниже — тише, чтобы не мешать читать. */}
       <div
         aria-hidden="true"
