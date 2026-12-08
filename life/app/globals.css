@@ -102,10 +102,10 @@ body {
 }
 
 /* ---- Переход между вкладками ------------------------------------------------ */
-@keyframes page-from-right { from { opacity: 0; transform: translateX(36px); } }
-@keyframes page-from-left { from { opacity: 0; transform: translateX(-36px); } }
-.page-enter-right { animation: page-from-right 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.page-enter-left { animation: page-from-left 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes page-from-right { from { opacity: 0.2; transform: translate3d(28%, 0, 0); } }
+@keyframes page-from-left { from { opacity: 0.2; transform: translate3d(-28%, 0, 0); } }
+.page-enter-right { animation: page-from-right 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.page-enter-left { animation: page-from-left 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @media (prefers-reduced-motion: reduce) {
   .page-enter-right, .page-enter-left { animation: none; }
 }
