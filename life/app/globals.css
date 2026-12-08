@@ -4,7 +4,7 @@
 :root {
   --background: #000000;
   --foreground: #f4f4f2;
-  --card: #111112;
+  --card: rgba(17, 17, 18, 0.66);
   --card-foreground: #f4f4f2;
   --secondary: #1c1c1e;
   --secondary-foreground: #f4f4f2;

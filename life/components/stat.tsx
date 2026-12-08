@@ -13,7 +13,7 @@ export function Stat({
   className?: string;
 }) {
   return (
-    <div className={cn("rounded-2xl border border-border bg-card p-3", className)}>
+    <div className={cn("rounded-2xl border border-border bg-card p-3 backdrop-blur-md", className)}>
       <p className="text-[12px] text-muted-foreground">{label}</p>
       <p className="num mt-0.5 text-[22px] font-semibold leading-tight tracking-tight">{value}</p>
       {hint ? <p className="mt-0.5 text-[12px] text-muted-foreground">{hint}</p> : null}

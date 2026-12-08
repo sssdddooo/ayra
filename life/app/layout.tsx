@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { BottomNav } from "@/components/bottom-nav";
+import { AppShell } from "@/components/app-shell";
 
 export const metadata: Metadata = {
   title: "ayra life — задачи, здоровье, бюджет",
@@ -19,7 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ru" className="h-full antialiased">
       <body className="min-h-full">
-        <div className="mx-auto min-h-svh w-full max-w-xl pb-[calc(env(safe-area-inset-bottom)+96px)]">{children}</div>
+        <AppShell>{children}</AppShell>
         <BottomNav />
       </body>
     </html>
