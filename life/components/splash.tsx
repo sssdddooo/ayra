@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { FluidType } from "@/components/ui/fluid-type";
 import { SPLASH_KEY } from "@/lib/splash";
+import { MONO_GLASS } from "@/lib/colors";
 
 /**
  * Заставка при запуске — та же надпись «ayra», что на главной (шаблон FluidType):
@@ -46,7 +47,7 @@ export function Splash() {
   return (
     <div ref={root} className="splash" aria-hidden="true">
       <div className="absolute inset-x-0 top-1/2 h-[46vh] -translate-y-[56%]">
-        <FluidType lines={["ayra"]} className="font-bold tracking-[-0.04em]" outline="rgba(255,255,255,0.28)" />
+        <FluidType lines={["ayra"]} colors={MONO_GLASS} className="font-bold tracking-[-0.04em]" outline="rgba(255,255,255,0.28)" />
       </div>
     </div>
   );
