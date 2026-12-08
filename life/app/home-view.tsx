@@ -3,7 +3,6 @@
 import { useRef } from "react";
 import { Download, Upload } from "lucide-react";
 import { FluidType } from "@/components/ui/fluid-type";
-import { GlyphBackground } from "@/components/ui/backgrounds-glyph";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -21,9 +20,6 @@ function greeting() {
   return "Добрый вечер";
 }
 
-// Полупрозрачные карточки, чтобы фон из символов был виден на всём экране.
-const glass = "bg-card/65 backdrop-blur-md";
-
 export function HomeView() {
   const s = useAppState();
   const ready = useHydrated();
@@ -35,11 +31,7 @@ export function HomeView() {
   const steps = s.steps[today] ?? 0;
 
   return (
-    // Фон закреплён на весь экран, а содержимое прокручивается поверх него.
-    // Касания по содержимому «всплывают» к фону, поэтому символы реагируют везде.
-    <GlyphBackground className="fixed inset-0 bg-black text-white/90" glowColor="#cfcfcf" shapeColor="#338ced">
-      <main className="absolute inset-0 overflow-y-auto overscroll-contain">
-        <div className="mx-auto w-full max-w-xl pb-[calc(env(safe-area-inset-bottom)+110px)]">
+    <div>
           <div className="relative h-[38svh] min-h-[260px]">
             <div className="pointer-events-none absolute inset-x-0 top-0 z-10 px-5 pt-[calc(env(safe-area-inset-top)+18px)]">
               <p className="text-[13px] text-white/60">
@@ -53,7 +45,7 @@ export function HomeView() {
           </div>
 
           <section className="space-y-3 px-4">
-            <Card className={glass}>
+            <Card>
               <CardTitle className="mb-3">Сегодня</CardTitle>
               <div className="space-y-3 text-[13px]">
                 <Row label="Задачи и привычки" value={done == null ? "нет планов" : `${done}%`} pct={done ?? 0} />
@@ -73,7 +65,7 @@ export function HomeView() {
             <h2 className="px-1 pt-3 text-[20px] font-semibold tracking-tight">Мои папки</h2>
             {ready ? <FolderShelf folders={s.folders} /> : <div className="h-[900px]" />}
 
-            <Card className={glass}>
+            <Card>
               <CardTitle>Ваши данные</CardTitle>
               <CardDescription className="mb-3">
                 Всё хранится только на этом устройстве, в браузере. Иногда скачивайте копию записей — она пригодится
@@ -117,9 +109,7 @@ export function HomeView() {
               </div>
             </Card>
           </section>
-        </div>
-      </main>
-    </GlyphBackground>
+    </div>
   );
 }
 
