@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "build:pages": "PAGES_BASE_PATH=/ayra/life-app next build && rm -rf ../life-app && cp -r out ../life-app && touch ../.nojekyll"
   },
   "dependencies": {
     "@animate-ui/react": "^2.4.6",
