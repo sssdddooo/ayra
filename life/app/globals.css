@@ -27,6 +27,16 @@
   --series-8: #eb6263;
   --good: #0aac23;
   --bad: #eb6263;
+
+  /* ДИЗАЙН-СИСТЕМА: один цвет — одно значение во всём приложении.
+     Синий (--primary) — только то, что нажимается или выбрано. */
+  --c-tasks: #9887ef; /* дела: задачи, привычки, цели */
+  --c-water: #00a888; /* вода */
+  --c-steps: #e76624; /* шаги, активность */
+  --c-sleep: #338ced; /* сон (только в графиках сна) */
+  --c-body: #e24d8b;  /* вес и замеры тела */
+  --c-money: #d28e05; /* деньги: расходы, лимиты */
+  /* зелёный --good: выполнено, доход, норма; красный --bad: удалить, перерасход, риск */
 }
 
 @theme inline {
@@ -50,6 +60,20 @@
   --color-s2: var(--series-2);
   --color-s3: var(--series-3);
   --color-s4: var(--series-4);
+  --color-d-tasks: var(--c-tasks);
+  --color-d-water: var(--c-water);
+  --color-d-steps: var(--c-steps);
+  --color-d-sleep: var(--c-sleep);
+  --color-d-body: var(--c-body);
+  --color-d-money: var(--c-money);
+
+  /* Шкала шрифтов — 6 ступеней (исключение: поля ввода 16px, иначе iPhone увеличивает страницу) */
+  --text-display: 30px;  --text-display--line-height: 36px;  /* заголовок экрана, главные цифры */
+  --text-title: 20px;    --text-title--line-height: 26px;    /* заголовок раздела, цифры в плитках */
+  --text-headline: 17px; --text-headline--line-height: 22px; /* заголовок карточки, шторки */
+  --text-body: 15px;     --text-body--line-height: 20px;     /* основной текст, пункты списков, кнопки */
+  --text-sub: 13px;      --text-sub--line-height: 18px;      /* пояснения, второстепенный текст */
+  --text-caption: 12px;  --text-caption--line-height: 16px;  /* подписи, даты, меню */
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
@@ -177,7 +201,7 @@ body {
 .lg-item > * { transition: transform .32s cubic-bezier(.2,.8,.2,1), opacity .24s ease, color .24s ease, filter .24s ease; }
 .lg-ic { width: 22px; height: 22px; }
 .lg-lbl {
-  font-size: 10px; line-height: 12px; font-weight: 600;
+  font-size: 11.5px; line-height: 13px; font-weight: 600;
   letter-spacing: -.01em; white-space: nowrap;
 }
 .lg-item.on { color: #fff; }

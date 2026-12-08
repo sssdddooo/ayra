@@ -4,10 +4,13 @@ function Progress({
   value,
   className,
   tone = "default",
+  color,
 }: {
   value: number;
   className?: string;
   tone?: "default" | "good" | "bad";
+  /** Цвет по смыслу (см. lib/colors.ts); если задан — важнее tone. */
+  color?: string;
 }) {
   const v = Math.max(0, Math.min(100, value));
   return (
@@ -23,7 +26,7 @@ function Progress({
           "h-full rounded-full transition-[width] duration-500",
           tone === "good" ? "bg-good" : tone === "bad" ? "bg-bad" : "bg-primary",
         )}
-        style={{ width: `${v}%` }}
+        style={{ width: `${v}%`, ...(color ? { background: color } : null) }}
       />
     </div>
   );

@@ -34,7 +34,7 @@ function Segmented<T extends string>({
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            pills ? "h-8 flex-1 rounded-full text-[13px] font-medium transition-colors" : "h-9 flex-1 rounded-md text-[13px] font-medium transition-colors",
+            pills ? "h-8 flex-1 rounded-full text-sub font-medium transition-colors" : "h-9 flex-1 rounded-md text-sub font-medium transition-colors",
             value === o.value
               ? pills
                 ? "bg-accent-soft text-white"

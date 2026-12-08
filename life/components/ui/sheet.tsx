@@ -43,7 +43,7 @@ export function Sheet({
         )}
       >
         <div className="mb-3 flex items-center justify-between gap-3">
-          <h2 className="truncate text-[17px] font-semibold">{title}</h2>
+          <h2 className="truncate text-headline font-semibold">{title}</h2>
           <button aria-label="Закрыть" onClick={onClose} className="grid size-9 place-items-center rounded-full bg-secondary">
             <X className="size-4" />
           </button>

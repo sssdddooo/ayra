@@ -207,7 +207,7 @@ export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder
         </Button>
       </div>
       {row ? null : (
-        <p className="px-1 text-[12px] text-muted-foreground">
+        <p className="px-1 text-caption text-muted-foreground">
           Нажмите на папку, чтобы открыть, на «···» — чтобы добавить файл, переименовать или удалить.
         </p>
       )}
@@ -230,8 +230,8 @@ export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder
                   </span>
                 )}
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[15px]">{x.name}</span>
-                  <span className="block text-[12px] text-muted-foreground">
+                  <span className="block truncate text-body">{x.name}</span>
+                  <span className="block text-caption text-muted-foreground">
                     {kindOf(x.type, x.name)} · {fmtSize(x.size)} · {shortDate(x.date)}
                   </span>
                 </span>
@@ -330,14 +330,14 @@ function FileViewer({
 
   return (
     <Sheet open onClose={onClose} title={f.name}>
-      <p className="mb-3 text-[12px] text-muted-foreground">
+      <p className="mb-3 text-caption text-muted-foreground">
         {kindOf(f.type, f.name)} · {fmtSize(f.size)} · добавлен {shortDate(f.date)}
       </p>
       {isImage && url ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={url} alt={f.name} className="mb-3 max-h-[55svh] w-full rounded-lg object-contain" />
       ) : !url ? (
-        <p className="mb-3 rounded-lg bg-white/[0.04] p-4 text-center text-[13px] text-muted-foreground">
+        <p className="mb-3 rounded-lg bg-white/[0.04] p-4 text-center text-sub text-muted-foreground">
           Файл не найден на этом устройстве.
         </p>
       ) : null}
@@ -348,7 +348,7 @@ function FileViewer({
             target="_blank"
             rel="noreferrer"
             download={isImage ? undefined : f.name}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-primary text-sm font-medium text-primary-foreground"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-primary text-body font-medium text-primary-foreground"
           >
             <ExternalLink className="size-4" /> Открыть
           </a>

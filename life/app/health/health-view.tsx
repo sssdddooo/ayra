@@ -10,12 +10,13 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Segmented } from "@/components/ui/segmented";
 import { Stat } from "@/components/stat";
-import { BarTrend, LineTrend, SERIES } from "@/components/charts";
+import { BarTrend, LineTrend } from "@/components/charts";
 import { update, useAppState, type MeasureEntry, type Profile, type State } from "@/lib/store";
 import { dayLabel, lastDays, shortDate, todayKey, weekday, addDays } from "@/lib/date";
 import { fmtNum, parseNum } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Empty } from "@/components/empty";
+import { C } from "@/lib/colors";
 
 type Tab = "body" | "sleep" | "water" | "steps";
 
@@ -107,7 +108,7 @@ function Body({ s }: { s: State }) {
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <Scale className="size-4 text-s1" />
+            <Scale className="size-4 text-d-body" />
             <CardTitle>Вес и оценка тела</CardTitle>
           </div>
           <Button variant="ghost" size="sm" onClick={() => setEditProfile(!editProfile)}>
@@ -167,7 +168,7 @@ function Body({ s }: { s: State }) {
           />
         </div>
         {bmi ? (
-          <p className="mb-3 text-[12px] text-muted-foreground">
+          <p className="mb-3 text-caption text-muted-foreground">
             Здоровый вес при вашем росте: {fmtNum(bmi.min, 1)}–{fmtNum(bmi.max, 1)} кг. Это ориентир, а не диагноз.
           </p>
         ) : null}
@@ -177,7 +178,7 @@ function Body({ s }: { s: State }) {
             data={weights.slice(-60).map((w) => ({ label: shortDate(w.date), value: w.kg }))}
             unit="кг"
             goal={p.goalWeight}
-            color={SERIES[0]}
+            color={C.body}
           />
         ) : null}
 
@@ -308,7 +309,7 @@ function AddValue({ label, placeholder, onAdd }: { label: string; placeholder?: 
 
 function History({ items, onDelete }: { items: { key: string; text: string }[]; onDelete: (k: string) => void }) {
   return (
-    <ul className="mt-3 divide-y divide-border text-[13px]">
+    <ul className="mt-3 divide-y divide-border text-sub">
       {items.map((i) => (
         <li key={i.key} className="num flex items-center justify-between py-1.5 text-muted-foreground">
           {i.text}
@@ -342,10 +343,10 @@ function Measures({ s }: { s: State }) {
     <Card>
       <CardHeader>
         <div className="flex items-center gap-2">
-          <Ruler className="size-4 text-s3" />
+          <Ruler className="size-4 text-d-body" />
           <CardTitle>Замеры тела, см</CardTitle>
         </div>
-        {last ? <span className="text-[12px] text-muted-foreground">{shortDate(last.date)}</span> : null}
+        {last ? <span className="text-caption text-muted-foreground">{shortDate(last.date)}</span> : null}
       </CardHeader>
       {last ? (
         <div className="mb-3 grid grid-cols-3 gap-2">
@@ -354,10 +355,10 @@ function Measures({ s }: { s: State }) {
             const d = v != null && prev?.[key] != null ? v - prev[key]! : null;
             return (
               <div key={key} className="rounded-lg border border-white/10 bg-white/[0.03] p-2.5">
-                <p className="text-[12px] text-muted-foreground">{label}</p>
-                <p className="num text-[17px] font-semibold">{v != null ? fmtNum(v, 1) : "—"}</p>
+                <p className="text-caption text-muted-foreground">{label}</p>
+                <p className="num text-headline font-semibold">{v != null ? fmtNum(v, 1) : "—"}</p>
                 {d ? (
-                  <p className="num text-[11px] text-muted-foreground">
+                  <p className="num text-caption text-muted-foreground">
                     {d > 0 ? "+" : "−"}
                     {fmtNum(Math.abs(d), 1)}
                   </p>
@@ -371,8 +372,8 @@ function Measures({ s }: { s: State }) {
       )}
       {waist.length > 1 ? (
         <>
-          <p className="mb-1 text-[12px] text-muted-foreground">Обхват талии</p>
-          <LineTrend data={waist.map((m) => ({ label: shortDate(m.date), value: m.waist! }))} unit="см" color={SERIES[2]} height={160} />
+          <p className="mb-1 text-caption text-muted-foreground">Обхват талии</p>
+          <LineTrend data={waist.map((m) => ({ label: shortDate(m.date), value: m.waist! }))} unit="см" color={C.body} height={160} />
         </>
       ) : null}
       {open ? (
@@ -438,16 +439,16 @@ function Sleep({ s }: { s: State }) {
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <Moon className="size-4 text-s7" />
+            <Moon className="size-4 text-d-sleep" />
             <CardTitle>Сон за 2 недели</CardTitle>
           </div>
         </CardHeader>
         {vals.length ? (
-          <BarTrend data={data} unit="ч" goal={goal} color={SERIES[6]} digits={1} />
+          <BarTrend data={data} unit="ч" goal={goal} color={C.sleep} digits={1} />
         ) : (
           <Empty text="Записывайте, сколько спали, — увидите закономерности." />
         )}
-        <p className="mt-1 text-[12px] text-muted-foreground">Пунктир — ваша цель.</p>
+        <p className="mt-1 text-caption text-muted-foreground">Пунктир — ваша цель.</p>
       </Card>
       <Card>
         <CardTitle className="mb-3">Как спали этой ночью?</CardTitle>
@@ -478,7 +479,7 @@ function Sleep({ s }: { s: State }) {
                   aria-pressed={quality === q}
                   onClick={() => setQuality(q)}
                   className={cn(
-                    "h-10 rounded-md text-[13px] font-medium",
+                    "h-10 rounded-md text-sub font-medium",
                     quality === q ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground",
                   )}
                 >
@@ -510,13 +511,13 @@ function Water({ s }: { s: State }) {
     <>
       <Card>
         <div className="flex items-center gap-2">
-          <Droplet className="size-4 text-s1" />
+          <Droplet className="size-4 text-d-water" />
           <CardTitle>Вода сегодня</CardTitle>
         </div>
-        <p className="num mt-2 text-[40px] font-bold leading-none tracking-tight">
-          {fmtNum(today)} <span className="text-[17px] font-medium text-muted-foreground">/ {fmtNum(goal)} мл</span>
+        <p className="num mt-2 text-display font-bold leading-none tracking-tight">
+          {fmtNum(today)} <span className="text-headline font-medium text-muted-foreground">/ {fmtNum(goal)} мл</span>
         </p>
-        <Progress value={pct} tone={pct >= 100 ? "good" : "default"} className="mt-3 h-3" />
+        <Progress value={pct} color={pct >= 100 ? C.good : C.water} className="mt-3 h-3" />
         <div className="mt-4 grid grid-cols-4 gap-2">
           <Button variant="secondary" onClick={() => add(-250)} aria-label="Убрать 250 мл">
             <Minus />
@@ -533,7 +534,7 @@ function Water({ s }: { s: State }) {
       <Card>
         <CardTitle className="mb-3">Вода за 2 недели</CardTitle>
         {data.some((d) => d.value) ? (
-          <BarTrend data={data} unit="мл" goal={goal} color={SERIES[0]} />
+          <BarTrend data={data} unit="мл" goal={goal} color={C.water} />
         ) : (
           <Empty text="Отмечайте каждый стакан — здесь появится график." />
         )}
@@ -562,13 +563,13 @@ function Steps({ s }: { s: State }) {
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <Footprints className="size-4 text-s2" />
+            <Footprints className="size-4 text-d-steps" />
             <CardTitle>Шаги за 2 недели</CardTitle>
           </div>
         </CardHeader>
-        <Progress value={(today / goal) * 100} tone={today >= goal ? "good" : "default"} className="mb-3" />
+        <Progress value={(today / goal) * 100} color={today >= goal ? C.good : C.steps} className="mb-3" />
         {vals.length ? (
-          <BarTrend data={data} unit="шагов" goal={goal} color={SERIES[1]} />
+          <BarTrend data={data} unit="шагов" goal={goal} color={C.steps} />
         ) : (
           <Empty text="Внесите шаги из приложения «Здоровье» на iPhone — так увидите динамику." />
         )}
@@ -577,7 +578,7 @@ function Steps({ s }: { s: State }) {
           placeholder="Например, 8500"
           onAdd={(v) => update((st) => ({ ...st, steps: { ...st.steps, [todayKey()]: Math.round(v) } }))}
         />
-        <p className="mt-2 text-[12px] text-muted-foreground">
+        <p className="mt-2 text-caption text-muted-foreground">
           Сайт не может сам читать данные iPhone, поэтому шаги вводятся вручную.
         </p>
       </Card>
