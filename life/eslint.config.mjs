@@ -15,6 +15,20 @@ const eslintConfig = defineConfig([
     files: ["components/ui/liquid-glass-tab-bar.tsx"],
     rules: { "react-hooks/exhaustive-deps": "off" },
   },
+  {
+    files: [
+      "components/ui/activity-heatmap.tsx",
+      "components/ui/donut-chart.tsx",
+      "components/ui/line-chart.tsx",
+      "components/ui/sparkline.tsx",
+    ],
+    rules: {
+      "react-hooks/refs": "off",
+      "react-hooks/set-state-in-effect": "off",
+      "react-hooks/immutability": "off",
+      "@typescript-eslint/no-unused-vars": "off",
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

@@ -10,7 +10,8 @@ import { Input, Select } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Segmented } from "@/components/ui/segmented";
 import { Stat } from "@/components/stat";
-import { Donut, PairBars, SERIES } from "@/components/charts";
+import { PairBars, SERIES } from "@/components/charts";
+import { DonutChart } from "@/components/ui/donut-chart";
 import { Component as CardCarousel, CARD_VIDEOS } from "@/components/ui/3d-card-carousel";
 import {
   EXPENSE_CATEGORIES,
@@ -316,21 +317,18 @@ function ByCategory({ s, month }: { s: State; month: string }) {
   const rest = sorted.slice(6).reduce((x, [, v]) => x + v, 0);
   const data = top.map(([name, value], i) => ({ name, value, color: SERIES[i] }));
   if (rest) data.push({ name: "Прочее", value: rest, color: "#36363a" });
-  const total = sorted.reduce((x, [, v]) => x + v, 0);
 
   return (
     <Card>
       <CardTitle className="mb-3">Куда уходят деньги</CardTitle>
       {data.length ? (
-        <Donut
+        <DonutChart
           data={data}
-          unit={s.currency}
-          center={
-            <>
-              <span className="text-caption text-muted-foreground">всего</span>
-              <span className="num text-body font-semibold">{fmtMoney(total, s.currency)}</span>
-            </>
-          }
+          size={190}
+          thickness={20}
+          caption="всего"
+          formatValue={(v) => fmtMoney(v, s.currency)}
+          label="Расходы по категориям"
         />
       ) : (
         <Empty text="Расходов в этом месяце пока нет." />

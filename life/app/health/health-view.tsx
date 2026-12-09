@@ -10,7 +10,8 @@ import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Segmented } from "@/components/ui/segmented";
 import { Stat } from "@/components/stat";
-import { BarTrend, LineTrend } from "@/components/charts";
+import { BarTrend } from "@/components/charts";
+import { LineChart } from "@/components/ui/line-chart";
 import { update, useAppState, type MeasureEntry, type Profile, type State } from "@/lib/store";
 import { dayLabel, lastDays, shortDate, todayKey, weekday, addDays } from "@/lib/date";
 import { fmtNum, parseNum } from "@/lib/format";
@@ -187,11 +188,18 @@ function Body({ s }: { s: State }) {
         ) : null}
 
         {weights.length > 1 ? (
-          <LineTrend
-            data={weights.slice(-60).map((w) => ({ label: shortDate(w.date), value: w.kg }))}
-            unit="кг"
-            goal={p.goalWeight}
-            color={C.body}
+          <LineChart
+            labels={weights.slice(-60).map((w) => shortDate(w.date))}
+            series={[
+              { name: "Вес", data: weights.slice(-60).map((w) => w.kg) },
+              ...(p.goalWeight
+                ? [{ name: "Цель", data: weights.slice(-60).map(() => p.goalWeight!), dashed: true, color: "var(--lt-ink-3)" }]
+                : []),
+            ]}
+            height={180}
+            formatValue={(v) => `${fmtNum(v, 1)} кг`}
+            formatTick={(v) => fmtNum(v, 1)}
+            label="Вес"
           />
         ) : null}
 
@@ -385,7 +393,14 @@ function Measures({ s }: { s: State }) {
       {waist.length > 1 ? (
         <>
           <p className="mb-1 text-caption text-muted-foreground">Обхват талии</p>
-          <LineTrend data={waist.map((m) => ({ label: shortDate(m.date), value: m.waist! }))} unit="см" color={C.body} height={160} />
+          <LineChart
+            labels={waist.map((m) => shortDate(m.date))}
+            series={[{ name: "Талия", data: waist.map((m) => m.waist!) }]}
+            height={150}
+            formatValue={(v) => `${fmtNum(v, 1)} см`}
+            formatTick={(v) => fmtNum(v)}
+            label="Обхват талии"
+          />
         </>
       ) : null}
       {open ? (
