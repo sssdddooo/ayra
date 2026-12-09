@@ -2,6 +2,20 @@
 
 /* Тёмная тема по умолчанию — под тёмные эффекты компонентов (стекло, свечение). */
 :root {
+  /* Токены для графиков (activity-heatmap, donut-chart, line-chart, sparkline) — монохром */
+  --lt-bg: #111113;
+  --lt-ink: #f4f4f2;
+  --lt-ink-2: #c7c7cc;
+  --lt-ink-3: #8e8e93;
+  --lt-ink-4: #5c5c61;
+  --lt-surface-2: #222225;
+  --lt-surface-3: #3a3a3e;
+  --lt-accent: #f4f4f2;
+  --lt-line: rgba(255, 255, 255, 0.07);
+  --lt-line-2: rgba(255, 255, 255, 0.16);
+  --lt-focus: #f4f4f2;
+  --lt-radius: 12px;
+  --lt-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --background: #000000;
   --foreground: #f4f4f2;
   --card: rgba(18, 18, 20, 0.86);

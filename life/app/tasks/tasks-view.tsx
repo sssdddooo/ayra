@@ -10,6 +10,8 @@ import { Progress } from "@/components/ui/progress";
 import { Segmented } from "@/components/ui/segmented";
 import { Stat } from "@/components/stat";
 import { BarTrend } from "@/components/charts";
+import { ActivityHeatmap } from "@/components/ui/activity-heatmap";
+import { Sparkline } from "@/components/ui/sparkline";
 import { update, useAppState, type Goal, type Habit, type State, type Task } from "@/lib/store";
 import {
   PERIOD_LABEL,
@@ -78,6 +80,13 @@ export function goalProgress(g: Goal, tasks: Task[]) {
   return Math.round((linked.filter((t) => t.done).length / linked.length) * 100);
 }
 
+function plural(n: number, one: string, few: string, many: string) {
+  const a = n % 10, b = n % 100;
+  if (a === 1 && b !== 11) return one;
+  if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return few;
+  return many;
+}
+
 function streak(h: Habit) {
   if (h.period !== "day") return 0;
   let n = 0;
@@ -108,6 +117,16 @@ export function TasksView() {
     return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null;
   })();
   const bestStreak = Math.max(0, ...s.habits.filter((h) => !h.archived).map(streak));
+
+  // Активность за год: выполненные задачи + отметки привычек по дням.
+  const activity = useMemo(() => {
+    const m = new Map<string, number>();
+    const add = (d: string) => m.set(d, (m.get(d) ?? 0) + 1);
+    for (const t of s.tasks) if (t.done) add((t.doneAt ?? t.date).slice(0, 10));
+    for (const h of s.habits) for (const d of h.log) add(d);
+    return [...m.entries()].map(([date, count]) => ({ date, count }));
+  }, [s]);
+  const activityTotal = activity.reduce((a, d) => a + d.count, 0);
 
   return (
     <main>
@@ -151,7 +170,11 @@ export function TasksView() {
             <h2 className="px-1 pt-4 text-title font-semibold tracking-tight">Статистика</h2>
             <div className="grid grid-cols-3 gap-2">
               <Stat label="Сегодня" value={today == null ? "—" : `${today}%`} />
-              <Stat label="За 14 дней" value={avg == null ? "—" : `${avg}%`} />
+              <Stat
+                label="За 14 дней"
+                value={avg == null ? "—" : `${avg}%`}
+                hint={<Sparkline data={trend.map((t) => t.value ?? 0)} width="fill" height={22} min={0} max={100} label="Выполнение за 14 дней" />}
+              />
               <Stat label="Серия" value={bestStreak ? `${bestStreak} дн.` : "—"} />
             </div>
             <Card>
@@ -162,6 +185,28 @@ export function TasksView() {
                 </div>
               </CardHeader>
               <BarTrend data={trend} unit="%" max={100} color={C.tasks} />
+            </Card>
+          </>
+        ) : null}
+
+        {activityTotal ? (
+          <>
+            <Card>
+              <CardHeader>
+                <div>
+                  <CardTitle>Активность</CardTitle>
+                  <CardDescription>Выполненные задачи и привычки по дням</CardDescription>
+                </div>
+              </CardHeader>
+              <ActivityHeatmap
+                data={activity}
+                locale="ru-RU"
+                label="Активность"
+                formatCount={(n) => `${n} ${plural(n, "дело", "дела", "дел")}`}
+                summary={`Всего: ${activityTotal}`}
+                lessLabel="Меньше"
+                moreLabel="Больше"
+              />
             </Card>
           </>
         ) : null}
