@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, ChevronRight, Download, Settings2, Upload } from "lucide-react";
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Check, ChevronRight, Copy, Download, Settings2, Upload } from "lucide-react";
 import { FluidType } from "@/components/ui/fluid-type";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,8 @@ import { Sheet } from "@/components/ui/sheet";
 import { Select } from "@/components/ui/input";
 import { FolderShelf } from "@/components/folder-shelf";
 import { Accounts } from "@/components/accounts";
+import { Assistant, Toast, addParsed } from "@/components/assistant";
+import { parseQuick } from "@/lib/assistant";
 import { CategoryIcon, TxForm, TxRow } from "@/components/finance";
 import { exportData, importData, update, useAppState, useHydrated, type Transaction, type TxType } from "@/lib/store";
 import { monthKey, shortDate, todayKey, weekday } from "@/lib/date";
@@ -37,6 +39,24 @@ export function HomeView() {
   const ready = useHydrated();
   const [sheet, setSheet] = useState<null | TxType | "settings">(null);
   const [edit, setEdit] = useState<Transaction | null>(null);
+  const [toast, setToast] = useState<Transaction | null>(null);
+  const closeToast = useCallback(() => setToast(null), []);
+
+  // Siri и «Команды»: ссылка вида …/life-app/?add=кофе%20250 сразу записывает операцию.
+  const handled = useRef(false);
+  useEffect(() => {
+    if (!ready || handled.current) return;
+    handled.current = true;
+    const url = new URL(window.location.href);
+    const q = url.searchParams.get("add");
+    if (!q) return;
+    url.searchParams.delete("add");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    const p = parseQuick(q, s);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- одноразовая обработка ссылки из «Команд»
+    if (p) setToast(addParsed(s, p));
+    else alert(`Не понял «${q}». Скажите, например: «кофе 250».`);
+  }, [ready, s]);
 
   const today = todayKey();
   const m = monthKey(today);
@@ -118,6 +138,8 @@ export function HomeView() {
           </div>
         </Card>
 
+        <Assistant s={s} onAdded={setToast} />
+
         <Accounts s={s} />
 
         {soon.length ? (
@@ -195,7 +217,10 @@ export function HomeView() {
       <Sheet open={!!edit} onClose={() => setEdit(null)} title="Операция">
         {edit ? <TxForm key={edit.id} s={s} initial={edit} onDone={() => setEdit(null)} /> : null}
       </Sheet>
+      <Toast tx={toast} s={s} onClose={closeToast} />
       <Sheet open={sheet === "settings"} onClose={() => setSheet(null)} title="Настройки">
+        <SiriSetting />
+        <div className="my-4 h-px bg-border" />
         <CurrencySetting value={cur} />
         <div className="my-4 h-px bg-border" />
         <EnergySetting on={!!s.saver} />
@@ -225,6 +250,61 @@ function Quick({ icon, label, onClick }: { icon: React.ReactNode; label: string;
       {icon}
       {label}
     </button>
+  );
+}
+
+/** Инструкция: запись расходов голосом через Siri и приложение «Команды». */
+function SiriSetting() {
+  const [copied, setCopied] = useState(false);
+  const link = typeof window === "undefined" ? "" : `${window.location.origin}${window.location.pathname.replace(/[^/]*$/, "")}?add=`;
+  return (
+    <div>
+      <CardTitle>Записывать голосом через Siri</CardTitle>
+      <CardDescription className="mt-1">
+        Скажете «Привет, Siri, ayra» → назовёте трату («такси 430») → она запишется сама. Настраивается один раз в приложении «Команды».
+      </CardDescription>
+      <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sub">
+        <li>Скопируйте ссылку кнопкой ниже.</li>
+        <li>
+          Откройте <b>Команды</b> → <b>+</b> → <b>Добавить действие</b> → найдите <b>«Диктовать текст»</b>, язык — русский.
+        </li>
+        <li>
+          Добавьте действие <b>«Кодировать URL»</b> (в поиске — «кодир» или «URL Encode»): оно подготовит русские буквы для ссылки.
+        </li>
+        <li>
+          Добавьте действие <b>«URL»</b>, вставьте ссылку и сразу после неё вставьте переменную <b>«Текст в кодировке URL»</b>.
+        </li>
+        <li>
+          Добавьте действие <b>«Открыть URL-адреса»</b>.
+        </li>
+        <li>
+          Назовите команду, например <b>«ayra»</b>, и нажмите «Готово».
+        </li>
+      </ol>
+      <div className="mt-3 flex gap-2">
+        <code className="min-w-0 flex-1 truncate rounded-md bg-white/[0.06] px-3 py-2.5 text-caption">{link}</code>
+        <Button
+          variant="secondary"
+          className="shrink-0"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(link);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 2000);
+            } catch {
+              prompt("Скопируйте ссылку:", link);
+            }
+          }}
+        >
+          {copied ? <Check /> : <Copy />} {copied ? "Готово" : "Копировать"}
+        </Button>
+      </div>
+      <p className="mt-2 text-caption text-muted-foreground">
+        Важно: команда открывает ayra в Safari. Если вы добавили ayra на экран «Домой», у иконки и у Safari на iPhone
+        разная память — операции из Siri попадут туда, где открыт Safari. Чтобы всё было в одном месте, пользуйтесь ayra
+        через Safari или переносите данные кнопками «Скачать / Загрузить» ниже.
+      </p>
+    </div>
   );
 }
 
