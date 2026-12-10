@@ -66,7 +66,13 @@ export type MeasureEntry = {
 export type SleepEntry = { date: string; hours: number; quality?: number };
 
 export type Account = { id: string; name: string; start: number; video: number };
-export type TxType = "expense" | "income";
+export type TxType = "expense" | "income" | "transfer";
+/**
+ * Операция. Для перевода (transfer):
+ *  счёт → счёт:      accountId → toAccountId
+ *  счёт → копилка:   accountId → goalId
+ *  копилка → счёт:   goalId → toAccountId (accountId пустой)
+ */
 export type Transaction = {
   id: string;
   type: TxType;
@@ -75,8 +81,25 @@ export type Transaction = {
   accountId: string;
   date: string;
   note?: string;
+  toAccountId?: string;
+  goalId?: string;
 };
 export type Budget = { category: string; limit: number };
+/** Регулярный платёж или поступление: подписка, аренда, зарплата. */
+export type Recurring = {
+  id: string;
+  name: string;
+  type: "expense" | "income";
+  amount: number;
+  category: string;
+  accountId: string;
+  /** День месяца 1–31 (если в месяце меньше дней — последний день). */
+  day: number;
+  /** Месяцы YYYY-MM, за которые уже отмечено. */
+  paid: string[];
+};
+/** Копилка — цель накопления. Сколько в ней лежит, считается по переводам. */
+export type SavingGoal = { id: string; name: string; target: number; deadline?: string };
 
 /** Файл в папке на главной. Сам файл (фото, PDF) лежит в IndexedDB, здесь — только описание. */
 export type FolderItem = { id: string; name: string; type: string; size: number; date: string };
@@ -97,6 +120,8 @@ export type State = {
   accounts: Account[];
   transactions: Transaction[];
   budgets: Budget[];
+  recurring: Recurring[];
+  savings: SavingGoal[];
   folders: DocFolder[];
   currency: string;
   /** Экономия энергии: без анимированного фона, надписи и видео на картах. */
@@ -113,10 +138,12 @@ export const EXPENSE_CATEGORIES = [
   "Одежда",
   "Развлечения",
   "Подписки",
+  "Образование",
+  "Красота",
   "Подарки",
   "Другое",
 ];
-export const INCOME_CATEGORIES = ["Зарплата", "Подработка", "Подарки", "Кэшбэк", "Другое"];
+export const INCOME_CATEGORIES = ["Зарплата", "Подработка", "Подарки", "Кэшбэк", "Проценты", "Другое"];
 
 export const DEFAULT_STATE: State = {
   version: 1,
@@ -135,10 +162,12 @@ export const DEFAULT_STATE: State = {
   ],
   transactions: [],
   budgets: [],
+  recurring: [],
+  savings: [],
   folders: [
     { id: "docs", name: "Документы", art: "aurora", seed: 3, files: [] },
-    { id: "receipts", name: "Квитанции", art: "ember", seed: 11, files: [] },
-    { id: "misc", name: "Разное", art: "verdant", seed: 7, files: [] },
+    { id: "receipts", name: "Чеки", art: "ember", seed: 11, files: [] },
+    { id: "misc", name: "Договоры", art: "verdant", seed: 7, files: [] },
   ],
   currency: "₽",
 };

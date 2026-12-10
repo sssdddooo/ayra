@@ -1,19 +1,22 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Download, Droplets, ListPlus, Settings2, Upload, Wallet } from "lucide-react";
+import Link from "next/link";
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, ChevronRight, Download, Settings2, Upload } from "lucide-react";
 import { FluidType } from "@/components/ui/fluid-type";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Sheet } from "@/components/ui/sheet";
+import { Select } from "@/components/ui/input";
 import { FolderShelf } from "@/components/folder-shelf";
-import { exportData, importData, update, useAppState, useHydrated } from "@/lib/store";
-import { shortDate, todayKey, weekday } from "@/lib/date";
-import { fmtNum, uid } from "@/lib/format";
-import { dayCompletion } from "./tasks/tasks-view";
-import { AddTransaction } from "./budget/budget-view";
-import { C, MONO_GLASS } from "@/lib/colors";
+import { Accounts } from "@/components/accounts";
+import { CategoryIcon, TxForm, TxRow } from "@/components/finance";
+import { exportData, importData, update, useAppState, useHydrated, type Transaction, type TxType } from "@/lib/store";
+import { monthKey, shortDate, todayKey, weekday } from "@/lib/date";
+import { fmtMoney, uid } from "@/lib/format";
+import { capital, daysInMonth, daysUntil, monthTotals, payRecurring, plural, totalInGoals, totalOnAccounts, upcoming } from "@/lib/finance";
+import { MONO_GLASS } from "@/lib/colors";
+import { cn } from "@/lib/utils";
 
 function greeting() {
   const h = new Date().getHours();
@@ -23,22 +26,31 @@ function greeting() {
   return "Добрый вечер";
 }
 
-const WATER_STEP = 250; // мл за одно нажатие
+const CURRENCIES = ["₽", "$", "€", "₸", "₴", "Br", "сум", "₾", "֏", "£"];
 
 /**
- * Главная — «пульт на день»: компактная надпись ayra, три кольца прогресса,
- * быстрые действия и папки лентой. Резервная копия данных — в «Настройках» (шестерёнка).
+ * Главная — финансовая сводка: капитал, месяц в цифрах, сколько можно тратить в день,
+ * быстрые действия, счета, ближайшие платежи и последние операции.
  */
 export function HomeView() {
   const s = useAppState();
   const ready = useHydrated();
-  const [sheet, setSheet] = useState<null | "task" | "expense" | "settings">(null);
+  const [sheet, setSheet] = useState<null | TxType | "settings">(null);
+  const [edit, setEdit] = useState<Transaction | null>(null);
 
   const today = todayKey();
-  const done = dayCompletion(s, today);
-  const water = s.water[today] ?? 0;
-  const steps = s.steps[today] ?? 0;
-  const tasksToday = s.tasks.filter((t) => t.period === "day" && t.date === today);
+  const m = monthKey(today);
+  const cur = s.currency;
+  const { income, expense } = monthTotals(s, m);
+  const soon = upcoming(s, 14);
+  const unpaidThisMonth = upcoming(s, 40)
+    .filter((u) => monthKey(u.date) === m && u.r.type === "expense")
+    .reduce((x, u) => x + u.r.amount, 0);
+  const daysLeft = daysInMonth(m) - Number(today.slice(8, 10)) + 1;
+  const free = income - expense - unpaidThisMonth;
+  const perDay = free > 0 ? free / daysLeft : 0;
+  const recent = [...s.transactions].sort((a, b) => b.date.localeCompare(a.date) || 0).slice(0, 5);
+  const inGoals = totalInGoals(s);
 
   return (
     <div>
@@ -60,11 +72,10 @@ export function HomeView() {
         </Button>
       </header>
 
-      {/* Фирменная надпись: ярче контур и больше воздуха — это лицо приложения */}
-      <div className="relative my-1 h-[150px]" data-no-swipe>
+      {/* Фирменная надпись — лицо приложения */}
+      <div className="relative my-1 h-[130px]" data-no-swipe>
         {s.saver ? (
-          // экономия энергии: та же надпись, но неподвижная
-          <p className="grid h-full place-items-center text-[128px] font-bold leading-none tracking-[-0.04em] text-transparent [-webkit-text-stroke:1.5px_rgba(255,255,255,0.6)]">
+          <p className="grid h-full place-items-center text-[112px] font-bold leading-none tracking-[-0.04em] text-transparent [-webkit-text-stroke:1.5px_rgba(255,255,255,0.6)]">
             ayra
           </p>
         ) : (
@@ -73,62 +84,120 @@ export function HomeView() {
       </div>
 
       <section className="space-y-3 px-4">
+        {/* Капитал и месяц */}
         <Card>
-          <div className="mb-4 flex items-baseline justify-between">
-            <CardTitle>Сегодня</CardTitle>
-            <span className="text-caption text-muted-foreground">
-              {tasksToday.length ? `${tasksToday.filter((t) => t.done).length} из ${tasksToday.length} задач` : "задач нет"}
-            </span>
+          <p className="text-sub text-muted-foreground">Всего денег</p>
+          <p className="num mt-0.5 text-[40px] font-bold leading-[44px] tracking-tight">{fmtMoney(capital(s), cur)}</p>
+          <p className="mt-1 text-caption text-muted-foreground">
+            на счетах {fmtMoney(totalOnAccounts(s), cur)}
+            {inGoals ? ` · в копилках ${fmtMoney(inGoals, cur)}` : ""}
+          </p>
+
+          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-white/[0.08] pt-4">
+            <Mini label="Доходы" value={fmtMoney(income, cur)} />
+            <Mini label="Расходы" value={fmtMoney(expense, cur)} />
+            <Mini label="Разница" value={`${income - expense > 0 ? "+" : ""}${fmtMoney(income - expense, cur)}`} />
           </div>
-          <div className="grid grid-cols-3 gap-2">
-            <Ring
-              pct={done ?? 0}
-              color={C.tasks}
-              value={done == null ? "—" : `${done}%`}
-              label="Дела"
-              sub={done == null ? "нет планов" : "на сегодня"}
-            />
-            <Ring
-              pct={(water / Math.max(1, s.profile.waterGoal)) * 100}
-              color={C.water}
-              value={water >= 1000 ? `${fmtNum(Math.round(water / 100) / 10)} л` : fmtNum(water)}
-              label="Вода"
-              sub={`из ${fmtNum(s.profile.waterGoal)} мл`}
-            />
-            <Ring
-              pct={(steps / Math.max(1, s.profile.stepsGoal)) * 100}
-              color={C.steps}
-              value={steps >= 1000 ? `${fmtNum(Math.round(steps / 100) / 10)}k` : fmtNum(steps)}
-              label="Шаги"
-              sub={`из ${fmtNum(s.profile.stepsGoal)}`}
-            />
-          </div>
+          {income > 0 ? (
+            <p className="mt-3 rounded-lg bg-white/[0.05] px-3 py-2.5 text-sub">
+              {free > 0 ? (
+                <>
+                  Можно тратить <b className="num">≈ {fmtMoney(perDay, cur)}</b> в день до конца месяца
+                  {unpaidThisMonth ? <span className="text-muted-foreground"> (с учётом платежей)</span> : null}
+                </>
+              ) : (
+                <>Расходы уже превысили доходы этого месяца на {fmtMoney(-free, cur)}</>
+              )}
+            </p>
+          ) : null}
 
           <div className="mt-4 grid grid-cols-3 gap-2">
-            <Quick icon={<ListPlus />} color={C.tasks} label="Задача" onClick={() => setSheet("task")} />
-            <Quick
-              icon={<Droplets />}
-              color={C.water}
-              label={`+${WATER_STEP} мл`}
-              onClick={() =>
-                update((st) => ({ ...st, water: { ...st.water, [today]: (st.water[today] ?? 0) + WATER_STEP } }))
-              }
-            />
-            <Quick icon={<Wallet />} color={C.money} label="Расход" onClick={() => setSheet("expense")} />
+            <Quick icon={<ArrowUpRight />} label="Расход" onClick={() => setSheet("expense")} />
+            <Quick icon={<ArrowDownLeft />} label="Доход" onClick={() => setSheet("income")} />
+            <Quick icon={<ArrowLeftRight />} label="Перевод" onClick={() => setSheet("transfer")} />
           </div>
         </Card>
 
-        <h2 className="px-1 pt-3 text-title font-semibold tracking-tight">Мои папки</h2>
+        <Accounts s={s} />
+
+        {soon.length ? (
+          <Card>
+            <div className="mb-1 flex items-baseline justify-between">
+              <CardTitle>Скоро платить</CardTitle>
+              <Link href="/plans/" className="text-sub text-muted-foreground">
+                Все
+              </Link>
+            </div>
+            <ul className="divide-y divide-border">
+              {soon.slice(0, 4).map(({ r, date, overdue }) => {
+                const d = daysUntil(date);
+                return (
+                  <li key={r.id + date} className="flex items-center gap-3 py-2.5">
+                    <CategoryIcon name={r.category} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-body">{r.name}</p>
+                      <p className={cn("text-caption", overdue ? "text-foreground" : "text-muted-foreground")}>
+                        {overdue ? "просрочено · " : ""}
+                        {d === 0 ? "сегодня" : d === 1 ? "завтра" : d > 0 ? `через ${d} ${plural(d, "день", "дня", "дней")}` : shortDate(date)}
+                      </p>
+                    </div>
+                    <span className="num text-body font-semibold">
+                      {r.type === "income" ? "+" : "−"}
+                      {fmtMoney(r.amount, cur)}
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => update((st) => payRecurring(st, r, monthKey(date), uid()))}
+                    >
+                      {r.type === "income" ? "Пришло" : "Оплатил"}
+                    </Button>
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
+        ) : null}
+
+        <Card>
+          <div className="mb-1 flex items-baseline justify-between">
+            <CardTitle>Последние операции</CardTitle>
+            {recent.length ? (
+              <Link href="/operations/" className="flex items-center text-sub text-muted-foreground">
+                Все <ChevronRight className="size-4" />
+              </Link>
+            ) : null}
+          </div>
+          {recent.length ? (
+            <ul className="divide-y divide-border">
+              {recent.map((t) => (
+                <TxRow key={t.id} s={s} t={t} onClick={() => setEdit(t)} />
+              ))}
+            </ul>
+          ) : (
+            <p className="py-6 text-center text-sub text-muted-foreground">
+              Пока пусто. Нажмите «Расход» или «Доход» выше, чтобы записать первую операцию.
+            </p>
+          )}
+        </Card>
+
+        <h2 className="px-1 pt-3 text-title font-semibold tracking-tight">Чеки и документы</h2>
         {ready ? <FolderShelf folders={s.folders} layout="row" /> : <div className="h-[260px]" />}
       </section>
 
-      <Sheet open={sheet === "task"} onClose={() => setSheet(null)} title="Задача на сегодня">
-        <QuickTask onDone={() => setSheet(null)} />
+      <Sheet
+        open={sheet === "expense" || sheet === "income" || sheet === "transfer"}
+        onClose={() => setSheet(null)}
+        title="Новая операция"
+      >
+        {sheet && sheet !== "settings" ? <TxForm key={sheet} s={s} defaultType={sheet} onDone={() => setSheet(null)} /> : null}
       </Sheet>
-      <Sheet open={sheet === "expense"} onClose={() => setSheet(null)} title="Новая операция">
-        <AddTransaction s={s} onDone={() => setSheet(null)} />
+      <Sheet open={!!edit} onClose={() => setEdit(null)} title="Операция">
+        {edit ? <TxForm key={edit.id} s={s} initial={edit} onDone={() => setEdit(null)} /> : null}
       </Sheet>
       <Sheet open={sheet === "settings"} onClose={() => setSheet(null)} title="Настройки">
+        <CurrencySetting value={cur} />
+        <div className="my-4 h-px bg-border" />
         <EnergySetting on={!!s.saver} />
         <div className="my-4 h-px bg-border" />
         <DataSettings />
@@ -137,73 +206,46 @@ export function HomeView() {
   );
 }
 
-/** Кольцо прогресса с числом в центре. */
-function Ring({ pct, color, value, label, sub }: { pct: number; color: string; value: string; label: string; sub: string }) {
-  const r = 30;
-  const c = 2 * Math.PI * r;
-  const v = Math.max(0, Math.min(100, pct));
+function Mini({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col items-center text-center">
-      <div className="relative size-[76px]">
-        <svg viewBox="0 0 76 76" className="size-full -rotate-90" aria-hidden="true">
-          <circle cx="38" cy="38" r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="7" />
-          <circle
-            cx="38"
-            cy="38"
-            r={r}
-            fill="none"
-            stroke={color}
-            strokeWidth="7"
-            strokeLinecap="round"
-            strokeDasharray={c}
-            strokeDashoffset={c * (1 - v / 100)}
-            style={{ transition: "stroke-dashoffset .6s cubic-bezier(.22,1,.36,1)", opacity: v ? 1 : 0 }}
-          />
-        </svg>
-        <span className="num absolute inset-0 grid place-items-center text-body font-semibold">{value}</span>
-      </div>
-      <p className="mt-1.5 text-sub font-medium">{label}</p>
-      <p className="text-caption leading-tight text-muted-foreground">{sub}</p>
+    <div className="min-w-0">
+      <p className="text-caption text-muted-foreground">{label}</p>
+      <p className="num truncate text-body font-semibold">{value}</p>
     </div>
   );
 }
 
-function Quick({ icon, color, label, onClick }: { icon: React.ReactNode; color: string; label: string; onClick: () => void }) {
+function Quick({ icon, label, onClick }: { icon: React.ReactNode; label: string; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
       className="flex h-12 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.08] text-body font-semibold text-white transition-transform active:scale-[0.97] active:bg-white/[0.12] [&_svg]:size-[18px]"
     >
-      <span style={{ color }} className="contents">
-        {icon}
-      </span>
+      {icon}
       {label}
     </button>
   );
 }
 
-function QuickTask({ onDone }: { onDone: () => void }) {
-  const [title, setTitle] = useState("");
+function CurrencySetting({ value }: { value: string }) {
   return (
-    <form
-      className="space-y-3"
-      onSubmit={(e) => {
-        e.preventDefault();
-        const t = title.trim();
-        if (!t) return;
-        update((st) => ({
-          ...st,
-          tasks: [...st.tasks, { id: uid(), title: t, period: "day", date: todayKey(), done: false }],
-        }));
-        onDone();
-      }}
-    >
-      <Input autoFocus placeholder="Что нужно сделать?" value={title} onChange={(e) => setTitle(e.target.value)} />
-      <Button type="submit" className="w-full">
-        Добавить
-      </Button>
-    </form>
+    <div className="flex items-center justify-between gap-3">
+      <div>
+        <CardTitle>Валюта</CardTitle>
+        <CardDescription className="mt-1">Знак в суммах. Пересчёта по курсу нет.</CardDescription>
+      </div>
+      <Select
+        value={value}
+        onChange={(e) => update((st) => ({ ...st, currency: e.target.value }))}
+        className="w-24 shrink-0 text-center"
+        aria-label="Валюта"
+      >
+        {(CURRENCIES.includes(value) ? CURRENCIES : [value, ...CURRENCIES]).map((c) => (
+          <option key={c}>{c}</option>
+        ))}
+      </Select>
+    </div>
   );
 }
 
@@ -251,7 +293,7 @@ function DataSettings() {
             const blob = new Blob([exportData()], { type: "application/json" });
             const a = document.createElement("a");
             a.href = URL.createObjectURL(blob);
-            a.download = `ayra-life-${todayKey()}.json`;
+            a.download = `ayra-${todayKey()}.json`;
             a.click();
             setTimeout(() => URL.revokeObjectURL(a.href), 1000);
           }}
@@ -275,7 +317,7 @@ function DataSettings() {
               importData(await f.text());
               alert("Готово! Данные загружены.");
             } catch {
-              alert("Не получилось прочитать файл. Нужен файл, скачанный из ayra life.");
+              alert("Не получилось прочитать файл. Нужен файл, скачанный из ayra.");
             }
           }}
         />

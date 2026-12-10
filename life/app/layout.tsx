@@ -6,9 +6,9 @@ import { Splash } from "@/components/splash";
 import { SPLASH_KEY } from "@/lib/splash";
 
 export const metadata: Metadata = {
-  title: "ayra life — задачи, здоровье, бюджет",
-  description: "Личный трекер: цели, задачи и привычки, здоровье, бюджет.",
-  appleWebApp: { capable: true, title: "ayra life", statusBarStyle: "black-translucent" },
+  title: "ayra — личные финансы",
+  description: "Учёт денег на телефоне: счета, расходы и доходы, копилки, регулярные платежи и аналитика.",
+  appleWebApp: { capable: true, title: "ayra", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {

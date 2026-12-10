@@ -6,7 +6,7 @@ import { GlyphBackground } from "@/components/ui/backgrounds-glyph";
 import { useAppState } from "@/lib/store";
 
 /** Порядок вкладок — такой же, как в нижнем меню. */
-export const TABS = ["/", "/tasks/", "/health/", "/budget/"];
+export const TABS = ["/", "/operations/", "/analytics/", "/plans/"];
 
 const tabIndex = (path: string) => {
   const p = path.endsWith("/") ? path : path + "/";

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, ListChecks, HeartPulse, Wallet } from "lucide-react";
+import { Home, ArrowLeftRight, PieChart, Target } from "lucide-react";
 
 /**
  * Нижний островок в стиле «жидкого стекла».
@@ -15,9 +15,9 @@ import { Home, ListChecks, HeartPulse, Wallet } from "lucide-react";
  */
 const ITEMS = [
   { href: "/", label: "Главная", icon: Home },
-  { href: "/tasks/", label: "Задачи", icon: ListChecks },
-  { href: "/health/", label: "Здоровье", icon: HeartPulse },
-  { href: "/budget/", label: "Бюджет", icon: Wallet },
+  { href: "/operations/", label: "Операции", icon: ArrowLeftRight },
+  { href: "/analytics/", label: "Аналитика", icon: PieChart },
+  { href: "/plans/", label: "Планы", icon: Target },
 ];
 
 const indexOf = (path: string) => {
