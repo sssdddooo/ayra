@@ -4,9 +4,9 @@ export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "ayra life",
-    short_name: "ayra life",
-    description: "Задачи, привычки, здоровье и бюджет",
+    name: "ayra — финансы",
+    short_name: "ayra — финансы",
+    description: "Личные финансы: счета, расходы, копилки и аналитика",
     start_url: ".",
     scope: ".",
     display: "standalone",
