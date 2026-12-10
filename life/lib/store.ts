@@ -126,6 +126,8 @@ export type State = {
   currency: string;
   /** Экономия энергии: без анимированного фона, надписи и видео на картах. */
   saver?: boolean;
+  /** Скрытые советы помощника: id → дата, когда скрыли (через 7 дней покажутся снова). */
+  dismissed?: Record<string, string>;
 };
 
 export const EXPENSE_CATEGORIES = [
