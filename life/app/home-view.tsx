@@ -37,6 +37,7 @@ import { Select } from "@/components/ui/input";
 import { SettingRow } from "@/components/ui/switch";
 import { Money } from "@/components/ui/money";
 
+import { CapitalTrajectory } from "@/components/capital-trajectory";
 import { FolderShelf } from "@/components/folder-shelf";
 import { Accounts } from "@/components/accounts";
 import { FinancialTimeline } from "@/components/financial-timeline";
@@ -674,6 +675,8 @@ function CapitalOverview({
           )}
         </div>
       </div>
+
+      <CapitalTrajectory s={s} today={todayKey()} ready={ready} />
 
       <QuickActionGrid
         onAction={onAction}
