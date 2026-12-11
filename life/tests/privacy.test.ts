@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import { PRIVACY_KEY, readPrivacy, encodePrivacy } from "../lib/privacy";
+assert.equal(readPrivacy(null),false);
+assert.equal(readPrivacy("0"),false);
+assert.equal(readPrivacy("1"),true);
+assert.equal(readPrivacy("true"),false);
+assert.equal(readPrivacy("invalid"),false);
+assert.equal(readPrivacy(encodePrivacy(true)),true);
+assert.equal(readPrivacy(encodePrivacy(false)),false);
+assert.notEqual(PRIVACY_KEY,"ayra-life-v1");
+console.log("Privacy: 8 preference checks passed");
