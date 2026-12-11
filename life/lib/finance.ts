@@ -1,5 +1,5 @@
 import type { Recurring, State, Transaction } from "./store";
-import { fromKey, monthKey, toKey, todayKey } from "./date";
+import { fromKey, lastDays, monthKey, toKey, todayKey } from "./date";
 import { fromMinor, toMinor } from "./money";
 
 // Все денежные расчёты в одном месте, чтобы экраны считали одинаково.
@@ -253,4 +253,10 @@ export function dailyBudget(s: State, today = todayKey()) {
     hasBase: incomeBefore + incomeToday + plannedIncome > 0,
     planned,
   };
+}
+
+/** Расчётная история по текущим счетам и сохранённым операциям. */
+export function capitalTrajectory(s: State, days: 7 | 30 | 90, end = todayKey()) {
+  const until = end > todayKey() ? todayKey() : end;
+  return lastDays(days, until).map(date => ({ date, value: capital(s, date) }));
 }
