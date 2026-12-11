@@ -187,25 +187,31 @@ export function TxForm({
   defaultType = "expense",
   defaultGoal,
   goalOut,
+  draft,
+  submitLabel,
   onDone,
 }: {
   s: State;
   initial?: Transaction;
+  /** Черновик новой операции (из помощника или Siri): поля заполнены, сохраняется как новая. */
+  draft?: Partial<Transaction>;
+  submitLabel?: string;
   defaultType?: TxType;
   /** Открыть сразу как пополнение этой копилки. */
   defaultGoal?: string;
   /** Вместе с defaultGoal: снять деньги из копилки на счёт. */
   goalOut?: boolean;
-  onDone?: () => void;
+  onDone?: (tx: Transaction) => void;
 }) {
-  const [type, setType] = useState<TxType>(initial?.type ?? (defaultGoal ? "transfer" : defaultType));
-  const [amount, setAmount] = useState(initial ? String(initial.amount) : "");
+  const pre = initial ?? draft;
+  const [type, setType] = useState<TxType>(pre?.type ?? (defaultGoal ? "transfer" : defaultType));
+  const [amount, setAmount] = useState(pre?.amount ? String(pre.amount) : "");
   const [category, setCategory] = useState(
-    initial?.type !== "transfer" && initial?.category
-      ? initial.category
-      : (defaultType === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES)[0],
+    pre?.type !== "transfer" && pre?.category
+      ? pre.category
+      : ((pre?.type ?? defaultType) === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES)[0],
   );
-  const [accountId, setAccountId] = useState(initial?.accountId || s.accounts[0]?.id || "");
+  const [accountId, setAccountId] = useState(pre?.accountId || s.accounts[0]?.id || "");
   const firstAcc = s.accounts[0] ? `a:${s.accounts[0].id}` : "";
   const [from, setFrom] = useState(endOf(initial, "from") || (defaultGoal && goalOut ? `g:${defaultGoal}` : firstAcc));
   const [to, setTo] = useState(
@@ -220,8 +226,8 @@ export function TxForm({
             ? `g:${s.savings[0].id}`
             : ""),
   );
-  const [date, setDate] = useState(initial?.date ?? todayKey());
-  const [note, setNote] = useState(initial?.note ?? "");
+  const [date, setDate] = useState(pre?.date ?? todayKey());
+  const [note, setNote] = useState(pre?.note ?? "");
   const [error, setError] = useState("");
   const cats = type === "income" ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
   const acc = s.accounts.some((a) => a.id === accountId) ? accountId : s.accounts[0]?.id;
@@ -259,7 +265,7 @@ export function TxForm({
       ...st,
       transactions: initial ? st.transactions.map((x) => (x.id === id ? tx : x)) : [...st.transactions, tx],
     }));
-    onDone?.();
+    onDone?.(tx);
   };
 
   return (
@@ -370,14 +376,14 @@ export function TxForm({
             onClick={() => {
               if (!confirm("Удалить операцию?")) return;
               update((st) => ({ ...st, transactions: st.transactions.filter((x) => x.id !== initial.id) }));
-              onDone?.();
+              onDone?.(initial);
             }}
           >
             <Trash2 />
           </Button>
         ) : null}
         <Button type="submit" className="h-11 flex-1">
-          {initial ? "Сохранить" : "Добавить"}
+          {submitLabel ?? (initial ? "Сохранить" : "Добавить")}
         </Button>
       </div>
     </form>
