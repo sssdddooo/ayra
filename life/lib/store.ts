@@ -83,6 +83,8 @@ export type Transaction = {
   note?: string;
   toAccountId?: string;
   goalId?: string;
+  /** Операция создана отметкой регулярного платежа (не участвует в «темпе» трат). */
+  recurringId?: string;
 };
 export type Budget = { category: string; limit: number };
 /** Регулярный платёж или поступление: подписка, аренда, зарплата. */
@@ -97,6 +99,8 @@ export type Recurring = {
   day: number;
   /** Месяцы YYYY-MM, за которые уже отмечено. */
   paid: string[];
+  /** Дата создания: платежи с датой раньше неё не считаются просроченными. */
+  createdAt?: string;
 };
 /** Копилка — цель накопления. Сколько в ней лежит, считается по переводам. */
 export type SavingGoal = { id: string; name: string; target: number; deadline?: string };
@@ -128,6 +132,8 @@ export type State = {
   saver?: boolean;
   /** «Живой» анимированный фон из символов (по умолчанию выключен — статичная геометрия). */
   liveBg?: boolean;
+  /** Как показывать счета на главной: компактный список (по умолчанию) или 3D-карты. */
+  accountsView?: "list" | "cards";
   /** Скрытые советы помощника: id → дата, когда скрыли (через 7 дней покажутся снова). */
   dismissed?: Record<string, string>;
 };

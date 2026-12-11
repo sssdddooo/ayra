@@ -2,7 +2,7 @@ import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, type State, type Transaction } f
 import { roundMoney } from "./money";
 import { addDays, monthKey, todayKey } from "./date";
 import { fmtMoney } from "./format";
-import { byCategory, daysInMonth, goalSaved, monthTotals, shiftMonth, upcoming, accountBalance, plural, daysUntil } from "./finance";
+import { byCategory, dailyBudget, daysInMonth, goalSaved, monthTotals, shiftMonth, upcoming, accountBalance, plural, daysUntil } from "./finance";
 
 // Помощник без ИИ: понимает короткие фразы и находит в тратах то, на что стоит обратить внимание.
 // Всё считается на телефоне, данные никуда не отправляются.
@@ -219,23 +219,23 @@ export function insights(s: State): Insight[] {
       text: `На ${Math.round(drop.d * 100)}% меньше, чем за то же время прошлого месяца.`,
     });
 
-  // 5. темп месяца: хватит ли доходов
+  // 5. темп месяца: тот же прогноз, что в карточке «Сегодня» (lib/finance.ts → dailyBudget)
   const { income, expense } = monthTotals(s, m);
-  if (income > 0 && day >= 7 && day < dim) {
-    const forecast = (expense / day) * dim;
-    if (forecast > income)
+  const budget = dailyBudget(s);
+  if (budget.hasBase && day >= 7 && day < dim) {
+    if (budget.forecast < 0)
       out.push({
         id: "pace",
         tone: "warn",
-        title: "При таком темпе расходы обгонят доходы",
-        text: `Прогноз на месяц: ${approx(forecast)} при доходах ${money(income)}.`,
+        title: "При таком темпе денег до конца месяца не хватит",
+        text: `Не хватит ≈ ${approx(-budget.forecast)}. Чтобы выйти в ноль, тратьте не больше ${approx(budget.limit)} в день.`,
       });
-    else if (expense < income * 0.7)
+    else if (income > 0 && expense < income * 0.7)
       out.push({
         id: "pace",
         tone: "good",
         title: "Хороший темп",
-        text: `Если так продолжать, отложите ≈ ${approx(income - forecast)} в этом месяце.`,
+        text: `Если так продолжать, к концу месяца останется ≈ ${approx(budget.forecast)}.`,
       });
   }
 

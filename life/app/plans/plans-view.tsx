@@ -15,7 +15,7 @@ import { CategoryIcon, TxForm } from "@/components/finance";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, update, useAppState, type Recurring, type State } from "@/lib/store";
 import { monthKey, monthLabel, shortDate, todayKey } from "@/lib/date";
 import { fmtMoney, parseNum, uid } from "@/lib/format";
-import { daysUntil, dueDate, goalSaved, payRecurring, plural } from "@/lib/finance";
+import { daysUntil, goalSaved, payRecurring, plural, recurringStatus } from "@/lib/finance";
 import { cn } from "@/lib/utils";
 
 /** Планы: лимиты на месяц, регулярные платежи и копилки. */
@@ -171,7 +171,6 @@ function GoalForm({ s, onDone }: { s: State; onDone: () => void }) {
 // ---------------------------------------------------------------- регулярные платежи
 function Payments({ s }: { s: State }) {
   const [adding, setAdding] = useState(false);
-  const m = monthKey(todayKey());
   const cur = s.currency;
   const out = s.recurring.filter((r) => r.type === "expense").reduce((x, r) => roundMoney(x + r.amount), 0);
   const inc = s.recurring.filter((r) => r.type === "income").reduce((x, r) => roundMoney(x + r.amount), 0);
@@ -197,8 +196,8 @@ function Payments({ s }: { s: State }) {
       {list.length ? (
         <ul className="divide-y divide-border">
           {list.map((r) => {
-            const paid = r.paid.includes(m);
-            const date = dueDate(r, m);
+            // E3: если платёж добавлен после своей даты, ждём его уже в следующем месяце
+            const { m: rm, date, paid } = recurringStatus(r);
             const d = daysUntil(date);
             return (
               <li key={r.id} className="flex items-center gap-3 py-2.5">
@@ -206,7 +205,7 @@ function Payments({ s }: { s: State }) {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-body">{r.name}</p>
                   <p className={cn("text-caption", !paid && d < 0 ? "text-foreground" : "text-muted-foreground")}>
-                    {r.day}-го числа ·{" "}
+                    {r.day}-го числа{rm !== monthKey(todayKey()) ? ` · ${shortDate(date)}` : ""} ·{" "}
                     {paid
                       ? r.type === "income"
                         ? "получено"
@@ -227,7 +226,7 @@ function Payments({ s }: { s: State }) {
                     <Check className="size-4" />
                   </span>
                 ) : (
-                  <Button size="sm" variant="secondary" onClick={() => update((st) => payRecurring(st, r, m, uid()))}>
+                  <Button size="sm" variant="secondary" onClick={() => update((st) => payRecurring(st, r, rm, uid()))}>
                     {r.type === "income" ? "Пришло" : "Оплатил"}
                   </Button>
                 )}
@@ -281,6 +280,7 @@ function RecurringForm({ s, onDone }: { s: State; onDone: () => void }) {
               accountId,
               day: Math.min(31, Math.max(1, Number.isFinite(dd) ? dd : 1)),
               paid: [],
+              createdAt: todayKey(),
             },
           ],
         }));

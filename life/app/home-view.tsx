@@ -16,10 +16,11 @@ import { Accounts } from "@/components/accounts";
 import { Assistant, Toast, addParsed } from "@/components/assistant";
 import { parseQuick } from "@/lib/assistant";
 import { CategoryIcon, TxForm, TxRow } from "@/components/finance";
-import { exportData, importData, update, useAppState, useHydrated, type Transaction, type TxType } from "@/lib/store";
-import { monthKey, shortDate, todayKey, weekday } from "@/lib/date";
+import { exportData, importData, update, useAppState, useHydrated, type State, type Transaction, type TxType } from "@/lib/store";
+import { addDays, monthKey, shortDate, todayKey, weekday } from "@/lib/date";
 import { fmtMoney, uid } from "@/lib/format";
-import { capital, daysInMonth, daysUntil, monthTotals, payRecurring, plural, totalInGoals, totalOnAccounts, upcoming } from "@/lib/finance";
+import { capital, daysUntil, futureTransactions, monthTotals, payRecurring, plural, totalInGoals, totalOnAccounts, upcoming, type PlannedItem } from "@/lib/finance";
+import { DailyBudget } from "@/components/daily-budget";
 import { MONO_GLASS } from "@/lib/colors";
 import { cn } from "@/lib/utils";
 
@@ -65,21 +66,19 @@ export function HomeView() {
   const m = monthKey(today);
   const cur = s.currency;
   const { income, expense } = monthTotals(s, m);
-  const soon = upcoming(s, 14);
-  const unpaidThisMonth = upcoming(s, 40)
-    .filter((u) => monthKey(u.date) === m && u.r.type === "expense")
-    .reduce((x, u) => roundMoney(x + u.r.amount), 0);
-  const daysLeft = daysInMonth(m) - Number(today.slice(8, 10)) + 1;
-  const free = income - expense - unpaidThisMonth;
-  const perDay = free > 0 ? free / daysLeft : 0;
-  const recent = [...s.transactions].sort((a, b) => b.date.localeCompare(a.date) || 0).slice(0, 5);
+  const soon = comingUp(s, today);
+  // Последние операции — только наступившие; будущие видны в «Скоро» и в «Операциях»
+  const recent = s.transactions
+    .filter((t) => t.date <= today)
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 5);
   const inGoals = totalInGoals(s);
 
   return (
     <div>
       <header className="flex items-start justify-between gap-3 px-5 pt-[calc(env(safe-area-inset-top)+18px)]">
         <div>
-          <p className="text-sub text-white/60">
+          <p className="text-sub text-ink-3">
             {weekday(today)}, {shortDate(today)}
           </p>
           <p className="text-display font-bold tracking-tight">{greeting()}</p>
@@ -96,9 +95,9 @@ export function HomeView() {
       </header>
 
       {/* Фирменная надпись — лицо приложения */}
-      <div className="relative my-1 h-[130px]" data-no-swipe>
+      <div className="relative my-1 h-[112px]" data-no-swipe>
         {s.saver ? (
-          <p className="grid h-full place-items-center text-[112px] font-bold leading-none tracking-[-0.04em] text-transparent [-webkit-text-stroke:1.5px_rgba(255,255,255,0.6)]">
+          <p className="grid h-full place-items-center text-[96px] font-bold leading-none tracking-[-0.04em] text-transparent [-webkit-text-stroke:1.5px_rgba(255,255,255,0.6)]">
             ayra
           </p>
         ) : (
@@ -107,32 +106,20 @@ export function HomeView() {
       </div>
 
       <section className="space-y-3 px-4">
-        {/* Капитал и месяц */}
-        <Card>
-          <p className="text-sub text-muted-foreground">Всего денег</p>
+        {/* 1. Сколько у меня денег */}
+        <Card className="rise">
+          <p className="text-sub text-ink-3">Всего денег</p>
           <Money value={capital(s)} currency={cur} size="xl" className="mt-1" />
-          <p className="mt-1 text-caption text-muted-foreground">
+          <p className="mt-1 text-caption text-ink-3">
             на счетах {fmtMoney(totalOnAccounts(s), cur)}
             {inGoals ? ` · в копилках ${fmtMoney(inGoals, cur)}` : ""}
           </p>
 
           <div className="mt-4 grid grid-cols-3 gap-2 border-t border-line pt-4">
-            <Mini label="Доходы" value={fmtMoney(income, cur)} />
+            <Mini label={`Доходы, ${monthShort(m)}`} value={fmtMoney(income, cur)} />
             <Mini label="Расходы" value={fmtMoney(expense, cur)} />
-            <Mini label="Разница" value={`${income - expense > 0 ? "+" : ""}${fmtMoney(income - expense, cur)}`} />
+            <Mini label="Разница" value={`${roundMoney(income - expense) > 0 ? "+" : ""}${fmtMoney(income - expense, cur)}`} />
           </div>
-          {income > 0 ? (
-            <p className="mt-3 rounded-tile bg-surface px-3 py-2.5 text-sub">
-              {free > 0 ? (
-                <>
-                  Можно тратить <b className="num">≈ {fmtMoney(perDay, cur, "never")}</b> в день до конца месяца
-                  {unpaidThisMonth ? <span className="text-muted-foreground"> (с учётом платежей)</span> : null}
-                </>
-              ) : (
-                <>Расходы уже превысили доходы этого месяца на {fmtMoney(-free, cur)}</>
-              )}
-            </p>
-          ) : null}
 
           <div className="mt-4 grid grid-cols-3 gap-2">
             <Quick icon={<ArrowUpRight />} label="Расход" onClick={() => setSheet("expense")} />
@@ -141,42 +128,52 @@ export function HomeView() {
           </div>
         </Card>
 
+        {/* 2. Сколько можно тратить сегодня и чем закончится месяц */}
+        <DailyBudget s={s} onIncome={() => setSheet("income")} />
+
         <Assistant s={s} onAdded={setToast} />
 
-        <Accounts s={s} />
-
+        {/* 3. Что предстоит оплатить */}
         {soon.length ? (
           <Card>
             <div className="mb-1 flex items-baseline justify-between">
-              <CardTitle>Скоро платить</CardTitle>
-              <Link href="/plans/" className="text-sub text-muted-foreground">
-                Все
+              <CardTitle>Скоро</CardTitle>
+              <Link href="/plans/" className="flex h-10 items-center text-sub text-ink-3">
+                Планы <ChevronRight className="size-4" />
               </Link>
             </div>
             <ul className="divide-y divide-border">
-              {soon.slice(0, 4).map(({ r, date, overdue }) => {
-                const d = daysUntil(date);
+              {soon.slice(0, 5).map((p) => {
+                const d = daysUntil(p.date);
                 return (
-                  <li key={r.id + date} className="flex items-center gap-3 py-2.5">
-                    <CategoryIcon name={r.category} />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-body">{r.name}</p>
-                      <p className={cn("text-caption", overdue ? "text-foreground" : "text-muted-foreground")}>
-                        {overdue ? "просрочено · " : ""}
-                        {d === 0 ? "сегодня" : d === 1 ? "завтра" : d > 0 ? `через ${d} ${plural(d, "день", "дня", "дней")}` : shortDate(date)}
-                      </p>
-                    </div>
-                    <span className="num text-body font-semibold">
-                      {r.type === "income" ? "+" : "−"}
-                      {fmtMoney(r.amount, cur)}
-                    </span>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => update((st) => payRecurring(st, r, monthKey(date), uid()))}
+                  <li key={p.key} className="flex items-center gap-3 py-2.5">
+                    <CategoryIcon name={p.category} />
+                    <button
+                      type="button"
+                      className="min-w-0 flex-1 text-left"
+                      onClick={() => (p.tx ? setEdit(p.tx) : undefined)}
+                      disabled={!p.tx}
                     >
-                      {r.type === "income" ? "Пришло" : "Оплатил"}
-                    </Button>
+                      <p className="truncate text-body">{p.name}</p>
+                      <p className={cn("truncate text-caption", p.overdue ? "font-semibold text-ink" : "text-ink-3")}>
+                        {p.overdue ? `просрочено · ${shortDate(p.date)}` : d === 0 ? "сегодня" : d === 1 ? "завтра" : `через ${d} ${plural(d, "день", "дня", "дней")}`}
+                        {p.tx ? " · запланировано" : ""}
+                      </p>
+                    </button>
+                    <span className="num shrink-0 text-body font-semibold">
+                      {p.type === "income" ? "+" : "−"}
+                      {fmtMoney(p.amount, cur)}
+                    </span>
+                    {p.recurring ? (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        className="shrink-0"
+                        onClick={() => update((st) => payRecurring(st, p.recurring!, monthKey(p.date), uid()))}
+                      >
+                        {p.type === "income" ? "Пришло" : "Оплатил"}
+                      </Button>
+                    ) : null}
                   </li>
                 );
               })}
@@ -184,11 +181,15 @@ export function HomeView() {
           </Card>
         ) : null}
 
+        {/* 4. Счета — компактно */}
+        <Accounts s={s} />
+
+        {/* 5. Последние операции с датой и счётом */}
         <Card>
           <div className="mb-1 flex items-baseline justify-between">
             <CardTitle>Последние операции</CardTitle>
             {recent.length ? (
-              <Link href="/operations/" className="flex items-center text-sub text-muted-foreground">
+              <Link href="/operations/" className="flex h-10 items-center text-sub text-ink-3">
                 Все <ChevronRight className="size-4" />
               </Link>
             ) : null}
@@ -196,11 +197,11 @@ export function HomeView() {
           {recent.length ? (
             <ul className="divide-y divide-border">
               {recent.map((t) => (
-                <TxRow key={t.id} s={s} t={t} onClick={() => setEdit(t)} />
+                <TxRow key={t.id} s={s} t={t} withDate onClick={() => setEdit(t)} />
               ))}
             </ul>
           ) : (
-            <p className="py-6 text-center text-sub text-muted-foreground">
+            <p className="py-6 text-center text-sub text-ink-3">
               Пока пусто. Нажмите «Расход» или «Доход» выше, чтобы записать первую операцию.
             </p>
           )}
@@ -248,6 +249,29 @@ export function HomeView() {
       </Sheet>
     </div>
   );
+}
+
+const MONTHS_SHORT = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+const monthShort = (m: string) => MONTHS_SHORT[Number(m.slice(5, 7)) - 1];
+
+/** Ближайшие 14 дней: неотмеченные регулярные платежи (и просроченные) + операции с будущей датой. */
+function comingUp(s: State, today: string): PlannedItem[] {
+  const limit = addDays(today, 14);
+  const items: PlannedItem[] = upcoming(s, 14).map(({ r, date, overdue }) => ({
+    key: `r:${r.id}:${date}`,
+    date,
+    name: r.name,
+    category: r.category,
+    type: r.type,
+    amount: r.amount,
+    overdue,
+    recurring: r,
+  }));
+  for (const t of futureTransactions(s, today)) {
+    if (t.date > limit || t.type === "transfer") continue;
+    items.push({ key: `t:${t.id}`, date: t.date, name: t.note || t.category, category: t.category, type: t.type, amount: t.amount, overdue: false, tx: t });
+  }
+  return items.sort((a, b) => a.date.localeCompare(b.date));
 }
 
 function Mini({ label, value }: { label: string; value: string }) {
