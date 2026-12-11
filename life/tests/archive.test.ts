@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { archiveStats, searchArchive } from "../lib/archive";
+import { archiveStats, searchArchive, previewKind } from "../lib/archive";
 import type { DocFolder } from "../lib/store";
 
 const folders: DocFolder[] = [
@@ -25,3 +25,15 @@ assert.equal(renamed[0].files[0].id, folders[0].files[0].id);
 assert.deepEqual(searchArchive(renamed, "покупки").map(f => f.id), ["a"]);
 assert.deepEqual(searchArchive(renamed, "чеки"), []);
 console.log("Architectural Folders: 4 regression checks passed");
+
+assert.equal(previewKind("image/jpeg", "photo.jpg"), "image");
+assert.equal(previewKind("application/pdf", "receipt"), "pdf");
+assert.equal(previewKind("", "receipt.PDF"), "pdf");
+assert.equal(previewKind("text/plain; charset=utf-8", "note.txt"), "text");
+assert.equal(previewKind("", "note.TXT"), "text");
+assert.equal(previewKind("application/octet-stream", "photo.HEIC"), "image");
+assert.equal(previewKind("image/svg+xml", "image.svg"), "external");
+assert.equal(previewKind("text/html", "fake.pdf"), "external");
+assert.equal(previewKind("", "table.xlsx"), "external");
+assert.equal(previewKind("", "document.docx"), "external");
+console.log("Document Viewer: 10 format checks passed");
