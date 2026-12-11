@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { AlertCircle, ArrowUp, Lightbulb, Mic, Sparkles, ThumbsUp, X } from "lucide-react";
+import { AlertCircle, ArrowUp, ChevronRight, Lightbulb, Mic, Sparkles, ThumbsUp, X } from "lucide-react";
 import { Card, CardTitle } from "@/components/ui/card";
 import { CategoryIcon, TxForm } from "@/components/finance";
 import { Sheet } from "@/components/ui/sheet";
@@ -110,8 +110,8 @@ export function Toast({ tx, s, onClose }: { tx: Transaction | null; s: State; on
 }
 
 // ---------------------------------------------------------------- голосовой ввод (если браузер умеет)
-type Rec = { lang: string; interimResults: boolean; start: () => void; stop: () => void; onresult: ((e: { results: { 0: { transcript: string } }[] }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null };
-function getRecognition(): Rec | null {
+export type Rec = { lang: string; interimResults: boolean; start: () => void; stop: () => void; onresult: ((e: { results: { 0: { transcript: string } }[] }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null };
+export function getRecognition(): Rec | null {
   if (typeof window === "undefined") return null;
   const W = window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec };
   const C = W.SpeechRecognition ?? W.webkitSpeechRecognition;
@@ -167,6 +167,9 @@ export function Assistant({ s, onAdded }: { s: State; onAdded: (tx: Transaction)
       <div className="mb-3 flex items-center gap-2">
         <Sparkles className="size-4" />
         <CardTitle>Помощник</CardTitle>
+        <Link href="/assistant/" className="-mr-2 ml-auto flex h-10 items-center gap-0.5 rounded-field px-2 text-sub text-ink-3 active:bg-surface">
+          Спросить <ChevronRight className="size-4" />
+        </Link>
       </div>
       <form
         className="relative"
