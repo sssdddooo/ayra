@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Archive, Search, Folder, ChevronRight, ExternalLink, FileText, FolderPlus, Pencil, Share2, Trash2, Upload } from "lucide-react";
+import { Archive, Search, Folder, ChevronRight, FileText, FolderPlus, Pencil, Trash2, Upload } from "lucide-react";
 import GlassFolder, { type FolderFile } from "@/components/ui/glass-folder-cards";
+import { DocumentViewer } from "@/components/document-viewer";
 import { Sheet } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -47,6 +48,7 @@ function useThumbs(folders: DocFolder[]) {
       const next: Record<string, string> = {};
       for (const id of ids ? ids.split(",") : []) {
         const blob = await getFile(id).catch(() => undefined);
+        if (!live) return;
         if (blob) {
           next[id] = URL.createObjectURL(blob);
           made.push(next[id]);
@@ -114,8 +116,7 @@ export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder
   };
 
   const removeFile = async (folderId: string, file: FolderItem) => {
-    if (!confirm(`Удалить «${file.name}»?`)) return;
-    try { await deleteFile(file.id); } catch { alert("Не удалось удалить файл. Попробуйте снова."); return; }
+    await deleteFile(file.id);
     update((s) => ({
       ...s,
       folders: s.folders.map((x) => (x.id === folderId ? { ...x, files: x.files.filter((y) => y.id !== file.id) } : x)),
@@ -317,8 +318,10 @@ export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder
       </Sheet>
 
       {/* просмотр файла */}
-      <FileViewer
+      <DocumentViewer
         viewing={viewing}
+        busy={busy}
+        folderName={folders.find(f => f.id === viewing?.folder)?.name}
         onClose={() => setViewing(null)}
         onDelete={(v) => removeFile(v.folder, v.file)}
         onRename={(v) => setRenaming({ folder: v.folder, file: v.file.id, name: v.file.name })}
@@ -372,89 +375,3 @@ export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder
   );
 }
 
-function FileViewer({
-  viewing,
-  onClose,
-  onDelete,
-  onRename,
-}: {
-  viewing: { folder: string; file: FolderItem } | null;
-  onClose: () => void;
-  onDelete: (v: { folder: string; file: FolderItem }) => void;
-  onRename: (v: { folder: string; file: FolderItem }) => void;
-}) {
-  const [url, setUrl] = useState<string | null>(null);
-  const [blob, setBlob] = useState<Blob | null>(null);
-  const id = viewing?.file.id;
-
-  useEffect(() => {
-    if (!id) return;
-    let live = true;
-    let made = "";
-    getFile(id)
-      .then((b) => {
-        if (!live || !b) return;
-        made = URL.createObjectURL(b);
-        setBlob(b);
-        setUrl(made);
-      })
-      .catch(() => {});
-    return () => {
-      live = false;
-      if (made) URL.revokeObjectURL(made);
-      setUrl(null);
-      setBlob(null);
-    };
-  }, [id]);
-
-  if (!viewing) return null;
-  const f = viewing.file;
-  const isImage = f.type.startsWith("image/");
-  const canShare = typeof navigator !== "undefined" && !!navigator.share;
-
-  return (
-    <Sheet open onClose={onClose} title={f.name}>
-      <p className="mb-3 text-caption text-muted-foreground">
-        {kindOf(f.type, f.name)} · {fmtSize(f.size)} · добавлен {shortDate(f.date)}
-      </p>
-      {isImage && url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt={f.name} className="mb-3 max-h-[55svh] w-full rounded-tile object-contain" />
-      ) : !url ? (
-        <p className="mb-3 rounded-tile bg-surface p-4 text-center text-sub text-muted-foreground">
-          Файл не найден на этом устройстве.
-        </p>
-      ) : null}
-      <div className="grid grid-cols-2 gap-2">
-        {url ? (
-          <a
-            href={url}
-            target="_blank"
-            rel="noreferrer"
-            download={isImage ? undefined : f.name}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-field bg-primary text-body font-medium text-primary-foreground"
-          >
-            <ExternalLink className="size-4" /> Открыть
-          </a>
-        ) : null}
-        {canShare && blob ? (
-          <Button
-            variant="secondary"
-            onClick={() => {
-              const file = new File([blob], f.name, { type: f.type || blob.type });
-              navigator.share({ files: [file], title: f.name }).catch(() => {});
-            }}
-          >
-            <Share2 /> Поделиться
-          </Button>
-        ) : null}
-        <Button variant="secondary" onClick={() => onRename(viewing)}>
-          <Pencil /> Переименовать
-        </Button>
-        <Button variant="destructive" onClick={() => onDelete(viewing)}>
-          <Trash2 /> Удалить
-        </Button>
-      </div>
-    </Sheet>
-  );
-}
