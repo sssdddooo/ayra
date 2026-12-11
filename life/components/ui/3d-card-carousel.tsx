@@ -359,13 +359,32 @@ export function Component({
       }
     };
 
+    // AYRA 2.0: кадры рисуем только пока карты видны на экране и вкладка активна — экономия батареи
+    let visible = true;
     const tick = () => {
       renderLoop();
-      frameId.current = requestAnimationFrame(tick);
+      frameId.current = visible && !document.hidden ? requestAnimationFrame(tick) : 0;
     };
+    const resume = () => {
+      if (visible && !document.hidden && !frameId.current) frameId.current = requestAnimationFrame(tick);
+    };
+    const io =
+      typeof IntersectionObserver !== 'undefined' && containerRef.current
+        ? new IntersectionObserver(([e]) => {
+            visible = e.isIntersecting;
+            resume();
+          })
+        : null;
+    if (io && containerRef.current) io.observe(containerRef.current);
+    document.addEventListener('visibilitychange', resume);
 
     frameId.current = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frameId.current);
+    return () => {
+      cancelAnimationFrame(frameId.current);
+      frameId.current = 0;
+      io?.disconnect();
+      document.removeEventListener('visibilitychange', resume);
+    };
   }, [metrics, cardCount]);
 
   const thicknessLayers = [-1.47, -0.73, 0, 0.73, 1.47];

@@ -283,7 +283,7 @@ function Method() {
   const [open, setOpen] = useState(false);
   return (
     <Card>
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center justify-between text-left">
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex min-h-10 w-full items-center justify-between text-left">
         <CardTitle>Как считаются показатели</CardTitle>
         <ChevronDown className={cn("size-5 text-ink-3 transition-transform", open && "rotate-180")} />
       </button>
