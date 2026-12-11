@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "build:pages": "PAGES_BASE_PATH=/ayra/life-app next build && rm -rf ../life-app && cp -r out ../life-app && touch ../.nojekyll",
-    "test": "for f in tests/*.test.ts; do echo \"$f\"; tsx \"$f\" || exit 1; done"
+    "test": "for f in tests/*.test.ts; do echo \"$f\"; tsx \"$f\" || exit 1; done",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@animate-ui/react": "^2.4.6",
@@ -31,6 +32,7 @@
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
-    "typescript": "^5"
+    "typescript": "^5",
+    "@playwright/test": "1.56.1"
   }
 }
