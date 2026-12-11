@@ -13,3 +13,17 @@ export function searchArchive(folders: DocFolder[], query: string) {
   return folders.filter(folder => !q || folder.name.toLocaleLowerCase("ru-RU").includes(q) ||
     folder.files.some(file => file.name.toLocaleLowerCase("ru-RU").includes(q)));
 }
+
+export function previewKind(type: string, name: string): "image" | "pdf" | "text" | "external" {
+  const mime = type.toLowerCase().split(";")[0].trim();
+  const ext = name.toLowerCase().split(".").pop();
+  if (mime === "image/svg+xml" || ext === "svg") return "external";
+  if (mime.startsWith("image/")) return "image";
+  if (mime === "application/pdf") return "pdf";
+  if (mime === "text/plain") return "text";
+  if (mime && mime !== "application/octet-stream") return "external";
+  if (ext === "pdf") return "pdf";
+  if (ext === "txt") return "text";
+  if (["jpg","jpeg","png","webp","gif","heic","heif"].includes(ext ?? "")) return "image";
+  return "external";
+}
