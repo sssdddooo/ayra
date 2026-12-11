@@ -478,7 +478,7 @@ function Limits({ s }: { s: State }) {
                   <div className="mb-1 flex items-center justify-between gap-2 text-sub">
                     <button
                       type="button"
-                      className="font-medium underline decoration-ink-4 decoration-dotted underline-offset-4"
+                      className="-my-2 inline-flex h-10 items-center font-medium underline decoration-ink-4 decoration-dotted underline-offset-4"
                       onClick={() => {
                         setCat(b.category);
                         setLimit(String(b.limit));

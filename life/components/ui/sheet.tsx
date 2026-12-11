@@ -45,7 +45,7 @@ export function Sheet({
         <div aria-hidden className="mx-auto mb-3 h-1 w-9 rounded-full bg-surface-2" />
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="truncate text-title font-bold">{title}</h2>
-          <button aria-label="Закрыть" onClick={onClose} className="grid size-9 shrink-0 place-items-center rounded-full bg-surface active:bg-surface-2">
+          <button aria-label="Закрыть" onClick={onClose} className="grid size-10 shrink-0 place-items-center rounded-full bg-surface active:bg-surface-2">
             <X className="size-4" />
           </button>
         </div>

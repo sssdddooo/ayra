@@ -16,7 +16,7 @@ import { Accounts } from "@/components/accounts";
 import { Assistant, DraftSheet, Toast, parsedDraft } from "@/components/assistant";
 import { parseQuick, readAddParam } from "@/lib/assistant";
 import { CategoryIcon, TxForm, TxRow } from "@/components/finance";
-import { exportData, importData, update, useAppState, useHydrated, type State, type Transaction, type TxType } from "@/lib/store";
+import { exportData, hasImportBackup, importData, undoImport, update, useAppState, useHydrated, type State, type Transaction, type TxType } from "@/lib/store";
 import { addDays, monthKey, shortDate, todayKey, weekday } from "@/lib/date";
 import { fmtMoney, uid } from "@/lib/format";
 import { capital, daysUntil, futureTransactions, monthTotals, payRecurring, plural, totalInGoals, totalOnAccounts, upcoming, type PlannedItem } from "@/lib/finance";
@@ -379,6 +379,7 @@ function CurrencySetting({ value }: { value: string }) {
 
 function DataSettings() {
   const fileInput = useRef<HTMLInputElement>(null);
+  const [canUndo, setCanUndo] = useState(hasImportBackup);
   return (
     <div>
       <CardTitle>Резервная копия</CardTitle>
@@ -412,16 +413,33 @@ function DataSettings() {
             const f = e.target.files?.[0];
             e.target.value = "";
             if (!f) return;
-            if (!confirm("Заменить текущие данные данными из файла?")) return;
+            if (!confirm("Заменить текущие данные данными из файла? Текущие можно будет вернуть.")) return;
             try {
-              importData(await f.text());
-              alert("Готово! Данные загружены.");
+              const r = importData(await f.text());
+              setCanUndo(true);
+              alert(
+                `Готово! Загружено операций: ${r.transactions}.` +
+                  (r.dropped ? ` Повреждённых записей пропущено: ${r.dropped}.` : ""),
+              );
             } catch {
               alert("Не получилось прочитать файл. Нужен файл, скачанный из ayra.");
             }
           }}
         />
       </div>
+      {canUndo ? (
+        <Button
+          variant="ghost"
+          className="mt-2 w-full text-ink-3"
+          onClick={() => {
+            if (!confirm("Вернуть данные, которые были до последней загрузки копии?")) return;
+            undoImport();
+            setCanUndo(false);
+          }}
+        >
+          Вернуть данные до загрузки
+        </Button>
+      ) : null}
     </div>
   );
 }

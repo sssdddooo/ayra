@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { Period } from "./date";
+import { sanitizeState, type CleanReport } from "./sanitize";
 
 // ---------------------------------------------------------------------------
 // Типы данных приложения. Всё хранится в памяти браузера (localStorage) на
@@ -202,9 +203,14 @@ function load() {
   loaded = true;
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) state = { ...DEFAULT_STATE, ...JSON.parse(raw) };
+    if (raw) {
+      const { state: clean, report } = sanitizeState(JSON.parse(raw), DEFAULT_STATE);
+      state = clean;
+      // если что-то пришлось отбросить — исходник сохраняем отдельно, ничего не теряем навсегда
+      if (report.dropped) localStorage.setItem(`${KEY}-raw-${Date.now()}`, raw);
+    }
   } catch {
-    // повреждённые данные — начинаем с чистого листа, старые не трогаем
+    // повреждённые данные — начинаем с чистого листа, старые не трогаем (не сохраняем поверх)
   }
 }
 
@@ -220,8 +226,12 @@ function subscribe(fn: () => void) {
   listeners.add(fn);
   const onStorage = (e: StorageEvent) => {
     if (e.key === KEY && e.newValue) {
-      state = { ...DEFAULT_STATE, ...JSON.parse(e.newValue) };
-      listeners.forEach((l) => l());
+      try {
+        state = sanitizeState(JSON.parse(e.newValue), DEFAULT_STATE).state;
+        listeners.forEach((l) => l());
+      } catch {
+        // данные из другой вкладки повреждены — оставляем текущие
+      }
     }
   };
   window.addEventListener("storage", onStorage);
@@ -265,10 +275,39 @@ export function exportData(): string {
   return JSON.stringify(state, null, 2);
 }
 
-export function importData(json: string) {
-  const parsed = JSON.parse(json);
-  if (!parsed || typeof parsed !== "object" || parsed.version !== 1) throw new Error("Неверный файл");
-  update(() => ({ ...DEFAULT_STATE, ...parsed }));
+const BACKUP_KEY = "ayra-life-before-import";
+
+/**
+ * Загрузить копию (E13): данные проверяются, битые записи отбрасываются.
+ * Текущие данные сохраняются отдельно — загрузку можно отменить.
+ */
+export function importData(json: string): CleanReport {
+  const { state: next, report } = sanitizeState(JSON.parse(json), DEFAULT_STATE);
+  try {
+    localStorage.setItem(BACKUP_KEY, JSON.stringify(state));
+  } catch {
+    // нет места — загрузка всё равно возможна, но без отмены
+  }
+  update(() => next);
+  return report;
+}
+
+export const hasImportBackup = () => {
+  try {
+    return !!localStorage.getItem(BACKUP_KEY);
+  } catch {
+    return false;
+  }
+};
+
+/** Вернуть данные, которые были до последней загрузки копии. */
+export function undoImport() {
+  const raw = localStorage.getItem(BACKUP_KEY);
+  if (!raw) return false;
+  const { state: prev } = sanitizeState(JSON.parse(raw), DEFAULT_STATE);
+  update(() => prev);
+  localStorage.removeItem(BACKUP_KEY);
+  return true;
 }
 
 export function resetData() {

@@ -258,7 +258,7 @@ export function Assistant({ s, onAdded }: { s: State; onAdded: (tx: Transaction)
         </ul>
       ) : null}
       {list.length > 3 ? (
-        <button className="mt-2 w-full py-1.5 text-sub text-muted-foreground" onClick={() => setAll(!all)}>
+        <button className="mt-1 h-10 w-full text-sub text-muted-foreground" onClick={() => setAll(!all)}>
           {all ? "Свернуть" : `Ещё советы: ${list.length - 3}`}
         </button>
       ) : null}
@@ -277,12 +277,12 @@ function InsightRow({ i, s }: { i: Insight; s: State }) {
         <p className="mt-0.5 text-caption text-muted-foreground">{i.text}</p>
         {i.action ? (
           i.action.href ? (
-            <Link href={i.action.href} className="mt-1.5 inline-block text-caption font-semibold underline underline-offset-2">
+            <Link href={i.action.href} className="mt-0.5 inline-flex h-9 items-center text-caption font-semibold underline underline-offset-2">
               {i.action.label}
             </Link>
           ) : i.action.recurring ? (
             <button
-              className="mt-1.5 text-caption font-semibold underline underline-offset-2"
+              className="mt-0.5 h-9 text-caption font-semibold underline underline-offset-2"
               onClick={() => {
                 const r = i.action!.recurring!;
                 const paidNow = s.transactions.some(
@@ -301,7 +301,7 @@ function InsightRow({ i, s }: { i: Insight; s: State }) {
       </div>
       <button
         aria-label="Скрыть совет"
-        className="-m-1 self-start p-1 text-muted-foreground"
+        className="-m-2.5 grid size-10 shrink-0 place-items-center self-start text-muted-foreground"
         onClick={() => update((st) => ({ ...st, dismissed: { ...st.dismissed, [i.id]: todayKey() } }))}
       >
         <X className="size-4" />

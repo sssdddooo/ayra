@@ -11,9 +11,10 @@ const eslintConfig = defineConfig([
     files: ["components/ui/glass-folder-cards.tsx"],
     rules: { "react-hooks/refs": "off", "react-hooks/set-state-in-effect": "off" },
   },
+  // Автотесты расчётов: тестовые данные описаны свободно
   {
-    files: ["components/ui/liquid-glass-tab-bar.tsx"],
-    rules: { "react-hooks/exhaustive-deps": "off" },
+    files: ["tests/**/*.ts"],
+    rules: { "@typescript-eslint/no-explicit-any": "off" },
   },
   {
     files: [

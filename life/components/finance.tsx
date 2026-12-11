@@ -73,7 +73,7 @@ export function MonthNav({ month, onChange }: { month: string; onChange: (m: str
       <Button variant="ghost" size="icon" aria-label="Предыдущий месяц" onClick={() => onChange(shiftMonth(month, -1))}>
         <ChevronLeft />
       </Button>
-      <button className="text-body font-semibold" onClick={() => onChange(monthKey(todayKey()))}>
+      <button className="h-11 rounded-field px-3 text-body font-semibold active:bg-surface" onClick={() => onChange(monthKey(todayKey()))}>
         {monthLabel(month)}
       </button>
       <Button variant="ghost" size="icon" aria-label="Следующий месяц" onClick={() => onChange(shiftMonth(month, 1))}>
