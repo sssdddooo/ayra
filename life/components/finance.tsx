@@ -93,7 +93,7 @@ export function txTitle(s: State, t: Transaction) {
 }
 
 function txSub(s: State, t: Transaction) {
-  const acc = (id?: string) => s.accounts.find((a) => a.id === id)?.name ?? "—";
+  const acc = (id?: string) => s.accounts.find((a) => a.id === id)?.name ?? "удалённый счёт";
   if (t.type === "transfer") {
     if (t.goalId && t.accountId) return acc(t.accountId);
     if (t.goalId) return `на ${acc(t.toAccountId)}`;

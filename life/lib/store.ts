@@ -65,7 +65,17 @@ export type MeasureEntry = {
 };
 export type SleepEntry = { date: string; hours: number; quality?: number };
 
-export type Account = { id: string; name: string; start: number; video: number };
+export type AccountKind = "card" | "cash" | "savings" | "other";
+export type Account = {
+  id: string;
+  name: string;
+  /** Начальный остаток — сколько было на счёте, когда его добавили. */
+  start: number;
+  /** Номер узора карты (исторически — номер видео). */
+  video: number;
+  /** Тип счёта (необязательный: у старых счетов его нет). */
+  kind?: AccountKind;
+};
 export type TxType = "expense" | "income" | "transfer";
 /**
  * Операция. Для перевода (transfer):
