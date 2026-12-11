@@ -16,7 +16,7 @@ const tabIndex = (path: string) => {
 };
 
 // Свайп не начинается на этих элементах: поля ввода, графики, карусель карт, надпись ayra.
-const IGNORE = "input, textarea, select, [data-no-swipe], .recharts-wrapper";
+const IGNORE = "input, textarea, select, [data-no-swipe]";
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 /**

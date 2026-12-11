@@ -247,6 +247,8 @@ export function dailyBudget(s: State, today = todayKey()) {
     plannedIncome: fromMinor(plannedIncome),
     pace: fromMinor(pace),
     forecast: fromMinor(forecast),
+    /** Прогноз расходов за месяц: уже потрачено + темп × оставшиеся дни + ожидаемые платежи. */
+    expenseForecast: fromMinor(expenseBefore + spentToday + pace * (daysLeft - 1) + plannedExpense),
     /** Есть ли из чего считать: доходы месяца или ожидаемые поступления. */
     hasBase: incomeBefore + incomeToday + plannedIncome > 0,
     planned,

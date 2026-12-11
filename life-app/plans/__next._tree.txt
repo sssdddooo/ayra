@@ -1,5 +1,5 @@
-:HL["/ayra/life-app/_next/static/chunks/3solt9mekir74.css","style"]
+:HL["/ayra/life-app/_next/static/chunks/40fbjtqkf7yye.css","style"]
 :HC["/",""]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"plans","h":96,"c":"$Q2"}]]
-0:{"b":"b8HtDXV9qkZVb9_fn5Jt1","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"woCWRVtzoD3TPD1P4LnNx","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
