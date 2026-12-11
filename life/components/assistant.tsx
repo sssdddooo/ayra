@@ -219,7 +219,7 @@ function InsightRow({ i, s }: { i: Insight; s: State }) {
                 );
                 update((st) => ({
                   ...st,
-                  recurring: [...st.recurring, { id: uid(), type: "expense", paid: paidNow ? [m] : [], ...r }],
+                  recurring: [...st.recurring, { id: uid(), type: "expense", paid: paidNow ? [m] : [], createdAt: todayKey(), ...r }],
                 }));
               }}
             >

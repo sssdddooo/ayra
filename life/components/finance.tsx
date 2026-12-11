@@ -30,7 +30,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { Segmented } from "@/components/ui/segmented";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, update, type State, type Transaction, type TxType } from "@/lib/store";
-import { monthKey, monthLabel, shortDate, todayKey, weekday } from "@/lib/date";
+import { addDays, monthKey, monthLabel, shortDate, todayKey, weekday } from "@/lib/date";
 import { fmtMoney, parseNum, uid } from "@/lib/format";
 import { shiftMonth } from "@/lib/finance";
 import { cn } from "@/lib/utils";
@@ -102,7 +102,16 @@ function txSub(s: State, t: Transaction) {
   return `${t.note ? `${t.category} · ` : ""}${acc(t.accountId)}`;
 }
 
-export function TxRow({ s, t, onClick }: { s: State; t: Transaction; onClick?: () => void }) {
+/** Короткая дата для списков: «сегодня», «вчера», «9 дек». */
+export function dayLabel(k: string) {
+  const today = todayKey();
+  if (k === today) return "сегодня";
+  if (k === addDays(today, -1)) return "вчера";
+  if (k === addDays(today, 1)) return "завтра";
+  return shortDate(k);
+}
+
+export function TxRow({ s, t, onClick, withDate }: { s: State; t: Transaction; onClick?: () => void; withDate?: boolean }) {
   const icon = t.type === "transfer" ? (t.goalId ? "Копилка" : "Перевод") : t.category;
   return (
     <li>
@@ -110,7 +119,11 @@ export function TxRow({ s, t, onClick }: { s: State; t: Transaction; onClick?: (
         <CategoryIcon name={icon} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-body">{txTitle(s, t)}</p>
-          <p className="truncate text-caption text-muted-foreground">{txSub(s, t)}</p>
+          <p className="truncate text-caption text-muted-foreground">
+            {withDate ? `${dayLabel(t.date)} · ` : ""}
+            {t.date > todayKey() ? "запланировано · " : ""}
+            {txSub(s, t)}
+          </p>
         </div>
         <span
           className={cn(
@@ -140,6 +153,7 @@ export function TxDays({ s, list, onEdit }: { s: State; list: Transaction[]; onE
             <p className="flex justify-between py-1.5 text-caption text-muted-foreground">
               <span>
                 {day === todayKey() ? "Сегодня" : `${weekday(day)}, ${shortDate(day)}`}
+                {day > todayKey() ? " · запланировано" : ""}
               </span>
               {net ? (
                 <span className="num">
