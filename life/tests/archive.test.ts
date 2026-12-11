@@ -17,3 +17,11 @@ assert.deepEqual(searchArchive(folders, " "), folders);
 assert.deepEqual(searchArchive(folders, "missing"), []);
 assert.equal(JSON.stringify(folders), before);
 console.log("Archive: 7 checks passed");
+
+// Regression: renaming metadata must not change file identity or archive totals.
+const renamed = folders.map(f => f.id === "a" ? { ...f, name: "Покупки" } : f);
+assert.deepEqual(archiveStats(renamed), archiveStats(folders));
+assert.equal(renamed[0].files[0].id, folders[0].files[0].id);
+assert.deepEqual(searchArchive(renamed, "покупки").map(f => f.id), ["a"]);
+assert.deepEqual(searchArchive(renamed, "чеки"), []);
+console.log("Architectural Folders: 4 regression checks passed");
