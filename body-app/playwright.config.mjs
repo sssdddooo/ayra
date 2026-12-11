@@ -1,0 +1,2 @@
+import {defineConfig,devices} from '@playwright/test';
+export default defineConfig({testDir:'.',testMatch:'body.e2e.spec.mjs',workers:1,globalTimeout:600000,reporter:'list',use:{trace:'retain-on-failure'},projects:[{name:'chromium-mobile',use:{...devices['Pixel 5']}},{name:'webkit-mobile',use:{...devices['iPhone 13']}}],webServer:{command:'python3 -m http.server 8765 --bind 127.0.0.1 --directory ..',url:'http://127.0.0.1:8765/body-app/',reuseExistingServer:false}});
