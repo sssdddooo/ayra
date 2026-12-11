@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { PrivacyToggle } from "@/components/privacy";
 import { GeometryBackground } from "@/components/geometry-bg";
 import { useAppState } from "@/lib/store";
 
@@ -173,6 +174,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             (dir === "right" ? "page-enter-right" : dir === "left" ? "page-enter-left" : "")
           }
         >
+          <div className="flex justify-end px-[var(--page-gutter)] pt-[calc(env(safe-area-inset-top)+8px)]"><PrivacyToggle /></div>
           {children}
         </div>
       </div>

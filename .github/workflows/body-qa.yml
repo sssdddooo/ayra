@@ -5,7 +5,7 @@ on:
       - 'body-app/**'
       - '.github/workflows/body-qa.yml'
   push:
-    branches: [main, feature/body-app]
+    branches: [main, feature/body-app, feature/body-v2]
     paths:
       - 'body-app/**'
       - '.github/workflows/body-qa.yml'
@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test body-app/qa.test.mjs
+      - run: node --test body-app/qa.test.mjs body-app/v2.test.mjs
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 20

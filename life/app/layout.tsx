@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 // Шрифт Manrope хранится внутри проекта (без запросов к Google): кириллица и латиница.
 import "@fontsource-variable/manrope/wght.css";
 import "./globals.css";
+import { PrivacyProvider } from "@/components/privacy";
 import { BottomNav } from "@/components/bottom-nav";
 import { AppShell } from "@/components/app-shell";
 import { Splash } from "@/components/splash";
@@ -33,8 +34,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full">
         <Splash />
-        <AppShell>{children}</AppShell>
-        <BottomNav />
+        <PrivacyProvider>
+          <AppShell>{children}</AppShell>
+          <BottomNav />
+        </PrivacyProvider>
       </body>
     </html>
   );

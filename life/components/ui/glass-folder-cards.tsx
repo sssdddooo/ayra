@@ -69,6 +69,8 @@ export type FolderMenuItem = {
 
 export type GlassFolderProps = {
   label?: string
+  architectural?: boolean
+  indexLabel?: string
   /** The second line. Defaults to the number of files, which rolls as you add. */
   meta?: string
   /** `light` is milk glass, `dark` is smoked glass. */
@@ -529,6 +531,8 @@ const SAMPLE_FILES: FolderFile[] = [
 
 export default function GlassFolder({
   label = "My Files",
+  architectural = false,
+  indexLabel,
   meta,
   tone = "light",
   art = "aurora",
@@ -714,6 +718,7 @@ export default function GlassFolder({
       ref={rootRef}
       className={"gf-root" + (className ? " " + className : "")}
       data-tone={tone}
+      data-architectural={architectural || undefined}
       data-open={open || undefined}
       data-entered={entered || undefined}
       data-place={labelPlacement}
@@ -767,6 +772,7 @@ export default function GlassFolder({
                 setOpen(!open)
               }}
             />
+            {architectural && <div className="gf-index" aria-hidden="true">{indexLabel} / AYRA</div>}
             <div className="gf-label">
               <span className="gf-title">{label}</span>
               <span className="gf-meta" key={metaLine}>
@@ -902,6 +908,14 @@ export default function GlassFolder({
 }
 
 const GF_CSS = `
+.gf-root[data-architectural] .gf-back { background: #262626; }
+.gf-root[data-architectural] .gf-back-sheen, .gf-root[data-architectural] .gf-spec { display: none; }
+.gf-root[data-architectural] .gf-front { background: #151515; }
+.gf-root[data-architectural] .gf-tint { background: repeating-linear-gradient(135deg, transparent 0 12px, #ffffff08 12px 13px); }
+.gf-root[data-architectural] .gf-index { position: absolute; top: 54px; left: 24px; color: #c4c4c4; font: 600 14px monospace; letter-spacing: 2px; pointer-events: none; }
+.gf-root[data-architectural] .gf-sheet { background: #262626; }
+.gf-root[data-architectural] .gf-menu-item--danger { color: #f5f5f5; }
+
 .gf-root {
   --gf-px: 0;
   --gf-py: 0;
