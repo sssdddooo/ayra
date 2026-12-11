@@ -1,0 +1,73 @@
+name: AYRA — Build and Deploy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ayra-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: life/package-lock.json
+
+      - name: Install dependencies
+        working-directory: life
+        run: npm ci
+
+      - name: Run tests
+        working-directory: life
+        run: npm test
+
+      - name: Build AYRA Life
+        working-directory: life
+        run: npm run build:pages
+
+      - name: Prepare website
+        run: |
+          mkdir -p /tmp/ayra-site
+          git archive HEAD | tar -x -C /tmp/ayra-site
+          rm -rf /tmp/ayra-site/life
+          rm -rf /tmp/ayra-site/.github
+          rm -rf /tmp/ayra-site/life-app
+          cp -r life-app /tmp/ayra-site/life-app
+          touch /tmp/ayra-site/.nojekyll
+          test -f /tmp/ayra-site/index.html
+          test -f /tmp/ayra-site/life-app/index.html
+
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: /tmp/ayra-site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy AYRA
+        id: deployment
+        uses: actions/deploy-pages@v4
