@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus, Search, SlidersHorizontal, X } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Card } from "@/components/ui/card";
@@ -26,6 +26,13 @@ export function OperationsView() {
   const [edit, setEdit] = useState<Transaction | null>(null);
   const cur = s.currency;
   const set = (patch: Partial<TxFilter>) => setF((x) => ({ ...x, ...patch }));
+
+  // Переход из шторки счёта: /operations/?account=ID — все операции этого счёта за всё время
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("account");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- одноразовое чтение адреса после загрузки
+    if (id) setF((x) => ({ ...x, account: id, period: "all" }));
+  }, []);
 
   const list = filterTransactions(s, f, (t) => txTitle(s, t));
   const tot = listTotals(list);

@@ -1,4 +1,4 @@
 :HL["/ayra/life-app/_next/static/chunks/40fbjtqkf7yye.css","style"]
 :HC["/",""]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"woCWRVtzoD3TPD1P4LnNx","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"qpMFJzxgER0Kir_701azB","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
