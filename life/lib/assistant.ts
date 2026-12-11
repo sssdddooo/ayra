@@ -1,7 +1,7 @@
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, type State, type Transaction } from "./store";
 import { roundMoney } from "./money";
 import { addDays, monthKey, todayKey } from "./date";
-import { fmtMoney } from "./format";
+import { fmtMoney, parseNum } from "./format";
 import { byCategory, dailyBudget, daysInMonth, goalSaved, monthTotals, shiftMonth, upcoming, accountBalance, plural, daysUntil } from "./finance";
 
 // Помощник без ИИ: понимает короткие фразы и находит в тратах то, на что стоит обратить внимание.
@@ -51,13 +51,11 @@ export function parseQuick(text: string, s: State): Parsed | null {
     t = t.replace(/\sвчера\s/, " ");
   } else t = t.replace(/\sсегодня\s/, " ");
 
-  // сумма: «1 200», «1200,50», «1.5к», «2 тыс»
-  const m = t.match(/(\d[\d\s]*(?:[.,]\d{1,2})?)\s*(к|k|тыс\.?|тысяч[иа]?)?(?=\s|₽|руб|р\b|$)/);
-  if (!m) return null;
-  let amount = parseFloat(m[1].replace(/\s/g, "").replace(",", "."));
-  if (m[2]) amount *= 1000;
-  if (!Number.isFinite(amount) || amount <= 0) return null;
-  let rest = (t.slice(0, m.index) + " " + t.slice((m.index ?? 0) + m[0].length)).replace(/₽|рублей|рубля|рубль|руб\.?|\sр\s/g, " ");
+  // сумма (E4, E10, E11): из всех чисел выбираем то, что похоже на сумму
+  const picked = pickAmount(t);
+  if (!picked) return null;
+  const { amount, sign } = picked;
+  let rest = picked.rest.replace(/₽|рублей|рубля|рубль|руб\.?|(^|\s)р(?=\s|$)/g, " ");
 
   // счёт по названию
   let accountId: string | undefined;
@@ -83,8 +81,10 @@ export function parseQuick(text: string, s: State): Parsed | null {
       break;
     }
   }
-  const incomeByWord = INCOME_HINTS.some((w) => (w === "+" ? rest.includes(w) : has(w))) || text.trim().startsWith("+");
-  const type: Parsed["type"] = INCOME_CATEGORIES.includes(category) && !EXPENSE_CATEGORIES.includes(category)
+  const incomeByWord = sign === "+" || INCOME_HINTS.some((w) => (w === "+" ? rest.includes(w) : has(w))) || text.trim().startsWith("+");
+  const type: Parsed["type"] = sign === "-"
+    ? "expense"
+    : INCOME_CATEGORIES.includes(category) && !EXPENSE_CATEGORIES.includes(category)
     ? "income"
     : incomeByWord && !EXPENSE_CATEGORIES.includes(category)
       ? "income"
@@ -93,7 +93,12 @@ export function parseQuick(text: string, s: State): Parsed | null {
   if (type === "income" && !INCOME_CATEGORIES.includes(category)) category = "Другое";
 
   // заметка — то, что осталось, с заглавной буквы
-  let note = rest.replace(/[+]/g, " ").replace(/\s+/g, " ").trim();
+  let note = rest
+    .replace(/[+]/g, " ")
+    .replace(/(^|\s)[-−–—:=,.;]+(?=\s|$)/g, " ") // висящие знаки: «обед -300» → «обед»
+    .replace(/\s+/g, " ")
+    .trim();
+  if (picked.qty) note = `${picked.qty} × ${note || category.toLowerCase()}`;
   if (note === category.toLowerCase()) note = category;
   return {
     type,
@@ -103,6 +108,88 @@ export function parseQuick(text: string, s: State): Parsed | null {
     accountId,
     date,
   };
+}
+
+// ---------------------------------------------------------------- разбор суммы
+// Число: «1 200», «1200,50», «1.200,50», «1.5к», «2 тыс», «-300», «+5000».
+const NUM_RE =
+  /(^|[^\d\p{L}.,])([-−+]?)(\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{3})*(?:[.,]\d{1,2})?)\s*(к|k|тыс\.?|тысяч[иа]?)?(?=[\s₽$€]|руб|р(?!\p{L})|$)/gu;
+
+type Num = { value: number; start: number; end: number; sign: string; money: boolean; before: string };
+
+function readNum(raw: string): number {
+  const t = raw.replace(/[\s\u00a0\u202f]/g, "");
+  // «1.200» и «1,200» с тремя цифрами после разделителя в сумме — это тысячи
+  if (/^\d{1,3}([.,]\d{3})+$/.test(t)) return Number(t.replace(/[.,]/g, ""));
+  return parseNum(t);
+}
+
+/**
+ * Выбор суммы, когда чисел несколько:
+ *  1) число со знаком валюты или «к/тыс» («90 000 ₽», «2к»);
+ *  2) «2 кофе по 150» → 2 × 150 = 300;
+ *  3) число после «за» («iphone 15 за 90000»);
+ *  4) иначе — самое большое («купил 3 книги 900» → 900).
+ * Остальные числа остаются в заметке.
+ */
+export function pickAmount(text: string): { amount: number; sign: string; rest: string; qty?: number } | null {
+  const nums: Num[] = [];
+  for (const m of text.matchAll(NUM_RE)) {
+    let value = readNum(m[3]);
+    if (m[4]) value *= 1000;
+    if (!Number.isFinite(value) || value <= 0) continue;
+    const start = (m.index ?? 0) + m[1].length;
+    const end = (m.index ?? 0) + m[0].length;
+    const after = text.slice(end, end + 5);
+    nums.push({
+      value,
+      start,
+      end,
+      sign: m[2] === "−" ? "-" : m[2],
+      money: !!m[4] || /^\s*(₽|руб|р(?![\p{L}]))/u.test(after),
+      before: text.slice(0, start).trimEnd().split(/\s+/).pop() ?? "",
+    });
+  }
+  if (!nums.length) return null;
+  // Вырезаем числа вместе с предлогом перед ними («за 90000», «по 150»)
+  const cut = (list: Num[]) => {
+    let r = text;
+    for (const n of [...list].sort((a, b) => b.start - a.start))
+      r = r.slice(0, n.start).replace(/(^|\s)(за|по)\s*$/, " ") + " " + r.slice(n.end);
+    return r;
+  };
+  const round = (v: number) => Math.round(v * 100) / 100;
+
+  const money = nums.find((n) => n.money);
+  if (money) return { amount: round(money.value), sign: money.sign, rest: cut([money]) };
+
+  const po = nums.find((n) => n.before === "по");
+  if (po) {
+    const qty = nums.find((n) => n !== po && n.start < po.start && Number.isInteger(n.value) && n.value <= 99);
+    if (qty) {
+      const rest = cut([qty, po]);
+      return { amount: round(qty.value * po.value), sign: po.sign, rest, qty: qty.value };
+    }
+  }
+  const za = nums.find((n) => n.before === "за");
+  if (za) return { amount: round(za.value), sign: za.sign, rest: cut([za]) };
+
+  const big = nums.reduce((a, b) => (b.value > a.value ? b : a));
+  return { amount: round(big.value), sign: big.sign, rest: cut([big]) };
+}
+
+/** Текст из ссылки «?add=…» (E8): «+» в начале — это знак дохода, а не пробел. */
+export function readAddParam(search: string): string | null {
+  const m = search.match(/[?&]add=([^&#]*)/);
+  if (!m) return null;
+  let raw = m[1];
+  // Если пробелы закодированы плюсами («кофе+250») — это пробелы; ведущий «+» оставляем знаком
+  if (!/%20/i.test(raw) && /\S\+\S/.test(raw)) raw = raw.replace(/(?!^)\+/g, " ");
+  try {
+    return decodeURIComponent(raw).trim() || null;
+  } catch {
+    return raw.trim() || null;
+  }
 }
 
 /** Если в истории уже была операция с такой заметкой — берём её категорию. */

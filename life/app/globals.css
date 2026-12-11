@@ -297,3 +297,11 @@ video::-webkit-media-controls { display: none !important; }
 /* Монохром: видео на банковских картах — чёрно-белые */
 .mono-video video { filter: grayscale(1) contrast(1.05); }
 .gf-root .gf-menu-item--danger { color: #f4f4f2 !important; }
+
+/* Стрелка у выпадающего списка (отдельным классом: так tailwind-merge не убирает фон поля) */
+.select-chevron {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23929292' stroke-width='2.5'><path d='m6 9 6 6 6-6'/></svg>");
+  background-size: 12px;
+  background-position: right 14px center;
+  background-repeat: no-repeat;
+}

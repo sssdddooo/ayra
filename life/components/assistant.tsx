@@ -5,16 +5,17 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { AlertCircle, ArrowUp, Lightbulb, Mic, Sparkles, ThumbsUp, X } from "lucide-react";
 import { Card, CardTitle } from "@/components/ui/card";
-import { CategoryIcon } from "@/components/finance";
+import { CategoryIcon, TxForm } from "@/components/finance";
+import { Sheet } from "@/components/ui/sheet";
 import { update, type State, type Transaction } from "@/lib/store";
 import { insights, parseQuick, type Insight, type Parsed } from "@/lib/assistant";
 import { addDays, monthKey, shortDate, todayKey } from "@/lib/date";
 import { fmtMoney, uid } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-/** Записать разобранную фразу как операцию. Возвращает созданную операцию. */
-export function addParsed(s: State, p: Parsed): Transaction {
-  const tx: Transaction = {
+/** Черновик операции из разобранной фразы. */
+export function parsedDraft(s: State, p: Parsed): Transaction {
+  return {
     id: uid(),
     type: p.type,
     amount: p.amount,
@@ -23,8 +24,48 @@ export function addParsed(s: State, p: Parsed): Transaction {
     date: p.date,
     note: p.note && p.note !== p.category ? p.note : undefined,
   };
+}
+
+/** Записать разобранную фразу как операцию. Возвращает созданную операцию. */
+export function addParsed(s: State, p: Parsed): Transaction {
+  const tx = parsedDraft(s, p);
   update((st) => ({ ...st, transactions: [...st.transactions, tx] }));
   return tx;
+}
+
+/** Шторка «Проверьте запись»: все поля можно поправить до сохранения. */
+export function DraftSheet({
+  s,
+  draft,
+  note,
+  onClose,
+  onSaved,
+}: {
+  s: State;
+  draft: Partial<Transaction> | null;
+  note?: string;
+  onClose: () => void;
+  onSaved: (tx: Transaction) => void;
+}) {
+  return (
+    <Sheet open={!!draft} onClose={onClose} title="Проверьте запись">
+      {draft ? (
+        <>
+          {note ? <p className="-mt-1 mb-3 text-sub text-ink-3">{note}</p> : null}
+          <TxForm
+            key={JSON.stringify(draft)}
+            s={s}
+            draft={draft}
+            submitLabel="Записать"
+            onDone={(tx) => {
+              onClose();
+              onSaved(tx);
+            }}
+          />
+        </>
+      ) : null}
+    </Sheet>
+  );
 }
 
 // ---------------------------------------------------------------- всплывающее «Записано · Отменить»
@@ -83,6 +124,7 @@ export function Assistant({ s, onAdded }: { s: State; onAdded: (tx: Transaction)
   const [listening, setListening] = useState(false);
   const [canMic, setCanMic] = useState(false);
   const [all, setAll] = useState(false);
+  const [review, setReview] = useState<Transaction | null>(null);
   const rec = useRef<Rec | null>(null);
   const parsed = text.trim() ? parseQuick(text, s) : null;
 
@@ -106,9 +148,8 @@ export function Assistant({ s, onAdded }: { s: State; onAdded: (tx: Transaction)
     r.lang = "ru-RU";
     r.interimResults = false;
     r.onresult = (e) => {
-      const said = e.results[0][0].transcript;
-      setText(said);
-      if (parseQuick(said, s)) submit(said);
+      // E5: голос только заполняет строку — запись после проверки и нажатия «Записать»
+      setText(e.results[0][0].transcript);
     };
     r.onend = () => setListening(false);
     r.onerror = () => setListening(false);
@@ -164,20 +205,47 @@ export function Assistant({ s, onAdded }: { s: State; onAdded: (tx: Transaction)
           </button>
         </div>
       </form>
-      <p className="mt-2 min-h-5 px-1 text-caption text-muted-foreground" aria-live="polite">
+      <div className="mt-2 min-h-5" aria-live="polite">
         {parsed ? (
-          <>
-            {parsed.type === "income" ? "Доход" : "Расход"} · <b className="font-semibold text-foreground">{parsed.category}</b> ·{" "}
-            <span className="num">{fmtMoney(parsed.amount, s.currency)}</span> ·{" "}
-            {s.accounts.find((a) => a.id === (parsed.accountId ?? s.accounts[0]?.id))?.name}
-            {parsed.date !== today ? ` · ${shortDate(parsed.date)}` : ""}
-          </>
-        ) : text.trim() ? (
-          "Добавьте сумму, например «такси 430»"
+          <div className="flex items-center gap-3 rounded-tile bg-surface p-2.5 pl-3">
+            <CategoryIcon name={parsed.category} className="size-9 bg-surface-2" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sub font-semibold">
+                {parsed.type === "income" ? "+" : "−"}
+                <span className="num">{fmtMoney(parsed.amount, s.currency)}</span> · {parsed.category}
+              </p>
+              <p className="truncate text-caption text-ink-3">
+                {parsed.type === "income" ? "Доход" : "Расход"} ·{" "}
+                {s.accounts.find((a) => a.id === (parsed.accountId ?? s.accounts[0]?.id))?.name}
+                {parsed.date !== today ? ` · ${shortDate(parsed.date)}` : ""}
+                {parsed.note && parsed.note !== parsed.category ? ` · ${parsed.note}` : ""}
+              </p>
+            </div>
+            <button
+              type="button"
+              className="h-10 shrink-0 rounded-full bg-surface-2 px-3.5 text-sub font-semibold"
+              onClick={() => setReview(parsedDraft(s, parsed))}
+            >
+              Исправить
+            </button>
+          </div>
         ) : (
-          "Пишите как в заметках: «вчера продукты 1200», «зарплата 90000». Можно продиктовать с клавиатуры 🎤"
+          <p className="px-1 text-caption text-ink-3">
+            {text.trim()
+              ? "Добавьте сумму, например «такси 430»"
+              : "Пишите как в заметках: «вчера продукты 1200», «iphone за 90 000». Проверьте строку ниже и нажмите ↑"}
+          </p>
         )}
-      </p>
+      </div>
+      <DraftSheet
+        s={s}
+        draft={review}
+        onClose={() => setReview(null)}
+        onSaved={(tx) => {
+          setText("");
+          onAdded(tx);
+        }}
+      />
 
       {shown.length ? (
         <ul className="mt-3 space-y-2">

@@ -13,8 +13,8 @@ import { SettingRow } from "@/components/ui/switch";
 import { Money } from "@/components/ui/money";
 import { FolderShelf } from "@/components/folder-shelf";
 import { Accounts } from "@/components/accounts";
-import { Assistant, Toast, addParsed } from "@/components/assistant";
-import { parseQuick } from "@/lib/assistant";
+import { Assistant, DraftSheet, Toast, parsedDraft } from "@/components/assistant";
+import { parseQuick, readAddParam } from "@/lib/assistant";
 import { CategoryIcon, TxForm, TxRow } from "@/components/finance";
 import { exportData, importData, update, useAppState, useHydrated, type State, type Transaction, type TxType } from "@/lib/store";
 import { addDays, monthKey, shortDate, todayKey, weekday } from "@/lib/date";
@@ -46,20 +46,24 @@ export function HomeView() {
   const [toast, setToast] = useState<Transaction | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
 
-  // Siri и «Команды»: ссылка вида …/life-app/?add=кофе%20250 сразу записывает операцию.
+  // Siri и «Команды»: ссылка вида …/life-app/?add=кофе%20250 открывает запись на проверку (E5)
+  const [draft, setDraft] = useState<{ tx: Partial<Transaction>; note: string } | null>(null);
   const handled = useRef(false);
   useEffect(() => {
     if (!ready || handled.current) return;
     handled.current = true;
+    const q = readAddParam(window.location.search);
+    if (q == null) return;
     const url = new URL(window.location.href);
-    const q = url.searchParams.get("add");
-    if (!q) return;
     url.searchParams.delete("add");
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
     const p = parseQuick(q, s);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- одноразовая обработка ссылки из «Команд»
-    if (p) setToast(addParsed(s, p));
-    else alert(`Не понял «${q}». Скажите, например: «кофе 250».`);
+    setDraft(
+      p
+        ? { tx: parsedDraft(s, p), note: `Siri услышала: «${q}». Если всё верно — нажмите «Записать».` }
+        : { tx: { type: "expense", note: q }, note: `Не нашли сумму в «${q}». Впишите её вручную.` },
+    );
   }, [ready, s]);
 
   const today = todayKey();
@@ -221,6 +225,7 @@ export function HomeView() {
       <Sheet open={!!edit} onClose={() => setEdit(null)} title="Операция">
         {edit ? <TxForm key={edit.id} s={s} initial={edit} onDone={() => setEdit(null)} /> : null}
       </Sheet>
+      <DraftSheet s={s} draft={draft?.tx ?? null} note={draft?.note} onClose={() => setDraft(null)} onSaved={setToast} />
       <Toast tx={toast} s={s} onClose={closeToast} />
       <Sheet open={sheet === "settings"} onClose={() => setSheet(null)} title="Настройки">
         <SiriSetting />
@@ -304,7 +309,7 @@ function SiriSetting() {
     <div>
       <CardTitle>Записывать голосом через Siri</CardTitle>
       <CardDescription className="mt-1">
-        Скажете «Привет, Siri, ayra» → назовёте трату («такси 430») → она запишется сама. Настраивается один раз в приложении «Команды».
+        Скажете «Привет, Siri, ayra» → назовёте трату («такси 430») → ayra откроется с готовой записью, останется проверить и нажать «Записать». Настраивается один раз в приложении «Команды».
       </CardDescription>
       <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sub">
         <li>Скопируйте ссылку кнопкой ниже.</li>
