@@ -43,6 +43,7 @@ function useThumbs(folders: DocFolder[]) {
   const ids = folders.flatMap((f) => f.files.filter((x) => x.type.startsWith("image/")).map((x) => x.id)).join(",");
   useEffect(() => {
     let live = true;
+    setThumbs({});
     const made: string[] = [];
     (async () => {
       const next: Record<string, string> = {};
@@ -213,7 +214,7 @@ export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder
             image: thumbs[x.id],
           }));
           // Папка читает список файлов один раз, поэтому при изменениях пересоздаём её (key).
-          const key = f.id + "|" + f.files.map((x) => x.id + (thumbs[x.id] ? "+" : "")).join(",") + "|" + f.name + "|" + width;
+          const key = f.id + "|" + f.files.map((x) => x.id + (thumbs[x.id] ?? "") + ":" + x.name).join(",") + "|" + f.name + "|" + width;
           return (
             <GlassFolder
               key={key}
