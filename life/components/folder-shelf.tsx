@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ExternalLink, FileText, FolderPlus, Pencil, Share2, Trash2, Upload } from "lucide-react";
+import { Archive, Search, Folder, ChevronRight, ExternalLink, FileText, FolderPlus, Pencil, Share2, Trash2, Upload } from "lucide-react";
 import GlassFolder, { type FolderFile } from "@/components/ui/glass-folder-cards";
 import { Sheet } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,9 @@ import { update, type DocFolder, type FolderArt, type FolderItem } from "@/lib/s
 import { askPersist, deleteFile, fmtSize, getFile, kindOf, putFile } from "@/lib/files";
 import { shortDate, todayKey } from "@/lib/date";
 import { uid } from "@/lib/format";
+
+import { archiveStats, searchArchive } from "@/lib/archive";
+import { Segmented } from "@/components/ui/segmented";
 
 const ARTS: FolderArt[] = ["aurora", "ember", "verdant", "dusk", "glacier"];
 
@@ -60,6 +63,10 @@ function useThumbs(folders: DocFolder[]) {
 }
 
 export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder[]; layout?: "column" | "row" }) {
+  const [query, setQuery] = useState("");
+  const [mode, setMode] = useState<"folders" | "list">("folders");
+  const stats = archiveStats(folders);
+  const visible = searchArchive(folders, query);
   const row = layout === "row";
   const width = useFolderWidth(row);
   const thumbs = useThumbs(folders);
@@ -74,6 +81,7 @@ export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder
   const [busy, setBusy] = useState(false);
 
   const pick = (folderId: string) => {
+    if (busy) return;
     target.current = folderId;
     input.current?.click();
   };
@@ -146,7 +154,35 @@ export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder
         }}
       />
 
-      <div
+      <section className="min-w-0 space-y-4 pb-4" aria-label="Архив документов">
+        <div className="flex items-center justify-between">
+          <p className="ayra-editorial">07 / Document Archive</p>
+          <Archive className="size-5 text-ink-3" aria-hidden="true" />
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {[[String(stats.folders), "Папки"], [String(stats.files), "Файлы"], [fmtSize(stats.bytes), "Объём файлов"]].map(([value, label]) => (
+            <div key={label} className="min-w-0 rounded-field border border-line bg-surface p-3">
+              <p className="num break-words text-headline font-semibold">{value}</p>
+              <p className="text-caption text-ink-3">{label}</p>
+            </div>
+          ))}
+        </div>
+        <div className="flex items-center gap-2">
+          <Search className="size-5 shrink-0 text-ink-3" aria-hidden="true" />
+          <Input type="search" aria-label="Поиск документов и папок" placeholder="Найти документ" value={query} onChange={e => setQuery(e.target.value)} />
+        </div>
+        <Segmented<"folders" | "list"> value={mode} onChange={setMode} options={[{value:"folders",label:"Папки"},{value:"list",label:"Список"}]} label="Вид архива" fullWidth />
+        {busy && <p role="status" className="text-sub text-ink-3">Сохранение файлов…</p>}
+        {!visible.length && <p role="status" className="rounded-field border border-line p-4 text-sub text-ink-3">{folders.length ? "Ничего не найдено" : "Архив пока пуст. Создайте папку."}</p>}
+        {mode === "list" && visible.map(f => (
+          <button key={f.id} type="button" onClick={() => { lastOpen.current = f.id; setListId(f.id); }} className="flex min-h-14 w-full items-center gap-3 rounded-field border border-line bg-surface p-3 text-left">
+            <Folder className="size-5 shrink-0 text-ink-3" aria-hidden="true" />
+            <span className="min-w-0 flex-1"><span className="block break-words text-body">{f.name}</span><span className="block text-caption text-ink-3">{f.files.length} {plural(f.files.length)}</span></span>
+            <ChevronRight className="size-5 shrink-0 text-ink-3" aria-hidden="true" />
+          </button>
+        ))}
+      </section>
+      {mode === "folders" && <div
         className={
           row
             ? "no-scrollbar -mx-4 flex snap-x snap-mandatory items-end gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain px-4 pb-7"
@@ -154,7 +190,7 @@ export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder
         }
         data-no-swipe={row ? "" : undefined}
       >
-        {folders.map((f, i) => {
+        {visible.map((f, i) => {
           const files: FolderFile[] = f.files.map((x) => ({
             name: x.name,
             meta: x.type.startsWith("image/") ? shortDate(x.date) : kindOf(x.type, x.name),
@@ -196,6 +232,7 @@ export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder
           <button
             type="button"
             onClick={addFolder}
+            disabled={busy}
             className="mb-[6%] flex shrink-0 snap-start flex-col items-center justify-center gap-2 rounded-tile bg-surface text-sub text-muted-foreground transition-colors active:bg-surface-2"
             style={{ width: Math.round(width * 0.62), height: Math.round(width * 0.72) }}
           >
@@ -205,9 +242,9 @@ export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder
             {busy ? "Сохраняю…" : "Новая папка"}
           </button>
         ) : null}
-      </div>
+      </div>}
 
-      {row ? null : (
+      {row && mode === "folders" ? null : (
       <div className="mt-2 grid grid-cols-2 gap-2">
         <Button variant="secondary" onClick={addFolder}>
           <FolderPlus /> Новая папка
@@ -221,7 +258,7 @@ export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder
         </Button>
       </div>
       )}
-      {row ? null : (
+      {row || mode === "list" ? null : (
         <p className="px-1 text-caption text-muted-foreground">
           Нажмите на папку, чтобы открыть, на «···» — чтобы добавить файл, переименовать или удалить.
         </p>
@@ -255,7 +292,7 @@ export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder
           ))}
         </ul>
         {listFolder ? (
-          <Button className="mt-3 w-full" onClick={() => pick(listFolder.id)}>
+          <Button className="mt-3 w-full" disabled={busy} onClick={() => pick(listFolder.id)}>
             <Upload /> Добавить файл
           </Button>
         ) : null}
