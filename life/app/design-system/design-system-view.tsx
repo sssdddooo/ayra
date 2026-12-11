@@ -238,7 +238,7 @@ export function DesignSystemView() {
             <Skeleton className="h-16 w-full" />
           </div>
           <Divider />
-          <ErrorState text="Не получилось прочитать файл. Проверьте, что это копия из ayra." onRetry={() => undefined} />
+          <ErrorState text="Не получилось прочитать файл. Проверьте, что это копия из ayra." onRetry={() => alert("Это образец. В приложении эта кнопка повторяет действие, которое не удалось.")} />
         </Card>
 
         <SectionTitle>Шторка</SectionTitle>
