@@ -79,6 +79,9 @@ export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder
   const [viewing, setViewing] = useState<{ folder: string; file: FolderItem } | null>(null);
   const [renaming, setRenaming] = useState<{ folder: string; file?: string; name: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [creating, setCreating] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<DocFolder | null>(null);
+  const [deleteError, setDeleteError] = useState("");
 
   const pick = (folderId: string) => {
     if (busy) return;
@@ -112,7 +115,7 @@ export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder
 
   const removeFile = async (folderId: string, file: FolderItem) => {
     if (!confirm(`Удалить «${file.name}»?`)) return;
-    await deleteFile(file.id).catch(() => {});
+    try { await deleteFile(file.id); } catch { alert("Не удалось удалить файл. Попробуйте снова."); return; }
     update((s) => ({
       ...s,
       folders: s.folders.map((x) => (x.id === folderId ? { ...x, files: x.files.filter((y) => y.id !== file.id) } : x)),
@@ -120,22 +123,34 @@ export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder
     setViewing(null);
   };
 
-  const removeFolder = async (f: DocFolder) => {
-    if (!confirm(`Удалить папку «${f.name}»${f.files.length ? ` и ${f.files.length} ${plural(f.files.length)} в ней` : ""}?`)) return;
-    for (const x of f.files) await deleteFile(x.id).catch(() => {});
-    update((s) => ({ ...s, folders: s.folders.filter((x) => x.id !== f.id) }));
+  const removeFolder = (f: DocFolder) => { setDeleteError(""); setRemoving(f); };
+  const confirmRemove = async () => {
+    if (!removing || busy) return;
+    const f = folders.find(x => x.id === removing.id);
+    if (!f) { setRemoving(null); return; }
+    setBusy(true);
+    setDeleteError("");
+    try {
+      for (const x of f.files) {
+        await deleteFile(x.id);
+        update(s => ({ ...s, folders: s.folders.map(y => y.id === f.id ? { ...y, files: y.files.filter(z => z.id !== x.id) } : y) }));
+      }
+      update(s => ({ ...s, folders: s.folders.filter(x => x.id !== f.id) }));
+      setRemoving(null);
+      setListId(null);
+      setOpenId(null);
+    } catch {
+      setDeleteError("Удаление остановлено. Неудалённые файлы сохранены.");
+    } finally { setBusy(false); }
   };
 
-  const addFolder = () => {
-    const name = prompt("Название папки", "Новая папка")?.trim();
-    if (!name) return;
-    update((s) => ({
-      ...s,
-      folders: [
-        ...s.folders,
-        { id: uid(), name, art: ARTS[s.folders.length % ARTS.length], seed: 3 + s.folders.length * 4, files: [] },
-      ],
-    }));
+  const addFolder = () => { if (!busy) setCreating("Новая папка"); };
+  const saveFolder = () => {
+    const name = creating?.trim();
+    if (!name || busy) return;
+    update(s => ({ ...s, folders: [...s.folders, { id: uid(), name, art: ARTS[s.folders.length % ARTS.length], seed: 3 + s.folders.length * 4, files: [] }] }));
+    setCreating(null);
+    setQuery("");
   };
 
   const listFolder = folders.find((f) => f.id === listId);
@@ -201,6 +216,8 @@ export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder
           return (
             <GlassFolder
               key={key}
+              architectural
+              indexLabel={String(folders.findIndex(x => x.id === f.id) + 1).padStart(2, "0")}
               label={f.name}
               meta={f.files.length ? `${f.files.length} ${plural(f.files.length)}` : "пусто"}
               art="none"
@@ -265,7 +282,8 @@ export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder
       )}
 
       {/* все файлы папки */}
-      <Sheet open={!!listFolder} onClose={() => setListId(null)} title={listFolder?.name}>
+      <Sheet open={!!listFolder} onClose={() => setListId(null)} title={listFolder?.name} variant="editorial" eyebrow="Architectural Folders">
+        {listFolder && <div className="mb-4 grid grid-cols-2 gap-2"><Button variant="outline" disabled={busy} onClick={() => setRenaming({folder:listFolder.id,name:listFolder.name})}><Pencil /> Название</Button><Button variant="outline" disabled={busy} onClick={() => removeFolder(listFolder)}><Trash2 /> Удалить</Button></div>}
         <ul className="divide-y divide-border">
           {listFolder?.files.map((x) => (
             <li key={x.id}>
@@ -306,8 +324,22 @@ export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder
         onRename={(v) => setRenaming({ folder: v.folder, file: v.file.id, name: v.file.name })}
       />
 
+      <Sheet open={creating !== null} onClose={() => setCreating(null)} title="Новая папка" variant="editorial" eyebrow="Document Archive">
+        <form className="space-y-3" onSubmit={e => { e.preventDefault(); saveFolder(); }}>
+          <Input aria-label="Название папки" value={creating ?? ""} onChange={e => setCreating(e.target.value)} />
+          <Button type="submit" fullWidth disabled={!creating?.trim() || busy}>Создать папку</Button>
+        </form>
+      </Sheet>
+      <Sheet open={!!removing} onClose={() => { if (!busy) setRemoving(null); }} title="Удалить папку?" variant="editorial" closeOnBackdrop={!busy} closeOnEscape={!busy} showClose={!busy}>
+        <div className="space-y-3">
+          <p className="break-words text-body">Папка «{removing?.name}» и её документы будут удалены с устройства. Это действие нельзя отменить.</p>
+          {deleteError && <p role="alert" className="text-sub">{deleteError}</p>}
+          <Button fullWidth loading={busy} onClick={confirmRemove}>Удалить папку</Button>
+          <Button fullWidth variant="outline" disabled={busy} onClick={() => setRemoving(null)}>Отмена</Button>
+        </div>
+      </Sheet>
       {/* переименование папки или файла */}
-      <Sheet open={!!renaming} onClose={() => setRenaming(null)} title="Новое название">
+      <Sheet open={!!renaming} onClose={() => setRenaming(null)} title="Новое название" variant="editorial" eyebrow="Document Archive">
         {renaming ? (
           <form
             className="space-y-3"
@@ -329,8 +361,8 @@ export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder
               setRenaming(null);
             }}
           >
-            <Input autoFocus value={renaming.name} onChange={(e) => setRenaming({ ...renaming, name: e.target.value })} />
-            <Button type="submit" className="w-full">
+            <Input aria-label="Новое название" value={renaming.name} onChange={(e) => setRenaming({ ...renaming, name: e.target.value })} />
+            <Button type="submit" disabled={!renaming.name.trim()} className="w-full">
               Сохранить
             </Button>
           </form>
