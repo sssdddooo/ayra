@@ -1,3 +1,5 @@
+"use client";
+import { usePrivacy } from "@/components/privacy";
 
 import { cn } from "@/lib/utils";
 import {
@@ -114,6 +116,7 @@ function Money({
   showCurrency = true,
   adaptive = false,
 }: MoneyProps) {
+  const privacy = usePrivacy();
   const parts = moneyParts(value, cents);
 
   const visual = moneyVariants[variant];
@@ -173,7 +176,7 @@ function Money({
      while hidden.
      ======================================================== */
 
-  if (hidden) {
+  if (hidden || privacy) {
     return (
       <span
         data-slot="money"
