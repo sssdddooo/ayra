@@ -118,7 +118,7 @@ function ChartTip({ x, y, width, height, side = 'top', gap = 10, rise = 0, reduc
     if (!el) return;
     const w = el.offsetWidth, h = el.offsetHeight;
     setBox((was) => (was && was.w === w && was.h === h ? was : { w, h }));
-  });
+  }, [children, width, height]);
   useEffect(() => { if (box) placed.current = true; }, [box]);
   const fit = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), Math.max(lo, hi));
   let left = 0, top = 0;
