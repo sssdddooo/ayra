@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { GlyphBackground } from "@/components/ui/backgrounds-glyph";
 import { GeometryBackground } from "@/components/geometry-bg";
 import { useAppState } from "@/lib/store";
 
@@ -143,11 +142,22 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // В режиме экономии энергии — просто тёмный.
   const { saver, liveBg } = useAppState();
   const live = liveBg && !saver;
-  const Root = saver ? PlainBackground : live ? GlyphBackground : GeometryBackground;
+  // Этап 6: «живой» фон (с библиотекой анимаций, ~50 КБ) загружается, только когда он включён.
+  // Пока грузится — показываем статичную геометрию.
+  const [Glyph, setGlyph] = useState<BgComponent | null>(null);
+  useEffect(() => {
+    if (!live || Glyph) return;
+    let alive = true;
+    import("@/components/ui/backgrounds-glyph").then((m) => alive && setGlyph(() => m.GlyphBackground as BgComponent));
+    return () => {
+      alive = false;
+    };
+  }, [live, Glyph]);
+  const Root: BgComponent = saver ? PlainBackground : live && Glyph ? Glyph : GeometryBackground;
 
   return (
     <Root className="fixed inset-0 bg-bg text-ink" glowColor="#cfcfcf" shapeColor="#6f6f6f">
-      {live ? (
+      {live && Glyph ? (
         // Приглушаем символы под содержимым: ярко они видны только вверху.
         <div
           aria-hidden="true"
@@ -169,6 +179,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     </Root>
   );
 }
+
+type BgComponent = React.ComponentType<{ className?: string; children: React.ReactNode; glowColor?: string; shapeColor?: string }>;
 
 function PlainBackground({ className, children }: { className?: string; children: React.ReactNode; glowColor?: string; shapeColor?: string }) {
   return <div className={className}>{children}</div>;

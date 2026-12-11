@@ -10,7 +10,13 @@ import { Segmented } from "@/components/ui/segmented";
 import { TxRow } from "@/components/finance";
 import { Sheet } from "@/components/ui/sheet";
 import { Money } from "@/components/ui/money";
-import { Component as CardCarousel } from "@/components/ui/3d-card-carousel";
+import dynamic from "next/dynamic";
+
+// Этап 6: 3D-карты загружаются, только если выбран вид «Картами» (по умолчанию — список).
+const CardCarousel = dynamic(() => import("@/components/ui/3d-card-carousel").then((m) => m.Component), {
+  ssr: false,
+  loading: () => <div className="skeleton h-full w-full" />,
+});
 import { update, type Account, type AccountKind, type State } from "@/lib/store";
 import { ACCOUNT_KINDS, accountKind, accountUses, deleteAccountDrop, deleteAccountMove } from "@/lib/accounts";
 import { fmtMoney, parseNum, uid } from "@/lib/format";
