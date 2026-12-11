@@ -4,8 +4,10 @@ import { Eye, EyeOff } from "lucide-react";
 import { PRIVACY_KEY, readPrivacy, encodePrivacy } from "@/lib/privacy";
 
 let fallback = false;
+let storageFailed = false;
 const listeners = new Set<() => void>();
 function snapshot() {
+  if (storageFailed) return fallback;
   try { return readPrivacy(localStorage.getItem(PRIVACY_KEY)); } catch { return fallback; }
 }
 function subscribe(fn: () => void) {
@@ -16,7 +18,7 @@ function subscribe(fn: () => void) {
 }
 function toggle() {
   fallback = !snapshot();
-  try { localStorage.setItem(PRIVACY_KEY, encodePrivacy(fallback)); } catch {}
+  try { localStorage.setItem(PRIVACY_KEY, encodePrivacy(fallback)); storageFailed = false; } catch { storageFailed = true; }
   listeners.forEach(fn => fn());
 }
 const Context = createContext(false);
