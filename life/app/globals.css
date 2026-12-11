@@ -1,37 +1,73 @@
+
 @import "tailwindcss";
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   AYRA 2.0 — дизайн-токены. Единственный источник цветов, размеров и радиусов.
-   Описание и правила — в DESIGN.md. Меняете здесь → меняется всё приложение.
-   ═══════════════════════════════════════════════════════════════════════════ */
+/* ==========================================================
+   AYRA LIFE 3.0
+   ARCHITECTURAL INTELLIGENCE
+   Design System / Foundation
+   ========================================================== */
+
 :root {
-  /* Цвета: строгий монохром */
-  --bg: #050505;          /* фон приложения */
-  --bg-2: #101010;        /* вторичный фон: шторки, поля внутри шторок */
-  --card: #151515;        /* карточки */
-  --surface: #1d1d1d;     /* поверхности внутри карточек: поля, плитки, кнопки */
-  --surface-2: #262626;   /* приподнятое: активный сегмент, нажатие */
-  --ink: #f5f5f5;         /* основной текст */
-  --ink-2: #c4c4c4;       /* текст чуть тише основного */
-  --ink-3: #929292;       /* вторичный текст */
-  --ink-4: #5e5e5e;       /* неактивное, подписи осей */
-  --line: #292929;        /* разделители */
-  --line-soft: #1f1f1f;   /* контур карточек */
+  /* 01 — MONOCHROME PALETTE */
+
+  --bg: #050505;
+  --bg-2: #101010;
+  --card: #151515;
+  --surface: #1d1d1d;
+  --surface-2: #262626;
+
+  --ink: #f5f5f5;
+  --ink-2: #c4c4c4;
+  --ink-3: #929292;
+  --ink-4: #5e5e5e;
+
+  --line: #292929;
+  --line-soft: #1f1f1f;
   --focus: rgba(245, 245, 245, 0.55);
 
-  /* Радиусы */
-  --r-card: 22px;
+  /* 02 — ARCHITECTURAL GEOMETRY */
+
+  --r-card: 20px;
   --r-tile: 16px;
   --r-btn: 16px;
-  --r-field: 14px;
+  --r-field: 16px;
   --r-sheet: 28px;
+  --r-pill: 999px;
 
-  /* Движение */
+  /* 03 — SPACING SYSTEM */
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 48px;
+  --space-10: 64px;
+
+  --page-gutter: 20px;
+  --section-gap: 32px;
+  --touch-target: 44px;
+
+  /* 04 — MOTION SYSTEM */
+
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 160ms;
-  --dur: 280ms;
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  /* Ступени яркости для графиков: от белого к тёмно-серому */
+  --dur-fast: 160ms;
+  --dur: 250ms;
+
+  --dur-press: 100ms;
+  --dur-page: 200ms;
+  --dur-card: 250ms;
+  --dur-sheet: 300ms;
+  --dur-money: 350ms;
+  --dur-chart: 500ms;
+
+  /* 05 — DATA VISUALIZATION */
+
   --series-1: #f5f5f5;
   --series-2: #c4c4c4;
   --series-3: #9a9a9a;
@@ -39,7 +75,13 @@
   --series-5: #595959;
   --series-6: #444444;
 
-  /* ── Совместимость: старые имена ссылаются на новые токены ── */
+  --chart-grid: var(--line);
+  --chart-track: var(--surface-2);
+  --chart-stroke: var(--ink);
+  --chart-stroke-width: 1.5px;
+
+  /* 06 — COMPATIBILITY TOKENS */
+
   --background: var(--bg);
   --foreground: var(--ink);
   --card-foreground: var(--ink);
@@ -57,7 +99,8 @@
   --bad: var(--ink);
   --c-money: var(--ink);
 
-  /* Графики (activity-heatmap, donut-chart, line-chart, sparkline) */
+  /* 07 — LEGACY CHART COMPATIBILITY */
+
   --lt-bg: var(--card);
   --lt-ink: var(--ink);
   --lt-ink-2: var(--ink-2);
@@ -73,16 +116,22 @@
   --lt-ease-out: var(--ease-out);
 }
 
+/* ==========================================================
+   08 — TAILWIND THEME
+   ========================================================== */
+
 @theme inline {
   --color-bg: var(--bg);
   --color-bg-2: var(--bg-2);
   --color-card: var(--card);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
   --color-ink-4: var(--ink-4);
+
   --color-line: var(--line);
   --color-line-soft: var(--line-soft);
 
@@ -109,21 +158,64 @@
   --radius-field: var(--r-field);
   --radius-sheet: var(--r-sheet);
 
-  /* Шкала текста. Исключения: поля ввода 16px (иначе iPhone увеличивает страницу), подписи меню 11px. */
-  --text-display: 32px;  --text-display--line-height: 38px;  --text-display--letter-spacing: -0.03em;
-  --text-title: 21px;    --text-title--line-height: 26px;    --text-title--letter-spacing: -0.02em;
-  --text-headline: 17px; --text-headline--line-height: 22px; --text-headline--letter-spacing: -0.01em;
-  --text-body: 15px;     --text-body--line-height: 21px;
-  --text-sub: 13px;      --text-sub--line-height: 18px;
-  --text-caption: 12px;  --text-caption--line-height: 16px;
-  /* Шкала денег: только для сумм (см. компонент <Money>) */
-  --text-money-xl: 46px; --text-money-xl--line-height: 50px; --text-money-xl--letter-spacing: -0.045em;
-  --text-money-l: 30px;  --text-money-l--line-height: 34px;  --text-money-l--letter-spacing: -0.035em;
-  --text-money-m: 21px;  --text-money-m--line-height: 26px;  --text-money-m--letter-spacing: -0.025em;
+  /* Typography */
 
-  --font-sans: "Manrope Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --text-display: 32px;
+  --text-display--line-height: 40px;
+  --text-display--letter-spacing: -0.035em;
+
+  --text-title: 24px;
+  --text-title--line-height: 32px;
+  --text-title--letter-spacing: -0.025em;
+
+  --text-headline: 18px;
+  --text-headline--line-height: 24px;
+  --text-headline--letter-spacing: -0.015em;
+
+  --text-body: 15px;
+  --text-body--line-height: 22px;
+
+  --text-sub: 13px;
+  --text-sub--line-height: 18px;
+
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+
+  --text-editorial: 11px;
+  --text-editorial--line-height: 16px;
+  --text-editorial--letter-spacing: 0.12em;
+
+  /* Financial typography */
+
+  --text-money-xl: 48px;
+  --text-money-xl--line-height: 56px;
+  --text-money-xl--letter-spacing: -0.045em;
+
+  --text-money-l: 32px;
+  --text-money-l--line-height: 40px;
+  --text-money-l--letter-spacing: -0.035em;
+
+  --text-money-m: 21px;
+  --text-money-m--line-height: 26px;
+  --text-money-m--letter-spacing: -0.025em;
+
+  --font-sans: "Manrope Variable",
+    -apple-system,
+    BlinkMacSystemFont,
+    "SF Pro Text",
+    "Helvetica Neue",
+    system-ui,
+    sans-serif;
+
+  --font-mono: ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
 }
+
+/* ==========================================================
+   09 — DOCUMENT FOUNDATION
+   ========================================================== */
 
 html {
   color-scheme: dark;
@@ -139,172 +231,608 @@ body {
   overflow-x: hidden;
 }
 
-/* Цифры: табличные (одинаковой ширины), чтобы суммы не «прыгали» */
+::selection {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* Stable financial numbers */
+
 .num {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
 }
 
-/* Появление карточек: быстро и один раз */
-@keyframes rise { from { opacity: 0; transform: translate3d(0, 8px, 0); } }
-.rise { animation: rise var(--dur) var(--ease-out) both; }
-.rise:nth-child(2) { animation-delay: 40ms; }
-.rise:nth-child(3) { animation-delay: 80ms; }
-.rise:nth-child(4) { animation-delay: 120ms; }
-.rise:nth-child(n + 5) { animation-delay: 160ms; }
+/* Accessible keyboard focus */
 
-/* Шторка выезжает снизу */
-@keyframes sheet-in { from { transform: translate3d(0, 100%, 0); } }
-@keyframes fade-in { from { opacity: 0; } }
-.sheet-panel { animation: sheet-in 340ms var(--ease-out) both; }
-.sheet-backdrop { animation: fade-in 220ms ease both; }
+:where(
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  [tabindex]
+):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
 
-/* Скелетон загрузки */
-@keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+/* ==========================================================
+   10 — ARCHITECTURAL INTELLIGENCE UTILITIES
+   New components can use these classes.
+   ========================================================== */
+
+.ayra-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.ayra-editorial {
+  color: var(--ink-3);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.ayra-display {
+  font-size: clamp(32px, 11vw, 48px);
+  line-height: 1.16;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.ayra-panel {
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-card);
+  padding: var(--space-5);
+}
+
+.ayra-panel-flat {
+  min-width: 0;
+  background: transparent;
+  border-top: 1px solid var(--line);
+  padding-block: var(--space-5);
+}
+
+.ayra-divider {
+  width: 100%;
+  height: 1px;
+  flex-shrink: 0;
+  background: var(--line);
+}
+
+.ayra-touch {
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+}
+
+.ayra-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.ayra-grid > * {
+  min-width: 0;
+}
+
+.ayra-press {
+  transition:
+    transform var(--dur-press) var(--ease-standard),
+    background-color var(--dur-fast) ease,
+    opacity var(--dur-fast) ease;
+}
+
+.ayra-press:active {
+  transform: scale(0.98);
+}
+
+.ayra-orbit {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 1;
+  color: var(--ink);
+}
+
+.ayra-chart-grid {
+  stroke: var(--chart-grid);
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+}
+
+.ayra-chart-track {
+  fill: none;
+  stroke: var(--chart-track);
+}
+
+.ayra-chart-line {
+  fill: none;
+  stroke: var(--chart-stroke);
+  stroke-width: var(--chart-stroke-width);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (max-width: 360px) {
+  :root {
+    --page-gutter: 16px;
+    --section-gap: 24px;
+  }
+
+  .ayra-panel {
+    padding: var(--space-4);
+  }
+}
+
+/* ==========================================================
+   11 — CARD MOTION
+   ========================================================== */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.rise {
+  animation: rise var(--dur-card) var(--ease-out) both;
+}
+
+.rise:nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.rise:nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.rise:nth-child(4) {
+  animation-delay: 120ms;
+}
+
+.rise:nth-child(n + 5) {
+  animation-delay: 160ms;
+}
+
+/* ==========================================================
+   12 — BOTTOM SHEETS
+   ========================================================== */
+
+@keyframes sheet-in {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.sheet-panel {
+  animation: sheet-in var(--dur-sheet) var(--ease-out) both;
+}
+
+.sheet-backdrop {
+  animation: fade-in var(--dur-page) ease both;
+}
+
+/* ==========================================================
+   13 — LOADING STATES
+   ========================================================== */
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+
+  100% {
+    background-position: -100% 0;
+  }
+}
+
 .skeleton {
-  background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%);
+  background: linear-gradient(
+    90deg,
+    var(--surface) 25%,
+    var(--surface-2) 50%,
+    var(--surface) 75%
+  );
+
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .rise, .sheet-panel, .sheet-backdrop { animation: none; }
-  .skeleton { animation: none; }
-}
+/* ==========================================================
+   14 — RECHARTS COMPATIBILITY
+   ========================================================== */
 
-/* recharts: убрать рамку фокуса вокруг графика при нажатии */
 .recharts-wrapper,
 .recharts-surface {
   outline: none;
 }
 
-/* ---- Прозрачные папки на главной ------------------------------------------
-   Переопределяем вид шаблона GlassFolder через класс .gf-clear, сам шаблон не меняем. */
+.recharts-wrapper:focus-visible,
+.recharts-surface:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ==========================================================
+   15 — GLASS FOLDERS
+   Existing template compatibility.
+   ========================================================== */
+
 .gf-root.gf-clear[data-tone="dark"] .gf-back {
   background: rgba(255, 255, 255, 0.035);
 }
+
 .gf-root.gf-clear[data-tone="dark"] .gf-back-rim path {
   stroke: rgba(255, 255, 255, 0.22);
 }
+
 .gf-root.gf-clear[data-tone="dark"] .gf-tint {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.03) 60%, rgba(0, 0, 0, 0.25) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0.03) 60%,
+    rgba(0, 0, 0, 0.25) 100%
+  );
 }
+
 .gf-root.gf-clear .gf-front {
   -webkit-backdrop-filter: blur(6px) saturate(1.2);
   backdrop-filter: blur(6px) saturate(1.2);
 }
+
 .gf-root.gf-clear[data-tone="dark"] .gf-front-rim {
   opacity: 0.45;
 }
+
 .gf-root.gf-clear[data-tone="dark"] .gf-shadow {
   background: rgba(0, 0, 0, 0.25);
 }
+
 .gf-root.gf-clear[data-tone="dark"] .gf-key--more {
   background: rgba(255, 255, 255, 0.08);
 }
 
-/* ---- Переход между вкладками ------------------------------------------------ */
-@keyframes page-from-right { from { opacity: 0.2; transform: translate3d(28%, 0, 0); } }
-@keyframes page-from-left { from { opacity: 0.2; transform: translate3d(-28%, 0, 0); } }
-.page-enter-right { animation: page-from-right 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.page-enter-left { animation: page-from-left 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
-@media (prefers-reduced-motion: reduce) {
-  .page-enter-right, .page-enter-left { animation: none; }
+/* ==========================================================
+   16 — PAGE TRANSITIONS
+   ========================================================== */
+
+@keyframes page-from-right {
+  from {
+    opacity: 0.2;
+    transform: translate3d(12%, 0, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
-/* ── Нижний островок «жидкое стекло» (по мотивам шаблона liquid-glass-tab-bar) ──
-   Линза — стеклянная «капля» внутри панели, в её рост; переезжает между вкладками на пружине. */
+@keyframes page-from-left {
+  from {
+    opacity: 0.2;
+    transform: translate3d(-12%, 0, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.page-enter-right {
+  animation: page-from-right
+    var(--dur-page)
+    var(--ease-out)
+    both;
+}
+
+.page-enter-left {
+  animation: page-from-left
+    var(--dur-page)
+    var(--ease-out)
+    both;
+}
+
+/* ==========================================================
+   17 — LIQUID GLASS NAVIGATION
+   Existing navigation architecture preserved.
+   ========================================================== */
+
 .lg-bar {
-  --n: 4;                /* число вкладок */
-  --h: 62px;             /* высота капсулы */
-  --pad: 4px;            /* отступ линзы от краёв панели */
-  --lw: calc((100% - var(--pad) * 2) / var(--n)); /* ширина линзы = одна вкладка */
+  --n: 4;
+  --h: 62px;
+  --pad: 4px;
+  --lw: calc((100% - var(--pad) * 2) / var(--n));
+
   position: relative;
   width: 100%;
   max-width: 26rem;
   height: var(--h);
   -webkit-tap-highlight-color: transparent;
 }
+
 .lg-pill {
-  position: absolute; inset: 0; border-radius: 999px;
-  /* AYRA 2.0: полупрозрачная тёмная поверхность, без «жидкого» блеска */
-  background: rgba(16,16,16,.84);
-  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-  box-shadow: 0 0 0 1px rgba(255,255,255,.07), 0 14px 36px rgba(0,0,0,.6);
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-pill);
+
+  background: rgba(16, 16, 16, 0.84);
+
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.07),
+    0 14px 36px rgba(0, 0, 0, 0.6);
 }
-.lg-lens, .lg-rim {
-  position: absolute; top: var(--pad); bottom: var(--pad);
+
+.lg-lens,
+.lg-rim {
+  position: absolute;
+  top: var(--pad);
+  bottom: var(--pad);
   width: var(--lw);
   left: calc(var(--pad) + var(--p) * var(--lw));
-  border-radius: 999px; pointer-events: none;
+
+  border-radius: var(--r-pill);
+  pointer-events: none;
 }
+
 .lg-lens {
-  z-index: 2; overflow: hidden;
-  background: rgba(245,245,245,.1);
+  z-index: 2;
+  overflow: hidden;
+  background: rgba(245, 245, 245, 0.1);
 }
+
 .lg-rim {
   z-index: 4;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.07);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
 }
-.lg-glow { display: none; }
+
+.lg-glow {
+  display: none;
+}
+
 .lg-item {
-  position: absolute; z-index: 3; top: 0; height: 100%;
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  height: 100%;
   width: var(--lw);
+
   left: calc(var(--pad) + var(--j) * var(--lw));
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  color: #6f6f6f; outline: none;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+
+  color: var(--ink-3);
+  outline: none;
+
   transform: translate3d(var(--o, 0px), 0, 0);
 }
-.lg-item > * { transition: transform .32s cubic-bezier(.2,.8,.2,1), opacity .24s ease, color .24s ease, filter .24s ease; }
-.lg-ic { width: 22px; height: 22px; }
+
+.lg-item > * {
+  transition:
+    transform 0.32s var(--ease-standard),
+    opacity 0.24s ease,
+    color 0.24s ease,
+    filter 0.24s ease;
+}
+
+.lg-ic {
+  width: 22px;
+  height: 22px;
+}
+
 .lg-lbl {
-  font-size: 11px; line-height: 13px; font-weight: 700;
-  letter-spacing: -.01em; white-space: nowrap;
-}
-.lg-item.on, .lg-item.on .lg-lbl { color: var(--ink); }
-.lg-item:active .lg-ic { transform: scale(.9); }
-.lg-item:focus-visible .lg-ic { outline: 2px solid rgba(255,255,255,.8); outline-offset: 5px; border-radius: 6px; }
-@media (prefers-reduced-motion: reduce) {
-  .lg-item > * { transition: none; }
+  font-size: 11px;
+  line-height: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 
-/* Прячем системную кнопку «Play» поверх видео на iPhone (видео запускаются кодом). */
-video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
-video::-webkit-media-controls { display: none !important; }
+.lg-item.on,
+.lg-item.on .lg-lbl {
+  color: var(--ink);
+}
 
-/* ── Заставка при запуске (components/splash.tsx): надпись ayra как на главной ── */
+.lg-item:active .lg-ic {
+  transform: scale(0.9);
+}
+
+.lg-item:focus-visible .lg-ic {
+  outline: 2px solid rgba(255, 255, 255, 0.8);
+  outline-offset: 5px;
+  border-radius: 6px;
+}
+
+/* ==========================================================
+   18 — IOS VIDEO COMPATIBILITY
+   ========================================================== */
+
+video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
+
+video::-webkit-media-controls {
+  display: none !important;
+}
+
+/* ==========================================================
+   19 — AYRA SPLASH SCREEN
+   ========================================================== */
+
 .splash {
-  position: fixed; inset: 0; z-index: 300; background: var(--bg); overflow: hidden;
-  transition: opacity .5s ease, transform .5s ease;
-  /* запасной вариант: если скрипт не загрузился, заставка всё равно исчезнет */
-  animation: splash-fallback .4s ease 5s forwards;
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: var(--bg);
+  overflow: hidden;
+
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease;
+
+  animation: splash-fallback 0.4s ease 5s forwards;
 }
-.splash.done { opacity: 0; transform: scale(1.04); pointer-events: none; }
-.no-splash .splash { display: none; }
-@keyframes splash-fallback { to { opacity: 0; visibility: hidden; } }
 
-/* Горизонтальные ленты без полосы прокрутки */
-.no-scrollbar { scrollbar-width: none; }
-.no-scrollbar::-webkit-scrollbar { display: none; }
+.splash.done {
+  opacity: 0;
+  transform: scale(1.04);
+  pointer-events: none;
+}
 
-/* Папки в ленте на главной уменьшены (~0.7), поэтому меню и подписи внутри делаем крупнее,
-   чтобы на экране они остались читаемыми и в пункты меню было легко попасть. */
-.gf-root.gf-row .gf-menu { min-width: 240px; padding: 8px; border-radius: 20px; }
-.gf-root.gf-row .gf-menu-item { font-size: 19px; padding: 13px 16px; border-radius: 13px; }
-.gf-root.gf-row .gf-label { font-size: 23px; }
-.gf-root.gf-row .gf-meta { font-size: 16px; }
-.gf-root.gf-row .gf-key { width: 70px; height: 70px; right: 18px; bottom: 18px; }
-/* Папка на главной уменьшена — расширяем невидимую зону нажатия кнопки «⋯» до ~44 px на экране */
-.gf-root.gf-row .gf-key::before { content: ""; position: absolute; inset: -28px; }
+.no-splash .splash {
+  display: none;
+}
 
-/* Монохром: видео на банковских картах — чёрно-белые */
-.mono-video video { filter: grayscale(1) contrast(1.05); }
-.gf-root .gf-menu-item--danger { color: #f4f4f2 !important; }
+@keyframes splash-fallback {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
 
-/* Стрелка у выпадающего списка (отдельным классом: так tailwind-merge не убирает фон поля) */
+/* ==========================================================
+   20 — HORIZONTAL SCROLL
+   ========================================================== */
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ==========================================================
+   21 — COMPACT GLASS FOLDERS
+   ========================================================== */
+
+.gf-root.gf-row .gf-menu {
+  min-width: 240px;
+  padding: 8px;
+  border-radius: 20px;
+}
+
+.gf-root.gf-row .gf-menu-item {
+  font-size: 19px;
+  padding: 13px 16px;
+  border-radius: 13px;
+}
+
+.gf-root.gf-row .gf-label {
+  font-size: 23px;
+}
+
+.gf-root.gf-row .gf-meta {
+  font-size: 16px;
+}
+
+.gf-root.gf-row .gf-key {
+  width: 70px;
+  height: 70px;
+  right: 18px;
+  bottom: 18px;
+}
+
+.gf-root.gf-row .gf-key::before {
+  content: "";
+  position: absolute;
+  inset: -28px;
+}
+
+/* ==========================================================
+   22 — MONOCHROME MEDIA
+   ========================================================== */
+
+.mono-video video {
+  filter: grayscale(1) contrast(1.05);
+}
+
+.gf-root .gf-menu-item--danger {
+  color: #f4f4f2 !important;
+}
+
+/* ==========================================================
+   23 — SELECT FIELD
+   ========================================================== */
+
 .select-chevron {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23929292' stroke-width='2.5'><path d='m6 9 6 6 6-6'/></svg>");
+
   background-size: 12px;
   background-position: right 14px center;
   background-repeat: no-repeat;
 }
+
+/* ==========================================================
+   24 — ACCESSIBILITY / REDUCED MOTION
+   ========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .sheet-panel,
+  .sheet-backdrop,
+  .page-enter-right,
+  .page-enter-left,
+  .skeleton {
+    animation: none;
+  }
+
+  .lg-item > *,
+  .ayra-press,
+  .splash {
+    transition: none;
+  }
+
+  .ayra-press:active,
+  .lg-item:active .lg-ic,
+  .splash.done {
+    transform: none;
+  }
+
+  .splash {
+    animation: splash-fallback 1ms linear 5s forwards;
+  }
+}
+
+/* ==========================================================
+   AYRA LIFE 3.0
+   END OF DESIGN SYSTEM FOUNDATION
+   ========================================================== */
