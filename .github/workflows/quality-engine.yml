@@ -1,0 +1,48 @@
+name: AYRA Quality Engine
+on:
+  push:
+    branches: [infra/quality-engine]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: life
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      # Resolve the newly declared dependency until the updated lockfile is committed.
+      - run: npm install --no-audit --no-fund
+      - run: npm run lint
+      - run: npm test
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Build isolated Pages export
+        run: |
+          PAGES_BASE_PATH=/ayra/life-app npm run build
+          mkdir -p /tmp/ayra-quality-site/ayra/life-app
+          cp -a out/. /tmp/ayra-quality-site/ayra/life-app/
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ayra-quality-report
+          path: |
+            life/playwright-report/
+            life/test-results/
+            life/package-lock.json
+          retention-days: 7
+          if-no-files-found: warn
