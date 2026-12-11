@@ -40,6 +40,7 @@ import { Money } from "@/components/ui/money";
 import { FolderShelf } from "@/components/folder-shelf";
 import { Accounts } from "@/components/accounts";
 import { FinancialTimeline } from "@/components/financial-timeline";
+import { TransactionJournal } from "@/components/transaction-journal";
 
 import {
   Assistant,
@@ -55,7 +56,6 @@ import {
 
 import {
   TxForm,
-  TxRow,
 } from "@/components/finance";
 
 import {
@@ -101,7 +101,7 @@ import { cn } from "@/lib/utils";
    ARCHITECTURAL INTELLIGENCE
    Financial Command Center
 
-   Stage 4.4.2 — Financial Timeline Integration
+   Stage 4.6.2 — Transaction Journal Integration
    ========================================================== */
 
 const CURRENCIES = [
@@ -230,13 +230,6 @@ export function HomeView() {
     monthTotals(s, m);
 
   const soon = comingUp(s, today);
-
-  const recent = s.transactions
-    .filter((t) => t.date <= today)
-    .sort((a, b) =>
-      b.date.localeCompare(a.date)
-    )
-    .slice(0, 5);
 
   const inGoals = totalInGoals(s);
 
@@ -394,46 +387,13 @@ export function HomeView() {
 
         <Accounts s={s} />
 
-        {/* 12 — RECENT TRANSACTIONS */}
+        {/* 12 — TRANSACTION JOURNAL */}
 
-        <Card>
-          <div className="mb-1 flex items-baseline justify-between gap-2">
-            <CardTitle>
-              Последние операции
-            </CardTitle>
-
-            {recent.length ? (
-              <Link
-                href="/operations/"
-                className="flex h-10 shrink-0 items-center text-sub text-ink-3"
-              >
-                Все
-                <ChevronRight className="size-4" />
-              </Link>
-            ) : null}
-          </div>
-
-          {recent.length ? (
-            <ul className="divide-y divide-border">
-              {recent.map((t) => (
-                <TxRow
-                  key={t.id}
-                  s={s}
-                  t={t}
-                  withDate
-                  onClick={() => setEdit(t)}
-                />
-              ))}
-            </ul>
-          ) : (
-            <p className="py-6 text-center text-sub text-ink-3">
-              Пока пусто. Нажмите
-              «Расход» или «Доход» выше,
-              чтобы записать первую
-              операцию.
-            </p>
-          )}
-        </Card>
+        <TransactionJournal
+          s={s}
+          ready={ready}
+          onEdit={setEdit}
+        />
 
         {/* 13 — DOCUMENT ARCHIVE */}
 
