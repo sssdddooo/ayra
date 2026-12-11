@@ -1,6 +1,7 @@
 
 "use client";
 
+import { PrivacyGate } from "@/components/privacy";
 import { roundMoney } from "@/lib/money";
 import {
   useCallback,
@@ -340,6 +341,7 @@ export function HomeView() {
           onAction={setSheet}
         />
 
+        <PrivacyGate>
         {/* 08 — DAILY CONTROL / ORBIT */}
 
         <DailyBudget
@@ -396,6 +398,7 @@ export function HomeView() {
           onEdit={setEdit}
         />
 
+        </PrivacyGate>
         {/* 13 — DOCUMENT ARCHIVE */}
 
         <h2 className="px-1 pt-3 text-title font-semibold tracking-tight">
@@ -412,6 +415,7 @@ export function HomeView() {
         )}
       </section>
 
+      <PrivacyGate label="Операции">
       {/* 14 — TRANSACTION SHEETS */}
 
       <Sheet
@@ -462,6 +466,7 @@ export function HomeView() {
         onClose={closeToast}
       />
 
+      </PrivacyGate>
       {/* 15 — SETTINGS */}
 
       <Sheet
@@ -676,7 +681,7 @@ function CapitalOverview({
         </div>
       </div>
 
-      <CapitalTrajectory s={s} today={todayKey()} ready={ready} />
+      <PrivacyGate label="Графики"><CapitalTrajectory s={s} today={todayKey()} ready={ready} /></PrivacyGate>
 
       <QuickActionGrid
         onAction={onAction}
