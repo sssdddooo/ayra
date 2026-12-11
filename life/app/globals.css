@@ -1,61 +1,93 @@
 @import "tailwindcss";
 
-/* Тёмная тема по умолчанию — под тёмные эффекты компонентов (стекло, свечение). */
+/* ═══════════════════════════════════════════════════════════════════════════
+   AYRA 2.0 — дизайн-токены. Единственный источник цветов, размеров и радиусов.
+   Описание и правила — в DESIGN.md. Меняете здесь → меняется всё приложение.
+   ═══════════════════════════════════════════════════════════════════════════ */
 :root {
-  /* Токены для графиков (activity-heatmap, donut-chart, line-chart, sparkline) — монохром */
-  --lt-bg: #111113;
-  --lt-ink: #f4f4f2;
-  --lt-ink-2: #c7c7cc;
-  --lt-ink-3: #8e8e93;
-  --lt-ink-4: #5c5c61;
-  --lt-surface-2: #222225;
-  --lt-surface-3: #3a3a3e;
-  --lt-accent: #f4f4f2;
-  --lt-line: rgba(255, 255, 255, 0.07);
-  --lt-line-2: rgba(255, 255, 255, 0.16);
-  --lt-focus: #f4f4f2;
-  --lt-radius: 12px;
-  --lt-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --background: #000000;
-  --foreground: #f4f4f2;
-  --card: rgba(18, 18, 20, 0.86);
-  --card-foreground: #f4f4f2;
-  --secondary: #1c1c1e;
-  --secondary-foreground: #f4f4f2;
-  --muted-foreground: #a1a1a8;
-  --border: rgba(255, 255, 255, 0.08);
-  --input: #161618;
-  --ring: rgba(255, 255, 255, 0.6);
-  /* МОНОХРОМ: всё в оттенках белого и серого. Главная кнопка — белая с чёрным текстом. */
-  --primary: #f4f4f2;
-  --primary-foreground: #0a0a0a;
-  --accent-soft: rgba(255, 255, 255, 0.12);
-  --destructive: #f4f4f2;
-  /* палитра графиков: ступени яркости от белого к тёмно-серому */
-  --series-1: #f4f4f2;
-  --series-2: #c7c7cc;
-  --series-3: #9d9da3;
-  --series-4: #7a7a80;
-  --series-5: #5c5c61;
-  --series-6: #46464b;
-  --series-7: #e3e3e6;
-  --series-8: #b0b0b5;
-  --good: #f4f4f2;
-  --bad: #f4f4f2;
+  /* Цвета: строгий монохром */
+  --bg: #050505;          /* фон приложения */
+  --bg-2: #101010;        /* вторичный фон: шторки, поля внутри шторок */
+  --card: #151515;        /* карточки */
+  --surface: #1d1d1d;     /* поверхности внутри карточек: поля, плитки, кнопки */
+  --surface-2: #262626;   /* приподнятое: активный сегмент, нажатие */
+  --ink: #f5f5f5;         /* основной текст */
+  --ink-2: #c4c4c4;       /* текст чуть тише основного */
+  --ink-3: #929292;       /* вторичный текст */
+  --ink-4: #5e5e5e;       /* неактивное, подписи осей */
+  --line: #292929;        /* разделители */
+  --line-soft: #1f1f1f;   /* контур карточек */
+  --focus: rgba(245, 245, 245, 0.55);
 
-  /* Разделы различаются подписями и иконками, а не цветом. */
-  --c-tasks: #f4f4f2;
-  --c-water: #f4f4f2;
-  --c-steps: #f4f4f2;
-  --c-sleep: #f4f4f2;
-  --c-body: #f4f4f2;
-  --c-money: #f4f4f2;
+  /* Радиусы */
+  --r-card: 22px;
+  --r-tile: 16px;
+  --r-btn: 16px;
+  --r-field: 14px;
+  --r-sheet: 28px;
+
+  /* Движение */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur: 280ms;
+
+  /* Ступени яркости для графиков: от белого к тёмно-серому */
+  --series-1: #f5f5f5;
+  --series-2: #c4c4c4;
+  --series-3: #9a9a9a;
+  --series-4: #767676;
+  --series-5: #595959;
+  --series-6: #444444;
+
+  /* ── Совместимость: старые имена ссылаются на новые токены ── */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card-foreground: var(--ink);
+  --secondary: var(--surface);
+  --secondary-foreground: var(--ink);
+  --muted-foreground: var(--ink-3);
+  --border: var(--line);
+  --input: var(--surface);
+  --ring: var(--focus);
+  --primary: var(--ink);
+  --primary-foreground: var(--bg);
+  --accent-soft: var(--surface-2);
+  --destructive: var(--ink);
+  --good: var(--ink);
+  --bad: var(--ink);
+  --c-money: var(--ink);
+
+  /* Графики (activity-heatmap, donut-chart, line-chart, sparkline) */
+  --lt-bg: var(--card);
+  --lt-ink: var(--ink);
+  --lt-ink-2: var(--ink-2);
+  --lt-ink-3: var(--ink-3);
+  --lt-ink-4: var(--ink-4);
+  --lt-surface-2: var(--surface-2);
+  --lt-surface-3: #3a3a3a;
+  --lt-accent: var(--ink);
+  --lt-line: rgba(255, 255, 255, 0.06);
+  --lt-line-2: rgba(255, 255, 255, 0.14);
+  --lt-focus: var(--ink);
+  --lt-radius: 12px;
+  --lt-ease-out: var(--ease-out);
 }
 
 @theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-card: var(--card);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -69,25 +101,27 @@
   --color-destructive: var(--destructive);
   --color-good: var(--good);
   --color-bad: var(--bad);
-  --color-s1: var(--series-1);
-  --color-s2: var(--series-2);
-  --color-s3: var(--series-3);
-  --color-s4: var(--series-4);
-  --color-d-tasks: var(--c-tasks);
-  --color-d-water: var(--c-water);
-  --color-d-steps: var(--c-steps);
-  --color-d-sleep: var(--c-sleep);
-  --color-d-body: var(--c-body);
   --color-d-money: var(--c-money);
 
-  /* Шкала шрифтов — 6 ступеней (исключение: поля ввода 16px, иначе iPhone увеличивает страницу) */
-  --text-display: 30px;  --text-display--line-height: 36px;  /* заголовок экрана, главные цифры */
-  --text-title: 20px;    --text-title--line-height: 26px;    /* заголовок раздела, цифры в плитках */
-  --text-headline: 17px; --text-headline--line-height: 22px; /* заголовок карточки, шторки */
-  --text-body: 15px;     --text-body--line-height: 20px;     /* основной текст, пункты списков, кнопки */
-  --text-sub: 13px;      --text-sub--line-height: 18px;      /* пояснения, второстепенный текст */
-  --text-caption: 12px;  --text-caption--line-height: 16px;  /* подписи, даты, меню */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", system-ui, sans-serif;
+  --radius-card: var(--r-card);
+  --radius-tile: var(--r-tile);
+  --radius-btn: var(--r-btn);
+  --radius-field: var(--r-field);
+  --radius-sheet: var(--r-sheet);
+
+  /* Шкала текста. Исключения: поля ввода 16px (иначе iPhone увеличивает страницу), подписи меню 11px. */
+  --text-display: 32px;  --text-display--line-height: 38px;  --text-display--letter-spacing: -0.03em;
+  --text-title: 21px;    --text-title--line-height: 26px;    --text-title--letter-spacing: -0.02em;
+  --text-headline: 17px; --text-headline--line-height: 22px; --text-headline--letter-spacing: -0.01em;
+  --text-body: 15px;     --text-body--line-height: 21px;
+  --text-sub: 13px;      --text-sub--line-height: 18px;
+  --text-caption: 12px;  --text-caption--line-height: 16px;
+  /* Шкала денег: только для сумм (см. компонент <Money>) */
+  --text-money-xl: 46px; --text-money-xl--line-height: 50px; --text-money-xl--letter-spacing: -0.045em;
+  --text-money-l: 30px;  --text-money-l--line-height: 34px;  --text-money-l--letter-spacing: -0.035em;
+  --text-money-m: 21px;  --text-money-m--line-height: 26px;  --text-money-m--letter-spacing: -0.025em;
+
+  --font-sans: "Manrope Variable", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
 
@@ -105,8 +139,37 @@ body {
   overflow-x: hidden;
 }
 
+/* Цифры: табличные (одинаковой ширины), чтобы суммы не «прыгали» */
 .num {
   font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Появление карточек: быстро и один раз */
+@keyframes rise { from { opacity: 0; transform: translate3d(0, 8px, 0); } }
+.rise { animation: rise var(--dur) var(--ease-out) both; }
+.rise:nth-child(2) { animation-delay: 40ms; }
+.rise:nth-child(3) { animation-delay: 80ms; }
+.rise:nth-child(4) { animation-delay: 120ms; }
+.rise:nth-child(n + 5) { animation-delay: 160ms; }
+
+/* Шторка выезжает снизу */
+@keyframes sheet-in { from { transform: translate3d(0, 100%, 0); } }
+@keyframes fade-in { from { opacity: 0; } }
+.sheet-panel { animation: sheet-in 340ms var(--ease-out) both; }
+.sheet-backdrop { animation: fade-in 220ms ease both; }
+
+/* Скелетон загрузки */
+@keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+.skeleton {
+  background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .sheet-panel, .sheet-backdrop { animation: none; }
+  .skeleton { animation: none; }
 }
 
 /* recharts: убрать рамку фокуса вокруг графика при нажатии */
@@ -164,9 +227,10 @@ body {
 }
 .lg-pill {
   position: absolute; inset: 0; border-radius: 999px;
-  background: rgba(12,12,13,.82);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4);
-  box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 18px 50px 2px rgba(0,0,0,.65), 0 4px 12px -4px rgba(0,0,0,.5);
+  /* AYRA 2.0: полупрозрачная тёмная поверхность, без «жидкого» блеска */
+  background: rgba(16,16,16,.84);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.07), 0 14px 36px rgba(0,0,0,.6);
 }
 .lg-lens, .lg-rim {
   position: absolute; top: var(--pad); bottom: var(--pad);
@@ -176,37 +240,29 @@ body {
 }
 .lg-lens {
   z-index: 2; overflow: hidden;
-  background: linear-gradient(rgba(255,255,255,.16), rgba(255,255,255,.07) 55%, rgba(255,255,255,.11));
-  -webkit-backdrop-filter: blur(6px) brightness(1.25); backdrop-filter: blur(6px) brightness(1.25);
-  box-shadow: 0 6px 14px -6px rgba(0,0,0,.7);
+  background: rgba(245,245,245,.1);
 }
 .lg-rim {
   z-index: 4;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.28), inset 0 1.5px 1px -1px rgba(255,255,255,.9), inset 0 -1.5px 1px -1px rgba(255,255,255,.45);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.07);
 }
-.lg-glow {
-  position: absolute; inset: 0; border-radius: 999px;
-  box-shadow: inset 0 0 8px 1px rgba(255,255,255,.18);
-}
+.lg-glow { display: none; }
 .lg-item {
   position: absolute; z-index: 3; top: 0; height: 100%;
   width: var(--lw);
   left: calc(var(--pad) + var(--j) * var(--lw));
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  color: #8e8e93; outline: none;
+  color: #6f6f6f; outline: none;
   transform: translate3d(var(--o, 0px), 0, 0);
 }
 .lg-item > * { transition: transform .32s cubic-bezier(.2,.8,.2,1), opacity .24s ease, color .24s ease, filter .24s ease; }
 .lg-ic { width: 22px; height: 22px; }
 .lg-lbl {
-  font-size: 11.5px; line-height: 13px; font-weight: 600;
+  font-size: 11px; line-height: 13px; font-weight: 700;
   letter-spacing: -.01em; white-space: nowrap;
 }
-.lg-item.on { color: #fff; }
-.lg-item.on .lg-ic {
-  filter: drop-shadow(0 0 2px rgba(255,255,255,.9)) drop-shadow(0 0 7px rgba(255,255,255,.45));
-}
-.lg-item.on .lg-lbl { color: #fff; }
+.lg-item.on, .lg-item.on .lg-lbl { color: var(--ink); }
+.lg-item:active .lg-ic { transform: scale(.9); }
 .lg-item:focus-visible .lg-ic { outline: 2px solid rgba(255,255,255,.8); outline-offset: 5px; border-radius: 6px; }
 @media (prefers-reduced-motion: reduce) {
   .lg-item > * { transition: none; }
@@ -218,7 +274,7 @@ video::-webkit-media-controls { display: none !important; }
 
 /* ── Заставка при запуске (components/splash.tsx): надпись ayra как на главной ── */
 .splash {
-  position: fixed; inset: 0; z-index: 300; background: #000; overflow: hidden;
+  position: fixed; inset: 0; z-index: 300; background: var(--bg); overflow: hidden;
   transition: opacity .5s ease, transform .5s ease;
   /* запасной вариант: если скрипт не загрузился, заставка всё равно исчезнет */
   animation: splash-fallback .4s ease 5s forwards;

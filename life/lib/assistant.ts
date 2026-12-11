@@ -1,4 +1,5 @@
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, type State, type Transaction } from "./store";
+import { roundMoney } from "./money";
 import { addDays, monthKey, todayKey } from "./date";
 import { fmtMoney } from "./format";
 import { byCategory, daysInMonth, goalSaved, monthTotals, shiftMonth, upcoming, accountBalance, plural, daysUntil } from "./finance";
@@ -134,6 +135,7 @@ export function insights(s: State): Insight[] {
   const left = dim - day;
   const cur = s.currency;
   const money = (n: number) => fmtMoney(n, cur);
+  const approx = (n: number) => fmtMoney(n, cur, "never"); // для средних и прогнозов
 
   // 1. просроченные платежи
   const overdue = upcoming(s, 0).filter((u) => u.overdue);
@@ -162,7 +164,7 @@ export function insights(s: State): Insight[] {
   for (const b of s.budgets) {
     const spent = s.transactions
       .filter((t) => t.type === "expense" && t.category === b.category && monthKey(t.date) === m)
-      .reduce((x, t) => x + t.amount, 0);
+      .reduce((x, t) => roundMoney(x + t.amount), 0);
     const pct = spent / b.limit;
     const pace = day / dim;
     if (pct >= 1)
@@ -173,7 +175,7 @@ export function insights(s: State): Insight[] {
         tone: "warn",
         title: `«${b.category}»: потрачено ${Math.round(pct * 100)}% лимита`,
         text: left
-          ? `До конца месяца ${left} ${plural(left, "день", "дня", "дней")}: можно тратить ≈ ${money((b.limit - spent) / left)} в день.`
+          ? `До конца месяца ${left} ${plural(left, "день", "дня", "дней")}: можно тратить ≈ ${approx((b.limit - spent) / left)} в день.`
           : `Осталось ${money(b.limit - spent)}.`,
       });
   }
@@ -184,7 +186,7 @@ export function insights(s: State): Insight[] {
   const part = (mm: string) => {
     const map = new Map<string, number>();
     for (const t of s.transactions)
-      if (t.type === "expense" && monthKey(t.date) === mm && t.date <= until(mm)) map.set(t.category, (map.get(t.category) ?? 0) + t.amount);
+      if (t.type === "expense" && monthKey(t.date) === mm && t.date <= until(mm)) map.set(t.category, roundMoney((map.get(t.category) ?? 0) + t.amount));
     return map;
   };
   const nowP = part(m);
@@ -226,14 +228,14 @@ export function insights(s: State): Insight[] {
         id: "pace",
         tone: "warn",
         title: "При таком темпе расходы обгонят доходы",
-        text: `Прогноз на месяц: ${money(forecast)} при доходах ${money(income)}.`,
+        text: `Прогноз на месяц: ${approx(forecast)} при доходах ${money(income)}.`,
       });
     else if (expense < income * 0.7)
       out.push({
         id: "pace",
         tone: "good",
         title: "Хороший темп",
-        text: `Если так продолжать, отложите ≈ ${money(income - forecast)} в этом месяце.`,
+        text: `Если так продолжать, отложите ≈ ${approx(income - forecast)} в этом месяце.`,
       });
   }
 
@@ -255,14 +257,14 @@ export function insights(s: State): Insight[] {
     const since = addDays(today, -30);
     const pace30 = s.transactions
       .filter((t) => t.type === "transfer" && t.goalId === g.id && t.date >= since)
-      .reduce((x, t) => x + (t.accountId ? t.amount : -t.amount), 0);
+      .reduce((x, t) => roundMoney(x + (t.accountId ? t.amount : -t.amount)), 0);
     const perMonth = need / Math.max(1, days / 30.4);
     if (pace30 < perMonth * 0.8)
       out.push({
         id: `goal-${g.id}`,
         tone: "info",
-        title: `«${g.name}»: откладывайте ≈ ${money(perMonth)} в месяц`,
-        text: `Это ≈ ${money(need / days)} в день, чтобы успеть к сроку. За последний месяц отложено ${money(Math.max(0, pace30))}.`,
+        title: `«${g.name}»: откладывайте ≈ ${approx(perMonth)} в месяц`,
+        text: `Это ≈ ${approx(need / days)} в день, чтобы успеть к сроку. За последний месяц отложено ${money(Math.max(0, pace30))}.`,
         action: { label: "К копилкам", href: "/plans/" },
       });
   }
@@ -281,7 +283,7 @@ export function insights(s: State): Insight[] {
   const w0 = addDays(today, -6);
   const w1 = addDays(today, -13);
   const sumRange = (a: string, b: string) =>
-    s.transactions.filter((t) => t.type === "expense" && t.date >= a && t.date <= b).reduce((x, t) => x + t.amount, 0);
+    s.transactions.filter((t) => t.type === "expense" && t.date >= a && t.date <= b).reduce((x, t) => roundMoney(x + t.amount), 0);
   const thisW = sumRange(w0, today);
   const lastW = sumRange(w1, addDays(w0, -1));
   if (thisW && lastW) {

@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-/** Плитка с одним крупным числом. */
+/** Плитка показателя: подпись сверху, значение крупно, пояснение снизу. Внутри карточки — на поверхности. */
 export function Stat({
   label,
   value,
@@ -13,10 +13,10 @@ export function Stat({
   className?: string;
 }) {
   return (
-    <div className={cn("rounded-lg bg-white/[0.045] p-3", className)}>
-      <p className="text-caption font-medium text-muted-foreground">{label}</p>
-      <p className="num mt-1 text-title font-semibold leading-tight tracking-tight">{value}</p>
-      {hint ? <p className="mt-0.5 text-caption text-muted-foreground">{hint}</p> : null}
+    <div className={cn("min-w-0 rounded-tile bg-card p-3.5 ring-1 ring-line-soft", className)}>
+      <p className="truncate text-caption font-medium text-ink-3">{label}</p>
+      <div className="num mt-1.5 truncate text-title font-bold">{value}</div>
+      {hint ? <div className="mt-1 text-caption text-ink-3">{hint}</div> : null}
     </div>
   );
 }

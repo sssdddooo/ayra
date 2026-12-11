@@ -1,5 +1,6 @@
 "use client";
 
+import { roundMoney } from "@/lib/money";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Check, ChevronRight, Copy, Download, Settings2, Upload } from "lucide-react";
@@ -8,6 +9,8 @@ import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { Select } from "@/components/ui/input";
+import { SettingRow } from "@/components/ui/switch";
+import { Money } from "@/components/ui/money";
 import { FolderShelf } from "@/components/folder-shelf";
 import { Accounts } from "@/components/accounts";
 import { Assistant, Toast, addParsed } from "@/components/assistant";
@@ -65,7 +68,7 @@ export function HomeView() {
   const soon = upcoming(s, 14);
   const unpaidThisMonth = upcoming(s, 40)
     .filter((u) => monthKey(u.date) === m && u.r.type === "expense")
-    .reduce((x, u) => x + u.r.amount, 0);
+    .reduce((x, u) => roundMoney(x + u.r.amount), 0);
   const daysLeft = daysInMonth(m) - Number(today.slice(8, 10)) + 1;
   const free = income - expense - unpaidThisMonth;
   const perDay = free > 0 ? free / daysLeft : 0;
@@ -84,7 +87,7 @@ export function HomeView() {
         <Button
           variant="secondary"
           size="icon"
-          className="size-11 rounded-full bg-white/[0.07]"
+          className="size-11 rounded-full bg-surface"
           aria-label="Настройки"
           onClick={() => setSheet("settings")}
         >
@@ -107,22 +110,22 @@ export function HomeView() {
         {/* Капитал и месяц */}
         <Card>
           <p className="text-sub text-muted-foreground">Всего денег</p>
-          <p className="num mt-0.5 text-[40px] font-bold leading-[44px] tracking-tight">{fmtMoney(capital(s), cur)}</p>
+          <Money value={capital(s)} currency={cur} size="xl" className="mt-1" />
           <p className="mt-1 text-caption text-muted-foreground">
             на счетах {fmtMoney(totalOnAccounts(s), cur)}
             {inGoals ? ` · в копилках ${fmtMoney(inGoals, cur)}` : ""}
           </p>
 
-          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-white/[0.08] pt-4">
+          <div className="mt-4 grid grid-cols-3 gap-2 border-t border-line pt-4">
             <Mini label="Доходы" value={fmtMoney(income, cur)} />
             <Mini label="Расходы" value={fmtMoney(expense, cur)} />
             <Mini label="Разница" value={`${income - expense > 0 ? "+" : ""}${fmtMoney(income - expense, cur)}`} />
           </div>
           {income > 0 ? (
-            <p className="mt-3 rounded-lg bg-white/[0.05] px-3 py-2.5 text-sub">
+            <p className="mt-3 rounded-tile bg-surface px-3 py-2.5 text-sub">
               {free > 0 ? (
                 <>
-                  Можно тратить <b className="num">≈ {fmtMoney(perDay, cur)}</b> в день до конца месяца
+                  Можно тратить <b className="num">≈ {fmtMoney(perDay, cur, "never")}</b> в день до конца месяца
                   {unpaidThisMonth ? <span className="text-muted-foreground"> (с учётом платежей)</span> : null}
                 </>
               ) : (
@@ -223,7 +226,23 @@ export function HomeView() {
         <div className="my-4 h-px bg-border" />
         <CurrencySetting value={cur} />
         <div className="my-4 h-px bg-border" />
-        <EnergySetting on={!!s.saver} />
+        <SettingRow
+          title="Живой фон"
+          text="Анимированные символы вместо спокойной геометрии."
+          on={!!s.liveBg}
+          onChange={(v) => update((st) => ({ ...st, liveBg: v }))}
+        />
+        <div className="my-4 h-px bg-border" />
+        <SettingRow
+          title="Экономия энергии"
+          text="Без анимаций фона и живой надписи ayra."
+          on={!!s.saver}
+          onChange={(v) => update((st) => ({ ...st, saver: v }))}
+        />
+        <div className="my-4 h-px bg-border" />
+        <Link href="/design-system/" className="flex items-center justify-between py-1 text-headline font-semibold" onClick={() => setSheet(null)}>
+          Дизайн-система AYRA <ChevronRight className="size-5 text-ink-3" />
+        </Link>
         <div className="my-4 h-px bg-border" />
         <DataSettings />
       </Sheet>
@@ -245,7 +264,7 @@ function Quick({ icon, label, onClick }: { icon: React.ReactNode; label: string;
     <button
       type="button"
       onClick={onClick}
-      className="flex h-12 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.08] text-body font-semibold text-white transition-transform active:scale-[0.97] active:bg-white/[0.12] [&_svg]:size-[18px]"
+      className="flex h-12 items-center justify-center gap-1.5 rounded-tile border border-line bg-surface text-body font-semibold text-white transition-transform active:scale-[0.97] active:bg-surface-2 [&_svg]:size-[18px]"
     >
       {icon}
       {label}
@@ -282,7 +301,7 @@ function SiriSetting() {
         </li>
       </ol>
       <div className="mt-3 flex gap-2">
-        <code className="min-w-0 flex-1 truncate rounded-md bg-white/[0.06] px-3 py-2.5 text-caption">{link}</code>
+        <code className="min-w-0 flex-1 truncate rounded-field bg-surface px-3 py-2.5 text-caption">{link}</code>
         <Button
           variant="secondary"
           className="shrink-0"
@@ -325,34 +344,6 @@ function CurrencySetting({ value }: { value: string }) {
           <option key={c}>{c}</option>
         ))}
       </Select>
-    </div>
-  );
-}
-
-function EnergySetting({ on }: { on: boolean }) {
-  return (
-    <div className="flex items-center justify-between gap-3">
-      <div>
-        <CardTitle>Экономия энергии</CardTitle>
-        <CardDescription className="mt-1">Без анимированного фона, живой надписи и видео на картах.</CardDescription>
-      </div>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={on}
-        aria-label="Экономия энергии"
-        onClick={() => update((st) => ({ ...st, saver: !st.saver }))}
-        className={
-          "relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors " + (on ? "bg-primary" : "bg-white/[0.16]")
-        }
-      >
-        <span
-          className={
-            "absolute top-[2px] size-[27px] rounded-full shadow transition-[left] " +
-            (on ? "left-[22px] bg-black" : "left-[2px] bg-white")
-          }
-        />
-      </button>
     </div>
   );
 }

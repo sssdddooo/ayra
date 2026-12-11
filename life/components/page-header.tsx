@@ -1,11 +1,22 @@
+/** Заголовок экрана: крупный, с подзаголовком сверху и действием справа. */
 export function PageHeader({ title, subtitle, right }: { title: string; subtitle?: string; right?: React.ReactNode }) {
   return (
-    <header className="flex items-end justify-between gap-3 px-4 pb-4 pt-[calc(env(safe-area-inset-top)+20px)]">
-      <div>
-        {subtitle ? <p className="text-sub text-muted-foreground">{subtitle}</p> : null}
-        <h1 className="text-display font-bold leading-tight tracking-tight">{title}</h1>
+    <header className="flex items-end justify-between gap-3 px-5 pb-5 pt-[calc(env(safe-area-inset-top)+22px)]">
+      <div className="min-w-0">
+        {subtitle ? <p className="text-sub font-medium text-ink-3">{subtitle}</p> : null}
+        <h1 className="truncate text-display font-bold">{title}</h1>
       </div>
       {right}
     </header>
+  );
+}
+
+/** Заголовок раздела внутри экрана. */
+export function SectionTitle({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
+  return (
+    <div className="flex items-baseline justify-between px-1 pb-1 pt-4">
+      <h2 className="text-title font-bold">{children}</h2>
+      {action}
+    </div>
   );
 }

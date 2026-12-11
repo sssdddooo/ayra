@@ -1,5 +1,6 @@
 "use client";
 
+import { roundMoney } from "@/lib/money";
 import { useState } from "react";
 import { Plus, Search, X } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
@@ -40,7 +41,7 @@ export function OperationsView() {
         t.category.toLowerCase().includes(query) ||
         String(t.amount).includes(query)),
   );
-  const sum = list.reduce((x, t) => x + (t.type === "income" ? t.amount : t.type === "expense" ? -t.amount : 0), 0);
+  const sum = list.reduce((x, t) => roundMoney(x + (t.type === "income" ? t.amount : t.type === "expense" ? -t.amount : 0)), 0);
 
   return (
     <main>

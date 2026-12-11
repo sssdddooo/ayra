@@ -5,7 +5,7 @@ import { CreditCard, Pencil, Plus, Trash2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Component as CardCarousel, CARD_VIDEOS } from "@/components/ui/3d-card-carousel";
+import { Component as CardCarousel } from "@/components/ui/3d-card-carousel";
 import { update, type State } from "@/lib/store";
 import { fmtMoney, parseNum, uid } from "@/lib/format";
 import { accountBalance } from "@/lib/finance";
@@ -24,8 +24,9 @@ export function Accounts({ s }: { s: State }) {
     brand: a.name,
     number: fmtMoney(accountBalance(s, a.id), s.currency),
     cvv: String(s.transactions.filter((t) => t.accountId === a.id || t.toAccountId === a.id).length),
-    // в режиме экономии энергии карты без видео
-    video: s.saver ? "" : CARD_VIDEOS[a.video % CARD_VIDEOS.length],
+    // AYRA 2.0: свои монохромные узоры вместо видео со сторонних серверов (работает без интернета)
+    video: "",
+    pattern: a.video,
   }));
 
   return (

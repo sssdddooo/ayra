@@ -1,5 +1,6 @@
 "use client";
 
+import { roundMoney } from "@/lib/money";
 import { useMemo, useState } from "react";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -35,10 +36,10 @@ export function AnalyticsView() {
       <section className="space-y-3 px-4">
         <MonthNav month={month} onChange={setMonth} />
         <div className="grid grid-cols-3 gap-2">
-          <Stat label="В среднем в день" value={<span className="text-headline">{fmtMoney(perDay, cur)}</span>} />
+          <Stat label="В среднем в день" value={<span className="text-headline">{fmtMoney(perDay, cur, "never")}</span>} />
           <Stat
             label={isNow ? "Прогноз на месяц" : "Расходы"}
-            value={<span className="text-headline">{fmtMoney(forecast, cur)}</span>}
+            value={<span className="text-headline">{fmtMoney(forecast, cur, "never")}</span>}
           />
           <Stat
             label="Отложено"
@@ -166,12 +167,12 @@ function Capital({ s }: { s: State }) {
 function Spending({ s }: { s: State }) {
   const data = useMemo(() => {
     const m = new Map<string, number>();
-    for (const t of s.transactions) if (t.type === "expense") m.set(t.date, (m.get(t.date) ?? 0) + t.amount);
+    for (const t of s.transactions) if (t.type === "expense") m.set(t.date, roundMoney((m.get(t.date) ?? 0) + t.amount));
     return [...m.entries()].map(([date, count]) => ({ date, count }));
   }, [s.transactions]);
   if (!data.length) return null;
   const since = addDays(todayKey(), -182);
-  const total = data.filter((d) => d.date >= since).reduce((x, d) => x + d.count, 0);
+  const total = data.filter((d) => d.date >= since).reduce((x, d) => roundMoney(x + d.count), 0);
   return (
     <Card>
       <CardHeader>
