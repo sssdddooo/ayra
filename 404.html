@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Страница не найдена — ayra</title>
+<script>
+  // Неверный адрес внутри приложения — показываем его собственную страницу «не найдено»
+  if (location.pathname.indexOf("/ayra/life-app/") === 0) location.replace("/ayra/life-app/404/");
+</script>
+<style>
+  html,body{margin:0;height:100%;background:#050505;color:#f5f5f5;font:16px/1.5 -apple-system,system-ui,sans-serif}
+  main{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
+  h1{margin:0;font-size:22px}
+  p{margin:0;color:#929292}
+  a{margin-top:8px;display:inline-block;padding:12px 20px;border-radius:16px;background:#1d1d1d;color:#f5f5f5;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+  <h1>Страница не найдена</h1>
+  <p>Возможно, адрес устарел или в нём опечатка.</p>
+  <a href="/ayra/">На главную</a>
+</main>
+</body>
+</html>
