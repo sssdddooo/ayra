@@ -1,7 +1,7 @@
 name: AYRA Quality Engine
 on:
   push:
-    branches: [infra/quality-engine]
+    branches: [main, infra/quality-engine]
   pull_request:
     branches: [main]
   workflow_dispatch:
