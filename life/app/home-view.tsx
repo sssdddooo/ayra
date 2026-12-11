@@ -39,6 +39,7 @@ import { Money } from "@/components/ui/money";
 
 import { FolderShelf } from "@/components/folder-shelf";
 import { Accounts } from "@/components/accounts";
+import { FinancialTimeline } from "@/components/financial-timeline";
 
 import {
   Assistant,
@@ -53,7 +54,6 @@ import {
 } from "@/lib/assistant";
 
 import {
-  CategoryIcon,
   TxForm,
   TxRow,
 } from "@/components/finance";
@@ -79,18 +79,13 @@ import {
   weekday,
 } from "@/lib/date";
 
-import {
-  fmtMoney,
-  uid,
-} from "@/lib/format";
+import { uid } from "@/lib/format";
 
 import {
   capital,
-  daysUntil,
   futureTransactions,
   monthTotals,
   payRecurring,
-  plural,
   totalInGoals,
   totalOnAccounts,
   upcoming,
@@ -106,7 +101,7 @@ import { cn } from "@/lib/utils";
    ARCHITECTURAL INTELLIGENCE
    Financial Command Center
 
-   Stage 4.3.2 — Quick Action Grid
+   Stage 4.4.2 — Financial Timeline Integration
    ========================================================== */
 
 const CURRENCIES = [
@@ -367,114 +362,33 @@ export function HomeView() {
           onAdded={setToast}
         />
 
-        {/* 10 — UPCOMING PAYMENTS */}
+        {/* 10 — FINANCIAL TIMELINE */}
 
-        {soon.length ? (
-          <Card>
-            <div className="mb-1 flex items-baseline justify-between gap-2">
-              <CardTitle>Скоро</CardTitle>
+        <FinancialTimeline
+          items={soon}
+          currency={cur}
+          until={addDays(today, 14)}
+          ready={ready}
+          onEdit={(item) => {
+            if (item.tx) {
+              setEdit(item.tx);
+            }
+          }}
+          onPay={(item) => {
+            const recurring = item.recurring;
 
-              <Link
-                href="/plans/"
-                className="flex h-10 shrink-0 items-center text-sub text-ink-3"
-              >
-                Планы
-                <ChevronRight className="size-4" />
-              </Link>
-            </div>
+            if (!recurring) return;
 
-            <ul className="divide-y divide-border">
-              {soon.slice(0, 5).map((p) => {
-                const d = daysUntil(p.date);
-
-                return (
-                  <li
-                    key={p.key}
-                    className="flex items-center gap-3 py-2.5"
-                  >
-                    <CategoryIcon
-                      name={p.category}
-                    />
-
-                    <button
-                      type="button"
-                      className="min-w-0 flex-1 text-left"
-                      onClick={() =>
-                        p.tx
-                          ? setEdit(p.tx)
-                          : undefined
-                      }
-                      disabled={!p.tx}
-                    >
-                      <p className="truncate text-body">
-                        {p.name}
-                      </p>
-
-                      <p
-                        className={cn(
-                          "truncate text-caption",
-                          p.overdue
-                            ? "font-semibold text-ink"
-                            : "text-ink-3"
-                        )}
-                      >
-                        {p.overdue
-                          ? `просрочено · ${shortDate(p.date)}`
-                          : d === 0
-                            ? "сегодня"
-                            : d === 1
-                              ? "завтра"
-                              : `через ${d} ${plural(
-                                  d,
-                                  "день",
-                                  "дня",
-                                  "дней"
-                                )}`}
-
-                        {p.tx
-                          ? " · запланировано"
-                          : ""}
-                      </p>
-                    </button>
-
-                    <span className="num shrink-0 text-body font-semibold">
-                      {p.type === "income"
-                        ? "+"
-                        : "−"}
-
-                      {fmtMoney(
-                        p.amount,
-                        cur
-                      )}
-                    </span>
-
-                    {p.recurring ? (
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        className="shrink-0"
-                        onClick={() =>
-                          update((st) =>
-                            payRecurring(
-                              st,
-                              p.recurring!,
-                              monthKey(p.date),
-                              uid()
-                            )
-                          )
-                        }
-                      >
-                        {p.type === "income"
-                          ? "Пришло"
-                          : "Оплатил"}
-                      </Button>
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ul>
-          </Card>
-        ) : null}
+            update((st) =>
+              payRecurring(
+                st,
+                recurring,
+                monthKey(item.date),
+                uid()
+              )
+            );
+          }}
+        />
 
         {/* 11 — ACCOUNTS */}
 
@@ -801,8 +715,6 @@ function CapitalOverview({
         </div>
       </div>
 
-      {/* NEW — QUICK ACTION GRID */}
-
       <QuickActionGrid
         onAction={onAction}
         disabled={!ready}
@@ -858,6 +770,8 @@ function FinancialMetric({
 
 /* ==========================================================
    18 — UPCOMING ITEMS
+
+   Existing 14-day planning logic preserved.
    ========================================================== */
 
 function comingUp(
@@ -912,9 +826,6 @@ function comingUp(
 
 /* ==========================================================
    19 — QUICK ACTION GRID
-
-   Architectural action tiles.
-   Existing transaction handlers preserved.
    ========================================================== */
 
 const QUICK_ACTIONS = [
@@ -1341,5 +1252,5 @@ function DataSettings() {
 
 /* ==========================================================
    AYRA LIFE 3.0
-   END OF DASHBOARD / STAGE 4.3.2
+   END OF DASHBOARD / STAGE 4.4.2
    ========================================================== */
