@@ -41,7 +41,7 @@ export function DocumentViewer({ viewing, folderName, onClose, onDelete, onRenam
         const text = kind === "text" ? await blob.slice(0, 262144).text() : "";
         if (!live) return;
         // Never navigate to an arbitrary active MIME type from the app origin.
-        const mime = kind === "pdf" ? "application/pdf" : kind === "image" ? blob.type : "application/octet-stream";
+        const mime = kind === "pdf" ? "application/pdf" : kind === "image" && /^image\/(jpeg|png|gif|webp|heic|heif|avif|bmp|tiff)$/i.test(blob.type) ? blob.type : "application/octet-stream";
         url = URL.createObjectURL(new Blob([blob], { type: mime }));
         setLoad({ id, status: "ready", blob, url, kind, text });
       } catch { if (live) setLoad({ id, status: "error" }); }
@@ -91,7 +91,7 @@ export function DocumentViewer({ viewing, folderName, onClose, onDelete, onRenam
       {ready && <div className="grid grid-cols-2 gap-2">
         <a href={ready.url} download={f.name} className="flex min-h-12 items-center justify-center gap-2 rounded-field bg-primary px-2 text-primary-foreground"><Download className="size-4"/> Сохранить</a>
         <Button variant="secondary" disabled={locked} onClick={share}><Share2/> Поделиться</Button>
-        {(ready.kind === "pdf" || ready.kind === "image") && <a href={ready.url} target="_blank" rel="noopener noreferrer" className="col-span-2 flex min-h-12 items-center justify-center gap-2 rounded-field border border-line"><ExternalLink className="size-4"/> Открыть отдельно</a>}
+        {(ready.kind === "pdf" || (ready.kind === "image" && !previewError)) && <a href={ready.url} target="_blank" rel="noopener noreferrer" className="col-span-2 flex min-h-12 items-center justify-center gap-2 rounded-field border border-line"><ExternalLink className="size-4"/> Открыть отдельно</a>}
       </div>}
       <details className="rounded-field border border-line p-3">
         <summary className="cursor-pointer text-body">Информация о файле</summary>
