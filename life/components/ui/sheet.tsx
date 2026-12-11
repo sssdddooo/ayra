@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** Нижняя шторка в стиле iOS. Закрывается крестиком, тапом по фону или клавишей Esc. */
+/** Нижняя шторка AYRA: выезжает снизу, радиус 28, ручка сверху. Закрывается крестиком, тапом по фону, Esc. */
 export function Sheet({
   open,
   onClose,
@@ -35,16 +35,17 @@ export function Sheet({
   // Портал в <body>: шторка всегда поверх всего, даже нижнего меню.
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-end justify-center" role="dialog" aria-modal="true" aria-label={title}>
-      <button aria-label="Закрыть" className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <button aria-label="Закрыть" className="sheet-backdrop absolute inset-0 bg-black/70" onClick={onClose} />
       <div
         className={cn(
-          "relative max-h-[88svh] w-full max-w-xl overflow-y-auto rounded-t-xl border border-white/10 bg-[#121213] p-4 pb-[calc(env(safe-area-inset-bottom)+20px)]",
+          "sheet-panel relative max-h-[90svh] w-full max-w-xl overflow-y-auto overscroll-contain rounded-t-sheet border-t border-line-soft bg-bg-2 px-5 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-2",
           className,
         )}
       >
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <h2 className="truncate text-headline font-semibold">{title}</h2>
-          <button aria-label="Закрыть" onClick={onClose} className="grid size-9 place-items-center rounded-full bg-secondary">
+        <div aria-hidden className="mx-auto mb-3 h-1 w-9 rounded-full bg-surface-2" />
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="truncate text-title font-bold">{title}</h2>
+          <button aria-label="Закрыть" onClick={onClose} className="grid size-9 shrink-0 place-items-center rounded-full bg-surface active:bg-surface-2">
             <X className="size-4" />
           </button>
         </div>

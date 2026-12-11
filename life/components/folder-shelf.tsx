@@ -196,10 +196,10 @@ export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder
           <button
             type="button"
             onClick={addFolder}
-            className="mb-[6%] flex shrink-0 snap-start flex-col items-center justify-center gap-2 rounded-xl bg-white/[0.05] text-sub text-muted-foreground transition-colors active:bg-white/[0.1]"
+            className="mb-[6%] flex shrink-0 snap-start flex-col items-center justify-center gap-2 rounded-tile bg-surface text-sub text-muted-foreground transition-colors active:bg-surface-2"
             style={{ width: Math.round(width * 0.62), height: Math.round(width * 0.72) }}
           >
-            <span className="grid size-10 place-items-center rounded-full bg-white/[0.08] text-foreground">
+            <span className="grid size-10 place-items-center rounded-full bg-surface text-foreground">
               <FolderPlus className="size-5" />
             </span>
             {busy ? "Сохраняю…" : "Новая папка"}
@@ -238,9 +238,9 @@ export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder
               >
                 {thumbs[x.id] ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={thumbs[x.id]} alt="" className="size-11 rounded-lg object-cover" />
+                  <img src={thumbs[x.id]} alt="" className="size-11 rounded-tile object-cover" />
                 ) : (
-                  <span className="grid size-11 place-items-center rounded-lg bg-secondary">
+                  <span className="grid size-11 place-items-center rounded-tile bg-secondary">
                     <FileText className="size-5 text-muted-foreground" />
                   </span>
                 )}
@@ -350,9 +350,9 @@ function FileViewer({
       </p>
       {isImage && url ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt={f.name} className="mb-3 max-h-[55svh] w-full rounded-lg object-contain" />
+        <img src={url} alt={f.name} className="mb-3 max-h-[55svh] w-full rounded-tile object-contain" />
       ) : !url ? (
-        <p className="mb-3 rounded-lg bg-white/[0.04] p-4 text-center text-sub text-muted-foreground">
+        <p className="mb-3 rounded-tile bg-surface p-4 text-center text-sub text-muted-foreground">
           Файл не найден на этом устройстве.
         </p>
       ) : null}
@@ -363,7 +363,7 @@ function FileViewer({
             target="_blank"
             rel="noreferrer"
             download={isImage ? undefined : f.name}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-primary text-body font-medium text-primary-foreground"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-field bg-primary text-body font-medium text-primary-foreground"
           >
             <ExternalLink className="size-4" /> Открыть
           </a>

@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+// Шрифт Manrope хранится внутри проекта (без запросов к Google): кириллица и латиница.
+import "@fontsource-variable/manrope/wght.css";
 import "./globals.css";
 import { BottomNav } from "@/components/bottom-nav";
 import { AppShell } from "@/components/app-shell";
@@ -15,7 +17,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#000000",
+  themeColor: "#050505",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

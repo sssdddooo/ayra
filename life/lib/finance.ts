@@ -1,22 +1,24 @@
 import type { Recurring, State, Transaction } from "./store";
 import { fromKey, monthKey, toKey, todayKey } from "./date";
+import { fromMinor, toMinor } from "./money";
 
 // Все денежные расчёты в одном месте, чтобы экраны считали одинаково.
 
 /** Баланс счёта: стартовый остаток + доходы − расходы ± переводы. */
 export function accountBalance(s: State, id: string, until?: string) {
   const a = s.accounts.find((x) => x.id === id);
-  let sum = a?.start ?? 0;
+  let sum = toMinor(a?.start ?? 0); // считаем в копейках
   for (const t of s.transactions) {
     if (until && t.date > until) continue;
-    if (t.type === "income" && t.accountId === id) sum += t.amount;
-    else if (t.type === "expense" && t.accountId === id) sum -= t.amount;
+    const v = toMinor(t.amount);
+    if (t.type === "income" && t.accountId === id) sum += v;
+    else if (t.type === "expense" && t.accountId === id) sum -= v;
     else if (t.type === "transfer") {
-      if (t.accountId === id) sum -= t.amount;
-      if (t.toAccountId === id) sum += t.amount;
+      if (t.accountId === id) sum -= v;
+      if (t.toAccountId === id) sum += v;
     }
   }
-  return sum;
+  return fromMinor(sum);
 }
 
 /** Сколько лежит в копилке. */
@@ -24,17 +26,18 @@ export function goalSaved(s: State, goalId: string, until?: string) {
   let sum = 0;
   for (const t of s.transactions) {
     if (t.type !== "transfer" || t.goalId !== goalId || (until && t.date > until)) continue;
-    if (t.accountId) sum += t.amount; // со счёта в копилку
-    else if (t.toAccountId) sum -= t.amount; // из копилки на счёт
+    if (t.accountId) sum += toMinor(t.amount); // со счёта в копилку
+    else if (t.toAccountId) sum -= toMinor(t.amount); // из копилки на счёт
   }
-  return sum;
+  return fromMinor(sum);
 }
 
 export const totalOnAccounts = (s: State, until?: string) =>
-  s.accounts.reduce((x, a) => x + accountBalance(s, a.id, until), 0);
-export const totalInGoals = (s: State, until?: string) => s.savings.reduce((x, g) => x + goalSaved(s, g.id, until), 0);
+  fromMinor(s.accounts.reduce((x, a) => x + toMinor(accountBalance(s, a.id, until)), 0));
+export const totalInGoals = (s: State, until?: string) =>
+  fromMinor(s.savings.reduce((x, g) => x + toMinor(goalSaved(s, g.id, until)), 0));
 /** Капитал = деньги на счетах + в копилках. Переводы его не меняют. */
-export const capital = (s: State, until?: string) => totalOnAccounts(s, until) + totalInGoals(s, until);
+export const capital = (s: State, until?: string) => fromMinor(toMinor(totalOnAccounts(s, until)) + toMinor(totalInGoals(s, until)));
 
 /** Доходы и расходы за месяц (переводы не учитываются). */
 export function monthTotals(s: State, m: string) {
@@ -42,17 +45,17 @@ export function monthTotals(s: State, m: string) {
   let expense = 0;
   for (const t of s.transactions) {
     if (monthKey(t.date) !== m) continue;
-    if (t.type === "income") income += t.amount;
-    else if (t.type === "expense") expense += t.amount;
+    if (t.type === "income") income += toMinor(t.amount);
+    else if (t.type === "expense") expense += toMinor(t.amount);
   }
-  return { income, expense };
+  return { income: fromMinor(income), expense: fromMinor(expense) };
 }
 
 export function byCategory(s: State, m: string, type: "expense" | "income" = "expense") {
   const sums = new Map<string, number>();
   for (const t of s.transactions)
-    if (t.type === type && monthKey(t.date) === m) sums.set(t.category, (sums.get(t.category) ?? 0) + t.amount);
-  return [...sums.entries()].sort((a, b) => b[1] - a[1]);
+    if (t.type === type && monthKey(t.date) === m) sums.set(t.category, (sums.get(t.category) ?? 0) + toMinor(t.amount));
+  return [...sums.entries()].map(([c, v]) => [c, fromMinor(v)] as [string, number]).sort((a, b) => b[1] - a[1]);
 }
 
 export function shiftMonth(m: string, dir: number) {

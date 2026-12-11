@@ -40,7 +40,7 @@ export function Toast({ tx, s, onClose }: { tx: Transaction | null; s: State; on
     <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+96px)] z-[60] flex justify-center px-4">
       <div
         role="status"
-        className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-2xl border border-white/10 bg-[#1c1c1f]/95 p-2.5 pl-3 shadow-2xl backdrop-blur"
+        className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-card border border-line bg-[#1c1c1f]/95 p-2.5 pl-3 shadow-2xl backdrop-blur"
       >
         <CategoryIcon name={tx.category} className="size-9" />
         <div className="min-w-0 flex-1">
@@ -54,7 +54,7 @@ export function Toast({ tx, s, onClose }: { tx: Transaction | null; s: State; on
           </p>
         </div>
         <button
-          className="h-9 rounded-full bg-white/[0.1] px-3.5 text-sub font-semibold"
+          className="h-9 rounded-full bg-surface-2 px-3.5 text-sub font-semibold"
           onClick={() => {
             update((st) => ({ ...st, transactions: st.transactions.filter((x) => x.id !== tx.id) }));
             onClose();
@@ -141,7 +141,7 @@ export function Assistant({ s, onAdded }: { s: State; onAdded: (tx: Transaction)
           aria-label="Быстрая запись: что и сколько"
           enterKeyHint="done"
           autoComplete="off"
-          className="h-12 w-full rounded-full border border-white/10 bg-white/[0.06] pl-4 pr-[92px] text-base outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-12 w-full rounded-full border border-line bg-surface pl-4 pr-[92px] text-base outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
         />
         <div className="absolute right-1.5 top-1/2 flex -translate-y-1/2 gap-1">
           {canMic ? (
@@ -149,7 +149,7 @@ export function Assistant({ s, onAdded }: { s: State; onAdded: (tx: Transaction)
               type="button"
               onClick={listen}
               aria-label={listening ? "Остановить запись голоса" : "Сказать голосом"}
-              className={cn("grid size-9 place-items-center rounded-full", listening ? "animate-pulse bg-primary text-primary-foreground" : "bg-white/[0.08]")}
+              className={cn("grid size-9 place-items-center rounded-full", listening ? "animate-pulse bg-primary text-primary-foreground" : "bg-surface")}
             >
               <Mic className="size-[18px]" />
             </button>
@@ -199,7 +199,7 @@ function InsightRow({ i, s }: { i: Insight; s: State }) {
   const Icon = i.tone === "warn" ? AlertCircle : i.tone === "good" ? ThumbsUp : Lightbulb;
   const m = monthKey(todayKey());
   return (
-    <li className={cn("flex gap-3 rounded-xl p-3", i.tone === "warn" ? "bg-white/[0.09]" : "bg-white/[0.04]")}>
+    <li className={cn("flex gap-3 rounded-tile p-3", i.tone === "warn" ? "bg-surface-2" : "bg-surface")}>
       <Icon className={cn("mt-0.5 size-[18px] shrink-0", i.tone === "warn" ? "text-foreground" : "text-muted-foreground")} />
       <div className="min-w-0 flex-1">
         <p className="text-sub font-semibold leading-snug">{i.title}</p>

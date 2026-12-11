@@ -23,6 +23,37 @@ export interface BankCardDetails {
   video?: string;
   /** Надпись на лицевой стороне вместо логотипа (например, название банка). */
   brand?: string;
+  /** AYRA: номер монохромного геометрического узора вместо видео (0–3). */
+  pattern?: number;
+}
+
+/** AYRA 2.0: монохромные «архитектурные» узоры для лицевой стороны карт — без внешних видео. */
+function CardPattern({ i }: { i: number }) {
+  const k = ((i % 4) + 4) % 4;
+  return (
+    <svg className="absolute inset-0 h-full w-full" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden>
+      <defs>
+        <linearGradient id={`cp-bg-${k}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={k % 2 ? "#202020" : "#1a1a1a"} />
+          <stop offset="1" stopColor="#090909" />
+        </linearGradient>
+      </defs>
+      <rect width="320" height="200" fill={`url(#cp-bg-${k})`} />
+      <g fill="none" stroke="#ffffff" strokeWidth="0.8">
+        {k === 0 && [40, 80, 120, 160, 200, 240].map((r, j) => <circle key={r} cx="300" cy="-10" r={r} strokeOpacity={0.16 - j * 0.02} />)}
+        {k === 1 && Array.from({ length: 22 }, (_, j) => <line key={j} x1={j * 20 - 120} y1="200" x2={j * 20 + 80} y2="0" strokeOpacity="0.07" />)}
+        {k === 2 && (
+          <>
+            {Array.from({ length: 9 }, (_, j) => <line key={`v${j}`} x1={j * 40} y1="0" x2={j * 40} y2="200" strokeOpacity="0.05" />)}
+            {Array.from({ length: 6 }, (_, j) => <line key={`h${j}`} x1="0" y1={j * 40} x2="320" y2={j * 40} strokeOpacity="0.05" />)}
+            <circle cx="240" cy="120" r="70" strokeOpacity="0.18" />
+            <circle cx="240" cy="120" r="40" strokeOpacity="0.1" />
+          </>
+        )}
+        {k === 3 && [0, 1, 2, 3, 4, 5].map((j) => <path key={j} d={`M -20 ${210 - j * 22} Q 160 ${60 - j * 22} 340 ${210 - j * 22}`} strokeOpacity={0.14 - j * 0.015} />)}
+      </g>
+    </svg>
+  );
 }
 
 export interface BankCardCarouselProps {
@@ -403,6 +434,7 @@ export function Component({
                         boxShadow: 'inset 0 1px 1px rgba(255,255,255,0.15)',
                       }}
                     >
+                      {details.pattern != null && !details.video ? <CardPattern i={details.pattern} /> : null}
                       {videoSrc ? (
                         <video
                           src={videoSrc}
@@ -519,7 +551,7 @@ export function Component({
                         className="absolute inset-0 pointer-events-none"
                         style={{
                           background:
-                            'radial-gradient(120% 90% at 20% 10%, rgba(51,140,237,.45), transparent 60%), radial-gradient(90% 80% at 90% 100%, rgba(231,102,36,.35), transparent 60%), #0f0f0f',
+                            'radial-gradient(120% 90% at 20% 10%, rgba(255,255,255,.10), transparent 60%), radial-gradient(90% 80% at 90% 100%, rgba(255,255,255,.05), transparent 60%), #0f0f0f',
                         }}
                       />
 
@@ -529,10 +561,10 @@ export function Component({
                         className="absolute left-4 sm:left-6 bottom-4 sm:bottom-5 z-20 flex flex-col gap-0.5 sm:gap-1 text-left"
                         style={{ fontFamily: '"JetBrains Mono", monospace' }}
                       >
-                        <div className="font-mono text-[10px] sm:text-[12px] font-medium tracking-[0.14em] text-white select-none">
+                        <div className="font-mono text-[12px] sm:text-[13px] font-medium tracking-[0.12em] text-white select-none">
                           {details.number}
                         </div>
-                        <div className="font-mono text-[7px] sm:text-[9px] font-medium text-white/70 tracking-wide flex items-center gap-2 select-none">
+                        <div className="font-mono text-[11px] font-medium text-white/70 tracking-wide flex items-center gap-2 select-none">
                           <span className="uppercase">{details.name}</span>
                           <span className="text-white/40 font-light">•</span>
                           <span>

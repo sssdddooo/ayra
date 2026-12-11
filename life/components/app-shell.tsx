@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { GlyphBackground } from "@/components/ui/backgrounds-glyph";
+import { GeometryBackground } from "@/components/geometry-bg";
 import { useAppState } from "@/lib/store";
 
 /** Порядок вкладок — такой же, как в нижнем меню. */
@@ -138,17 +139,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, [router]);
 
-  // В режиме экономии энергии вместо анимированного фона — просто чёрный.
-  const saver = useAppState().saver;
-  const Root = saver ? PlainBackground : GlyphBackground;
+  // Фон: по умолчанию статичная геометрия; «живой» фон из символов — по желанию в настройках.
+  // В режиме экономии энергии — просто тёмный.
+  const { saver, liveBg } = useAppState();
+  const live = liveBg && !saver;
+  const Root = saver ? PlainBackground : live ? GlyphBackground : GeometryBackground;
 
   return (
-    <Root className="fixed inset-0 bg-black text-white/90" glowColor="#cfcfcf" shapeColor="#8e8e93">
-      {/* Приглушаем фон под содержимым: ярко символы видны только вверху, ниже — тише, чтобы не мешать читать. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,0)_0px,rgba(0,0,0,0.12)_220px,rgba(0,0,0,0.6)_380px,rgba(0,0,0,0.7)_100%)]"
-      />
+    <Root className="fixed inset-0 bg-bg text-ink" glowColor="#cfcfcf" shapeColor="#6f6f6f">
+      {live ? (
+        // Приглушаем символы под содержимым: ярко они видны только вверху.
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(5,5,5,0)_0px,rgba(5,5,5,0.2)_220px,rgba(5,5,5,0.7)_380px,rgba(5,5,5,0.8)_100%)]"
+        />
+      ) : null}
       <div id="app-scroll" ref={scroller} className="absolute inset-0 overflow-x-hidden overflow-y-auto overscroll-contain">
         <div
           key={path}

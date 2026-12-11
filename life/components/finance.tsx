@@ -1,5 +1,6 @@
 "use client";
 
+import { roundMoney } from "@/lib/money";
 import { useState } from "react";
 import {
   ArrowLeftRight,
@@ -59,7 +60,7 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
 export function CategoryIcon({ name, className }: { name: string; className?: string }) {
   const Icon = ICONS[name] ?? Circle;
   return (
-    <span className={cn("grid size-10 shrink-0 place-items-center rounded-full bg-white/[0.08]", className)}>
+    <span className={cn("grid size-10 shrink-0 place-items-center rounded-full bg-surface", className)}>
       <Icon className="size-[18px]" />
     </span>
   );
@@ -133,7 +134,7 @@ export function TxDays({ s, list, onEdit }: { s: State; list: Transaction[]; onE
   return (
     <div>
       {[...byDay.entries()].map(([day, items]) => {
-        const net = items.reduce((x, t) => x + (t.type === "income" ? t.amount : t.type === "expense" ? -t.amount : 0), 0);
+        const net = items.reduce((x, t) => roundMoney(x + (t.type === "income" ? t.amount : t.type === "expense" ? -t.amount : 0)), 0);
         return (
           <div key={day} className="mb-1">
             <p className="flex justify-between py-1.5 text-caption text-muted-foreground">
@@ -308,8 +309,8 @@ export function TxForm({
                 aria-checked={category === c}
                 onClick={() => setCategory(c)}
                 className={cn(
-                  "flex flex-col items-center gap-1 rounded-lg px-1 py-2 text-[11px] leading-tight transition-colors",
-                  category === c ? "bg-primary text-primary-foreground" : "bg-white/[0.05] text-muted-foreground",
+                  "flex flex-col items-center gap-1 rounded-tile px-1 py-2 text-[11px] leading-tight transition-colors",
+                  category === c ? "bg-primary text-primary-foreground" : "bg-surface text-muted-foreground",
                 )}
               >
                 <CategoryIcon name={c} className={cn("size-8 bg-transparent", category === c && "text-primary-foreground")} />
@@ -328,7 +329,7 @@ export function TxForm({
                   onClick={() => setAccountId(a.id)}
                   className={cn(
                     "h-9 shrink-0 rounded-full px-3.5 text-sub font-medium",
-                    acc === a.id ? "bg-primary text-primary-foreground" : "bg-white/[0.07] text-muted-foreground",
+                    acc === a.id ? "bg-primary text-primary-foreground" : "bg-surface text-muted-foreground",
                   )}
                 >
                   {a.name}

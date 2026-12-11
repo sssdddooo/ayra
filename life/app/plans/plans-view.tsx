@@ -1,5 +1,6 @@
 "use client";
 
+import { roundMoney } from "@/lib/money";
 import { useState } from "react";
 import { Check, Minus, PiggyBank, Plus, Repeat, Target, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
@@ -15,7 +16,6 @@ import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, update, useAppState, type Recurr
 import { monthKey, monthLabel, shortDate, todayKey } from "@/lib/date";
 import { fmtMoney, parseNum, uid } from "@/lib/format";
 import { daysUntil, dueDate, goalSaved, payRecurring, plural } from "@/lib/finance";
-import { C } from "@/lib/colors";
 import { cn } from "@/lib/utils";
 
 /** Планы: лимиты на месяц, регулярные платежи и копилки. */
@@ -60,7 +60,7 @@ function Goals({ s }: { s: State }) {
             const left = Math.max(0, g.target - saved);
             const months = g.deadline ? Math.max(1, Math.ceil(daysUntil(g.deadline) / 30.4)) : null;
             return (
-              <li key={g.id} className="rounded-lg bg-white/[0.04] p-3">
+              <li key={g.id} className="rounded-tile bg-surface p-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="truncate text-headline font-semibold">{g.name}</p>
@@ -70,12 +70,12 @@ function Goals({ s }: { s: State }) {
                   </div>
                   <span className="num text-title font-bold">{Math.min(100, Math.round(pct))}%</span>
                 </div>
-                <Progress value={pct} color={C.money} className="mt-2" />
+                <Progress value={pct} className="mt-3" />
                 <p className="mt-2 text-caption text-muted-foreground">
                   {left === 0
                     ? "Цель достигнута 🎉"
                     : months && g.deadline
-                      ? `До ${shortDate(g.deadline)}: откладывайте ≈ ${fmtMoney(left / months, cur)} в месяц`
+                      ? `До ${shortDate(g.deadline)}: откладывайте ≈ ${fmtMoney(left / months, cur, "never")} в месяц`
                       : `Осталось ${fmtMoney(left, cur)}`}
                 </p>
                 <div className="mt-3 flex gap-2">
@@ -173,8 +173,8 @@ function Payments({ s }: { s: State }) {
   const [adding, setAdding] = useState(false);
   const m = monthKey(todayKey());
   const cur = s.currency;
-  const out = s.recurring.filter((r) => r.type === "expense").reduce((x, r) => x + r.amount, 0);
-  const inc = s.recurring.filter((r) => r.type === "income").reduce((x, r) => x + r.amount, 0);
+  const out = s.recurring.filter((r) => r.type === "expense").reduce((x, r) => roundMoney(x + r.amount), 0);
+  const inc = s.recurring.filter((r) => r.type === "income").reduce((x, r) => roundMoney(x + r.amount), 0);
   const list = [...s.recurring].sort((a, b) => a.day - b.day);
   return (
     <Card>
@@ -223,7 +223,7 @@ function Payments({ s }: { s: State }) {
                   {fmtMoney(r.amount, cur)}
                 </span>
                 {paid ? (
-                  <span className="grid size-8 place-items-center rounded-full bg-white/[0.08]" aria-label="Отмечено">
+                  <span className="grid size-8 place-items-center rounded-full bg-surface" aria-label="Отмечено">
                     <Check className="size-4" />
                   </span>
                 ) : (
@@ -331,7 +331,7 @@ function Limits({ s }: { s: State }) {
   const [limit, setLimit] = useState("");
   const month = monthKey(todayKey());
   const spent = (c: string) =>
-    s.transactions.filter((t) => t.type === "expense" && t.category === c && monthKey(t.date) === month).reduce((x, t) => x + t.amount, 0);
+    s.transactions.filter((t) => t.type === "expense" && t.category === c && monthKey(t.date) === month).reduce((x, t) => roundMoney(x + t.amount), 0);
   const totalLimit = s.budgets.reduce((x, b) => x + b.limit, 0);
   const totalSpent = s.budgets.reduce((x, b) => x + spent(b.category), 0);
 
@@ -348,14 +348,14 @@ function Limits({ s }: { s: State }) {
       </CardHeader>
       {s.budgets.length ? (
         <>
-          <div className="mb-3 rounded-lg bg-white/[0.04] p-3">
+          <div className="mb-3 rounded-tile bg-surface p-3">
             <div className="mb-1.5 flex justify-between text-sub">
               <span className="text-muted-foreground">Потрачено из плана</span>
               <span className="num font-medium">
                 {fmtMoney(totalSpent, s.currency)} / {fmtMoney(totalLimit, s.currency)}
               </span>
             </div>
-            <Progress value={(totalSpent / totalLimit) * 100} color={totalSpent > totalLimit ? C.bad : C.money} />
+            <Progress value={(totalSpent / totalLimit) * 100} over={totalSpent > totalLimit} />
           </div>
           <ul className="space-y-3">
             {s.budgets.map((b) => {
@@ -378,7 +378,7 @@ function Limits({ s }: { s: State }) {
                       </button>
                     </span>
                   </div>
-                  <Progress value={(sp / b.limit) * 100} color={over ? C.bad : C.money} />
+                  <Progress value={(sp / b.limit) * 100} over={over} />
                   <p className={cn("mt-1 text-caption", over ? "text-foreground" : "text-muted-foreground")}>
                     {over ? `Перерасход ${fmtMoney(sp - b.limit, s.currency)}` : `Осталось ${fmtMoney(b.limit - sp, s.currency)}`}
                   </p>
