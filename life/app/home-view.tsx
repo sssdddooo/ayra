@@ -104,52 +104,27 @@ import { cn } from "@/lib/utils";
 /* ==========================================================
    AYRA LIFE 3.0
    ARCHITECTURAL INTELLIGENCE
-   Dashboard / Financial Command Center
+   Financial Command Center
 
-   Stage 4.1 — Header & Capital
+   Stage 4.3.2 — Quick Action Grid
    ========================================================== */
 
 const CURRENCIES = [
-  "₽",
-  "$",
-  "€",
-  "₸",
-  "₴",
-  "Br",
-  "сум",
-  "₾",
-  "֏",
-  "£",
+  "₽", "$", "€", "₸", "₴",
+  "Br", "сум", "₾", "֏", "£",
 ];
 
 const MONTHS_SHORT = [
-  "янв",
-  "фев",
-  "мар",
-  "апр",
-  "май",
-  "июн",
-  "июл",
-  "авг",
-  "сен",
-  "окт",
-  "ноя",
-  "дек",
+  "янв", "фев", "мар", "апр",
+  "май", "июн", "июл", "авг",
+  "сен", "окт", "ноя", "дек",
 ];
 
 const MONTHS_FULL = [
-  "Январь",
-  "Февраль",
-  "Март",
-  "Апрель",
-  "Май",
-  "Июнь",
-  "Июль",
-  "Август",
-  "Сентябрь",
-  "Октябрь",
-  "Ноябрь",
-  "Декабрь",
+  "Январь", "Февраль", "Март",
+  "Апрель", "Май", "Июнь",
+  "Июль", "Август", "Сентябрь",
+  "Октябрь", "Ноябрь", "Декабрь",
 ];
 
 const monthShort = (m: string) =>
@@ -273,9 +248,7 @@ export function HomeView() {
   return (
     <div data-dashboard="architectural">
 
-      {/* ================================================
-          05 — ARCHITECTURAL HEADER
-          ================================================ */}
+      {/* 05 — ARCHITECTURAL HEADER */}
 
       <header
         className={[
@@ -331,7 +304,7 @@ export function HomeView() {
         </div>
       </header>
 
-      {/* 06 — SIGNATURE AYRA WORDMARK */}
+      {/* 06 — SIGNATURE WORDMARK */}
 
       <div
         className="relative my-1 h-[96px]"
@@ -366,9 +339,7 @@ export function HomeView() {
         ].join(" ")}
       >
 
-        {/* ==============================================
-            07 — ARCHITECTURAL CAPITAL
-            ============================================== */}
+        {/* 07 — ARCHITECTURAL CAPITAL */}
 
         <CapitalOverview
           s={s}
@@ -380,7 +351,7 @@ export function HomeView() {
           onAction={setSheet}
         />
 
-        {/* 08 — DAILY CONTROL */}
+        {/* 08 — DAILY CONTROL / ORBIT */}
 
         <DailyBudget
           s={s}
@@ -389,17 +360,14 @@ export function HomeView() {
           }
         />
 
-        {/* 09 — ASSISTANT */}
+        {/* 09 — INTELLIGENCE COMPOSER */}
 
         <Assistant
           s={s}
           onAdded={setToast}
         />
 
-        {/* ==============================================
-            10 — UPCOMING PAYMENTS
-            Existing behavior preserved.
-            ============================================== */}
+        {/* 10 — UPCOMING PAYMENTS */}
 
         {soon.length ? (
           <Card>
@@ -569,9 +537,7 @@ export function HomeView() {
         )}
       </section>
 
-      {/* ================================================
-          14 — TRANSACTION SHEETS
-          ================================================ */}
+      {/* 14 — TRANSACTION SHEETS */}
 
       <Sheet
         open={
@@ -621,9 +587,7 @@ export function HomeView() {
         onClose={closeToast}
       />
 
-      {/* ================================================
-          15 — SETTINGS
-          ================================================ */}
+      {/* 15 — SETTINGS */}
 
       <Sheet
         open={sheet === "settings"}
@@ -686,10 +650,6 @@ export function HomeView() {
 
 /* ==========================================================
    16 — CAPITAL OVERVIEW
-   New architectural financial composition.
-
-   All financial values originate from existing
-   finance and money modules.
    ========================================================== */
 
 function CapitalOverview({
@@ -735,8 +695,6 @@ function CapitalOverview({
         </span>
       </div>
 
-      {/* Main financial value */}
-
       <div
         className="min-w-0"
         aria-busy={!ready}
@@ -760,8 +718,6 @@ function CapitalOverview({
         )}
       </div>
 
-      {/* Capital structure */}
-
       <div className="grid min-w-0 grid-cols-2 gap-3">
         <FinancialMetric
           label="На счетах"
@@ -782,8 +738,6 @@ function CapitalOverview({
         className="ayra-divider"
         aria-hidden="true"
       />
-
-      {/* Monthly financial summary */}
 
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-2">
@@ -847,40 +801,19 @@ function CapitalOverview({
         </div>
       </div>
 
-      {/* Existing quick actions */}
+      {/* NEW — QUICK ACTION GRID */}
 
-      <div className="grid min-w-0 grid-cols-3 gap-2">
-        <Quick
-          icon={<ArrowUpRight />}
-          label="Расход"
-          onClick={() =>
-            onAction("expense")
-          }
-        />
-
-        <Quick
-          icon={<ArrowDownLeft />}
-          label="Доход"
-          onClick={() =>
-            onAction("income")
-          }
-        />
-
-        <Quick
-          icon={<ArrowLeftRight />}
-          label="Перевод"
-          onClick={() =>
-            onAction("transfer")
-          }
-        />
-      </div>
+      <QuickActionGrid
+        onAction={onAction}
+        disabled={!ready}
+        saver={!!s.saver}
+      />
     </Card>
   );
 }
 
 /* ==========================================================
    17 — FINANCIAL METRIC
-   Responsive monetary typography.
    ========================================================== */
 
 function FinancialMetric({
@@ -925,7 +858,6 @@ function FinancialMetric({
 
 /* ==========================================================
    18 — UPCOMING ITEMS
-   Existing 14-day planning behavior preserved.
    ========================================================== */
 
 function comingUp(
@@ -978,42 +910,127 @@ function comingUp(
   );
 }
 
-/* 19 — QUICK ACTION */
+/* ==========================================================
+   19 — QUICK ACTION GRID
 
-function Quick({
-  icon,
-  label,
-  onClick,
+   Architectural action tiles.
+   Existing transaction handlers preserved.
+   ========================================================== */
+
+const QUICK_ACTIONS = [
+  {
+    type: "expense",
+    number: "01",
+    label: "Расход",
+    icon: ArrowUpRight,
+    primary: true,
+  },
+  {
+    type: "income",
+    number: "02",
+    label: "Доход",
+    icon: ArrowDownLeft,
+    primary: false,
+  },
+  {
+    type: "transfer",
+    number: "03",
+    label: "Перевод",
+    icon: ArrowLeftRight,
+    primary: false,
+  },
+] as const;
+
+function QuickActionGrid({
+  onAction,
+  disabled = false,
+  saver = false,
 }: {
-  icon: React.ReactNode;
-  label: string;
-  onClick: () => void;
+  onAction: (type: TxType) => void;
+  disabled?: boolean;
+  saver?: boolean;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={[
-        "ayra-press",
-        "flex min-h-16 min-w-0",
-        "flex-col items-center",
-        "justify-center gap-1.5",
-        "rounded-tile border border-line",
-        "bg-surface px-1 py-2",
-        "text-ink",
-        "active:bg-surface-2",
-        "[&_svg]:size-5",
-        "[&_svg]:shrink-0",
-      ].join(" ")}
-    >
-      <span aria-hidden="true">
-        {icon}
-      </span>
+    <div className="min-w-0 space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="ayra-editorial">
+          Быстрые действия
+        </p>
 
-      <span className="text-sub font-semibold">
-        {label}
-      </span>
-    </button>
+        <span
+          aria-hidden="true"
+          className="num text-caption text-ink-3"
+        >
+          01 — 03
+        </span>
+      </div>
+
+      <div
+        role="group"
+        aria-label="Добавить финансовую операцию"
+        className="grid min-w-0 grid-cols-3 gap-2"
+      >
+        {QUICK_ACTIONS.map((action) => {
+          const Icon = action.icon;
+
+          return (
+            <button
+              key={action.type}
+              type="button"
+              disabled={disabled}
+              aria-label={action.label}
+              aria-haspopup="dialog"
+              data-action={action.type}
+              onClick={() =>
+                onAction(action.type)
+              }
+              className={cn(
+                "relative flex min-h-[104px]",
+                "w-full min-w-0 flex-col",
+                "items-start justify-between",
+                "gap-2 rounded-tile border",
+                "px-2.5 py-3",
+                "min-[380px]:px-3.5",
+                "text-left",
+                "disabled:cursor-not-allowed",
+                "disabled:opacity-40",
+                "focus-visible:ring-2",
+                "focus-visible:ring-ring",
+                "focus-visible:ring-offset-2",
+                "focus-visible:ring-offset-bg",
+                !saver &&
+                  "transition-[transform,background-color,opacity] duration-[var(--dur-press)] ease-[var(--ease-standard)] active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100",
+                action.primary
+                  ? "border-ink bg-ink text-bg active:bg-ink-2"
+                  : "border-line bg-card text-ink active:bg-surface-2"
+              )}
+            >
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "num text-[11px] leading-none",
+                  action.primary
+                    ? "text-[#555555]"
+                    : "text-ink-3"
+                )}
+              >
+                {action.number}
+              </span>
+
+              <Icon
+                aria-hidden="true"
+                strokeWidth={1.6}
+                className="size-6 shrink-0"
+              />
+
+              <span className="max-w-full break-words text-[13px] font-semibold leading-tight">
+                {action.label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -1186,7 +1203,6 @@ function CurrencySetting({
 
 /* ==========================================================
    22 — DATA SETTINGS
-   Export, import and undo import preserved.
    ========================================================== */
 
 function DataSettings() {
@@ -1325,5 +1341,5 @@ function DataSettings() {
 
 /* ==========================================================
    AYRA LIFE 3.0
-   END OF DASHBOARD / STAGE 4.1
+   END OF DASHBOARD / STAGE 4.3.2
    ========================================================== */
