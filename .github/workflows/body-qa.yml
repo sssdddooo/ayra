@@ -1,0 +1,22 @@
+name: AYRA Body QA
+on:
+  pull_request:
+    paths:
+      - 'body-app/**'
+      - '.github/workflows/body-qa.yml'
+  push:
+    branches: [main, feature/body-app]
+    paths:
+      - 'body-app/**'
+      - '.github/workflows/body-qa.yml'
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test body-app/qa.test.mjs
