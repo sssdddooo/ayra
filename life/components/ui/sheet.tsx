@@ -174,6 +174,19 @@ function Sheet({
     React.useRef(closeOnEscape);
 
   const concealed = usePrivacyGate();
+  const [portalHost, setPortalHost] = React.useState<HTMLDivElement | null>(null);
+  React.useLayoutEffect(() => {
+    const node = document.createElement("div");
+    node.style.display = "contents";
+    setPortalHost(node);
+    return () => node.remove();
+  }, []);
+  React.useLayoutEffect(() => {
+    if (!portalHost) return;
+    if (open && !concealed) document.body.appendChild(portalHost);
+    else portalHost.remove();
+    return () => portalHost.remove();
+  }, [portalHost, open, concealed]);
   const titleId = React.useId();
   const descriptionId = React.useId();
 
@@ -213,7 +226,7 @@ function Sheet({
      ======================================================== */
 
   React.useEffect(() => {
-    if (!open || !mounted || concealed) {
+    if (!open || !mounted || !portalHost || concealed) {
       return;
     }
 
@@ -345,7 +358,7 @@ function Sheet({
         });
       }
     };
-  }, [open, mounted, concealed]);
+  }, [open, mounted, portalHost, concealed]);
 
   /* ========================================================
      07 — VISUAL VIEWPORT
@@ -353,7 +366,7 @@ function Sheet({
      ======================================================== */
 
   React.useEffect(() => {
-    if (!open || !mounted || concealed) {
+    if (!open || !mounted || !portalHost || concealed) {
       return;
     }
 
@@ -400,13 +413,13 @@ function Sheet({
 
       setViewport(null);
     };
-  }, [open, mounted, concealed]);
+  }, [open, mounted, portalHost, concealed]);
 
   /* ========================================================
      08 — RENDER
      ======================================================== */
 
-  if (!open || !mounted) {
+  if (!open || !mounted || !portalHost) {
     return null;
   }
 
@@ -632,7 +645,7 @@ function Sheet({
         )}
       </div>
     </div>,
-    document.body
+    portalHost
   );
 }
 
