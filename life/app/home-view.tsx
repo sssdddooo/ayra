@@ -324,7 +324,7 @@ export function HomeView() {
 
       <section
         className={[
-          "min-w-0 space-y-3",
+          "min-w-0 space-y-[var(--panel-gap)]",
           "px-[var(--page-gutter)]",
         ].join(" ")}
       >
