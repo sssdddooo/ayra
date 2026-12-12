@@ -30,3 +30,14 @@ test('privacy persists after reload and masks Money', async ({ page }) => {
   await page.getByRole('button', { name: 'Показать финансы', exact: true }).click();
   await expect(page.locator('svg[aria-label="Расчётная динамика капитала"]')).toBeVisible();
 });
+
+test('privacy removes financial page content from the connected document', async ({ page }) => {
+  await page.goto('/ayra/life-app/');
+  await page.getByRole('button', { name: 'Скрыть финансы', exact: true }).click();
+  for (const route of ['operations/', 'analytics/', 'plans/', 'assistant/']) {
+    await page.goto('/ayra/life-app/' + route);
+    await expect(page.getByRole('button', { name: 'Показать финансы', exact: true })).toBeVisible();
+    await expect(page.getByText('Финансовые данные скрыты', { exact: true })).toBeVisible();
+    await expect(page.locator('input, textarea, svg[role="img"], [data-slot="money"], [role="dialog"]')).toHaveCount(0);
+  }
+});
