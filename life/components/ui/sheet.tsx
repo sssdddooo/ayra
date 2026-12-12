@@ -3,6 +3,7 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
+import { usePrivacyGate, PrivacyToggle } from "@/components/privacy";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -172,6 +173,7 @@ function Sheet({
   const escapeRef =
     React.useRef(closeOnEscape);
 
+  const concealed = usePrivacyGate();
   const titleId = React.useId();
   const descriptionId = React.useId();
 
@@ -211,7 +213,7 @@ function Sheet({
      ======================================================== */
 
   React.useEffect(() => {
-    if (!open || !mounted) {
+    if (!open || !mounted || concealed) {
       return;
     }
 
@@ -343,7 +345,7 @@ function Sheet({
         });
       }
     };
-  }, [open, mounted]);
+  }, [open, mounted, concealed]);
 
   /* ========================================================
      07 — VISUAL VIEWPORT
@@ -351,7 +353,7 @@ function Sheet({
      ======================================================== */
 
   React.useEffect(() => {
-    if (!open || !mounted) {
+    if (!open || !mounted || concealed) {
       return;
     }
 
@@ -398,7 +400,7 @@ function Sheet({
 
       setViewport(null);
     };
-  }, [open, mounted]);
+  }, [open, mounted, concealed]);
 
   /* ========================================================
      08 — RENDER
@@ -441,7 +443,9 @@ function Sheet({
         "flex items-end justify-center",
         "isolate"
       )}
-      style={rootStyle}
+      style={concealed ? { ...rootStyle, display: "none" } : rootStyle}
+      inert={concealed}
+      aria-hidden={concealed || undefined}
     >
       {/* 09 — BACKDROP */}
 
@@ -559,6 +563,7 @@ function Sheet({
               <div />
             )}
 
+            <PrivacyToggle />
             {showClose && (
               <button
                 type="button"
