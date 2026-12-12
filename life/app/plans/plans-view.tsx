@@ -25,7 +25,7 @@ export function PlansView() {
   return (
     <main>
       <PageHeader title="Планы" subtitle={monthLabel(monthKey(todayKey()))} />
-      <section className="space-y-3 px-4">
+      <section className="space-y-[var(--panel-gap)] px-[var(--page-gutter)]">
         <Goals s={s} />
         <Payments s={s} />
         <OneOff s={s} />
