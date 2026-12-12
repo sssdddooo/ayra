@@ -1,5 +1,6 @@
 "use client";
-import { createContext, useContext, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useContext, useSyncExternalStore, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { PRIVACY_KEY, readPrivacy, encodePrivacy } from "@/lib/privacy";
 
@@ -35,5 +36,19 @@ export function PrivacyToggle() {
 }
 export function PrivacyGate({children, label = "Финансовые данные"}: {children: ReactNode; label?: string}) {
   const hidden = usePrivacy();
-  return <><GateContext.Provider value={hidden}><div hidden={hidden} inert={hidden} aria-hidden={hidden || undefined} style={hidden ? {display: "none"} : {display: "contents"}}>{children}</div></GateContext.Provider>{hidden && <section className="rounded-field border border-line bg-surface p-4 text-center" aria-label={label}><EyeOff className="mx-auto mb-2 size-5"/><p className="text-body">{label} скрыты</p><p className="mt-1 text-caption text-ink-3">Отключите приватность для просмотра и редактирования.</p></section>}</>;
+  const host = useRef<HTMLDivElement>(null);
+  const [container, setContainer] = useState<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    const node = document.createElement("div");
+    node.style.display = "contents";
+    setContainer(node);
+    return () => node.remove();
+  }, []);
+  useLayoutEffect(() => {
+    if (!container) return;
+    if (hidden) container.remove();
+    else host.current?.appendChild(container);
+    return () => container.remove();
+  }, [container, hidden]);
+  return <><div ref={host} style={{display: "contents"}} />{container && createPortal(<GateContext.Provider value={hidden}>{children}</GateContext.Provider>, container)}{hidden && <section className="rounded-field border border-line bg-surface p-4 text-center" aria-label={label}><EyeOff className="mx-auto mb-2 size-5"/><p className="text-body">{label} скрыты</p><p className="mt-1 text-caption text-ink-3">Отключите приватность для просмотра и редактирования.</p></section>}</>;
 }
