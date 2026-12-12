@@ -11,6 +11,7 @@ test('privacy preserves an open transaction draft and hides the dialog', async (
   await dialog.getByLabel('Заметка', { exact: true }).fill('privacy-draft');
   await dialog.getByRole('button', { name: 'Скрыть финансы', exact: true }).click();
   await expect(dialog).toHaveCount(0);
+  await expect(page.locator('[data-slot="sheet"]')).toHaveCount(0);
   await expect(page.locator('input[aria-label="Сумма"]')).toHaveCount(0);
   await expect(page.locator('input[aria-label="Заметка"]')).toHaveCount(0);
   await expect(page.locator('body')).not.toContainText('privacy-draft');
@@ -25,7 +26,7 @@ test('privacy persists after reload and masks Money', async ({ page }) => {
   await page.reload();
   await expect(page.getByRole('button', { name: 'Показать финансы', exact: true })).toBeVisible();
   await expect(page.locator('[data-slot="money"][data-hidden="true"]').first()).toBeVisible();
-  await expect(page.locator('svg[aria-label="Расчётная динамика капитала"]')).not.toBeVisible();
+  await expect(page.locator('svg[aria-label="Расчётная динамика капитала"]')).toHaveCount(0);
   await page.getByRole('button', { name: 'Показать финансы', exact: true }).click();
   await expect(page.locator('svg[aria-label="Расчётная динамика капитала"]')).toBeVisible();
 });
