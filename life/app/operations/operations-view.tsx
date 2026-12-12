@@ -50,7 +50,7 @@ export function OperationsView() {
           </Button>
         }
       />
-      <section className="space-y-3 px-4">
+      <section className="space-y-[var(--panel-gap)] px-[var(--page-gutter)]">
         <div className="flex gap-2">
           <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" />
@@ -103,7 +103,7 @@ export function OperationsView() {
         />
 
         {chips.length ? (
-          <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4" data-no-swipe>
+          <div className="no-scrollbar -mx-[var(--page-gutter)] flex gap-1.5 overflow-x-auto px-[var(--page-gutter)]" data-no-swipe>
             {chips.map((c) => (
               <button
                 key={c.key}
