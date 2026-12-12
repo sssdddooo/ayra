@@ -8,6 +8,7 @@ import {
 } from "react";
 
 import { createPortal } from "react-dom";
+import { usePrivacy } from "@/components/privacy";
 import Link from "next/link";
 
 import {
@@ -190,7 +191,8 @@ export function Toast({
     return () => clearTimeout(timer);
   }, [tx, onClose]);
 
-  if (!tx) return null;
+  const privacy = usePrivacy();
+  if (!tx || privacy) return null;
 
   return createPortal(
     <div
