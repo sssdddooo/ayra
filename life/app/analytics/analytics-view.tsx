@@ -31,7 +31,7 @@ export function AnalyticsView() {
   return (
     <main>
       <PageHeader title="Аналитика" />
-      <section className="space-y-3 px-4">
+      <section className="space-y-[var(--panel-gap)] px-[var(--page-gutter)]">
         <MonthNav month={month} onChange={setMonth} />
         <div className="grid grid-cols-3 gap-2">
           <Stat label="В день" value={<span className="text-headline">{fmtMoney(st.perDay, cur, "never")}</span>} hint="в среднем" />
