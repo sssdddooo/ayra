@@ -16,7 +16,15 @@ export function DocumentViewer({ viewing, folderName, onClose, onDelete, onRenam
   viewing: Viewing | null; folderName?: string; onClose: () => void;
   onDelete: (v: Viewing) => Promise<void>; onRename: (v: Viewing) => void; busy: boolean;
 }) {
-  const id = viewing?.file.id;
+  if (!viewing) return null;
+  return <DocumentViewerSession key={JSON.stringify([viewing.file.id, viewing.file.name, viewing.file.type])} {...{ viewing, folderName, onClose, onDelete, onRename, busy }} />;
+}
+
+function DocumentViewerSession({ viewing, folderName, onClose, onDelete, onRename, busy }: {
+  viewing: Viewing; folderName?: string; onClose: () => void;
+  onDelete: (v: Viewing) => Promise<void>; onRename: (v: Viewing) => void; busy: boolean;
+}) {
+  const id = viewing.file.id;
   const [load, setLoad] = useState<Load | null>(null);
   const [retry, setRetry] = useState(0);
   const [zoom, setZoom] = useState(100);
@@ -27,11 +35,8 @@ export function DocumentViewer({ viewing, folderName, onClose, onDelete, onRenam
   const name = viewing?.file.name ?? "";
   const type = viewing?.file.type ?? "";
   useEffect(() => {
-    setZoom(100); setPreviewError(false); setMessage(""); setConfirming(false);
-    if (!id) { setLoad(null); return; }
     let live = true;
     let url = "";
-    setLoad({ id, status: "loading" });
     (async () => {
       try {
         const blob = await getFile(id);
@@ -48,7 +53,6 @@ export function DocumentViewer({ viewing, folderName, onClose, onDelete, onRenam
     })();
     return () => { live = false; if (url) URL.revokeObjectURL(url); };
   }, [id, retry, name, type]);
-  if (!viewing) return null;
   const f = viewing.file;
   const current = load?.id === id ? load : null;
   const ready = current?.status === "ready" ? current : null;
@@ -70,7 +74,7 @@ export function DocumentViewer({ viewing, folderName, onClose, onDelete, onRenam
       <p className="break-words text-caption text-ink-3">{kindOf(f.type, f.name)} · {fmtSize(f.size)} · {shortDate(f.date)}</p>
       <div className="rounded-card border border-line bg-surface p-3">
         {!current || current.status === "loading" ? <p role="status" className="p-6 text-center text-sub">Загрузка документа…</p> :
-          !ready ? <div className="space-y-3 p-3"><p role="alert">{current.status === "missing" ? "Файл не найден на этом устройстве." : "Не удалось прочитать файл."}</p><Button variant="outline" fullWidth onClick={() => setRetry(x => x + 1)}>Повторить</Button></div> :
+          !ready ? <div className="space-y-3 p-3"><p role="alert">{current.status === "missing" ? "Файл не найден на этом устройстве." : "Не удалось прочитать файл."}</p><Button variant="outline" fullWidth onClick={() => { setLoad({ id, status: "loading" }); setZoom(100); setPreviewError(false); setMessage(""); setConfirming(false); setRetry(x => x + 1); }}>Повторить</Button></div> :
           ready.kind === "image" && !previewError ? <>
             <div className="max-h-[55svh] overflow-auto" data-no-swipe="">
               <img src={ready.url} alt={f.name} onError={() => setPreviewError(true)} style={{ width: zoom + "%", maxWidth: "none" }} className="mx-auto h-auto" />

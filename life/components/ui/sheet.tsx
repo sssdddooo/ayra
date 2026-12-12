@@ -136,6 +136,10 @@ function getFocusableElements(
    05 — SHEET COMPONENT
    ========================================================== */
 
+function subscribeHydration() {
+  return () => {};
+}
+
 function Sheet({
   open,
   onClose,
@@ -171,8 +175,11 @@ function Sheet({
   const titleId = React.useId();
   const descriptionId = React.useId();
 
-  const [mounted, setMounted] =
-    React.useState(false);
+  const mounted = React.useSyncExternalStore(
+    subscribeHydration,
+    () => true,
+    () => false,
+  );
 
   const [viewport, setViewport] =
     React.useState<{
@@ -188,9 +195,7 @@ function Sheet({
 
   /* Safe portal initialization */
 
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
+
 
   /* Keep callbacks current without
      restarting modal lifecycle. */

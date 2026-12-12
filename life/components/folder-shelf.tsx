@@ -39,11 +39,10 @@ function useFolderWidth(row: boolean) {
 
 /** Ссылки на картинки для превью внутри папок (создаются из файлов в IndexedDB). */
 function useThumbs(folders: DocFolder[]) {
-  const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  const [loaded, setLoaded] = useState<{ ids: string; thumbs: Record<string, string> } | null>(null);
   const ids = folders.flatMap((f) => f.files.filter((x) => x.type.startsWith("image/")).map((x) => x.id)).join(",");
   useEffect(() => {
     let live = true;
-    setThumbs({});
     const made: string[] = [];
     (async () => {
       const next: Record<string, string> = {};
@@ -55,14 +54,14 @@ function useThumbs(folders: DocFolder[]) {
           made.push(next[id]);
         }
       }
-      if (live) setThumbs(next);
+      if (live) setLoaded({ ids, thumbs: next });
     })();
     return () => {
       live = false;
       made.forEach((u) => URL.revokeObjectURL(u));
     };
   }, [ids]);
-  return thumbs;
+  return loaded?.ids === ids ? loaded.thumbs : {};
 }
 
 export function FolderShelf({ folders, layout = "column" }: { folders: DocFolder[]; layout?: "column" | "row" }) {
