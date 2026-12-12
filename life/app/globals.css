@@ -187,6 +187,16 @@
 
   /* Financial typography */
 
+  --text-money-fluid-xl: clamp(32px, 10vw, 48px);
+  --text-money-fluid-xl--line-height: 1.16;
+  --text-money-fluid-xl--letter-spacing: -0.045em;
+  --text-money-fluid-l: clamp(24px, 7vw, 32px);
+  --text-money-fluid-l--line-height: 1.25;
+  --text-money-fluid-l--letter-spacing: -0.035em;
+  --text-money-fluid-m: clamp(18px, 5vw, 21px);
+  --text-money-fluid-m--line-height: 1.24;
+  --text-money-fluid-m--letter-spacing: -0.025em;
+
   --text-money-xl: 48px;
   --text-money-xl--line-height: 56px;
   --text-money-xl--letter-spacing: -0.045em;
@@ -271,15 +281,15 @@ body {
 
 .ayra-editorial {
   color: var(--ink-3);
-  font-size: 11px;
-  line-height: 16px;
+  font-size: var(--text-editorial);
+  line-height: var(--text-editorial--line-height);
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: var(--text-editorial--letter-spacing);
   text-transform: uppercase;
 }
 
 .ayra-display {
-  font-size: clamp(32px, 11vw, 48px);
+  font-size: var(--text-money-fluid-xl);
   line-height: 1.16;
   font-weight: 500;
   letter-spacing: -0.045em;
