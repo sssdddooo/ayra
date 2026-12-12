@@ -2,6 +2,7 @@
 
 import { roundMoney } from "@/lib/money";
 import { useState } from "react";
+import { usePrivacy } from "@/components/privacy";
 import {
   ArrowLeftRight,
   Briefcase,
@@ -203,6 +204,7 @@ export function TxForm({
   goalOut?: boolean;
   onDone?: (tx: Transaction) => void;
 }) {
+  const privacy = usePrivacy();
   const pre = initial ?? draft;
   const [type, setType] = useState<TxType>(pre?.type ?? (defaultGoal ? "transfer" : defaultType));
   const [amount, setAmount] = useState(pre?.amount ? String(pre.amount) : "");
@@ -267,6 +269,8 @@ export function TxForm({
     }));
     onDone?.(tx);
   };
+
+  if (privacy) return <p className="text-sub">Черновик сохранён в памяти. Отключите приватность для редактирования.</p>;
 
   return (
     <form className="space-y-3" onSubmit={submit}>
