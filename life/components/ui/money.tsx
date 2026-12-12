@@ -58,9 +58,9 @@ const moneyVariants = {
 /* 03 — RESPONSIVE TYPOGRAPHY */
 
 const adaptiveSizes = {
-  xl: "text-[clamp(28px,10vw,48px)]",
-  l: "text-[clamp(24px,7vw,32px)]",
-  m: "text-[clamp(18px,5vw,21px)]",
+  xl: "text-money-fluid-xl",
+  l: "text-money-fluid-l",
+  m: "text-money-fluid-m",
   body: "text-body",
   sub: "text-sub",
 } as const;
