@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/ayra/life-app/');
-  await expect(page.getByText('Всего денег', { exact: true })).toBeVisible();
+  await expect(page.getByText('01 / Общий капитал', { exact: true })).toBeVisible();
 });
 
 for (const action of ['Расход', 'Доход', 'Перевод']) {
