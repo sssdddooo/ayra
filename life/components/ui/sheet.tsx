@@ -178,8 +178,11 @@ function Sheet({
   React.useLayoutEffect(() => {
     const node = document.createElement("div");
     node.style.display = "contents";
-    setPortalHost(node);
-    return () => node.remove();
+    const frame = window.requestAnimationFrame(() => setPortalHost(node));
+    return () => {
+      window.cancelAnimationFrame(frame);
+      node.remove();
+    };
   }, []);
   React.useLayoutEffect(() => {
     if (!portalHost) return;
