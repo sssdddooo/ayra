@@ -58,7 +58,7 @@ export function AssistantView() {
 
   return (
     <main>
-      <header className="flex items-center gap-2 px-3 pb-3 pt-[calc(env(safe-area-inset-top)+14px)]">
+      <header className="flex items-center gap-2 px-[var(--page-gutter)] pb-3 pt-[calc(env(safe-area-inset-top)+14px)]">
         <Link href="/" aria-label="На главную" className="grid size-11 place-items-center rounded-full text-ink-2 active:bg-surface">
           <ChevronLeft className="size-6" />
         </Link>
@@ -77,7 +77,7 @@ export function AssistantView() {
         </button>
       </header>
 
-      <section className="space-y-3 px-4">
+      <section className="space-y-[var(--panel-gap)] px-[var(--page-gutter)]">
         {about ? (
           <Card className="text-sub text-ink-3">
             <p className="mb-2 text-headline font-semibold text-ink">Как это работает</p>
@@ -131,7 +131,7 @@ export function AssistantView() {
           </div>
         </form>
 
-        <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4" data-no-swipe>
+        <div className="no-scrollbar -mx-[var(--page-gutter)] flex gap-1.5 overflow-x-auto px-[var(--page-gutter)]" data-no-swipe>
           {EXAMPLES.map((q) => (
             <button
               key={q}
