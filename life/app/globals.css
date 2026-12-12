@@ -47,8 +47,10 @@
   --space-9: 48px;
   --space-10: 64px;
 
-  --page-gutter: 20px;
+  --page-gutter: var(--space-5);
   --section-gap: 32px;
+  --panel-gap: var(--space-6);
+  --group-gap: var(--space-3);
   --touch-target: 44px;
 
   /* 04 — MOTION SYSTEM */
@@ -374,8 +376,9 @@ body {
 
 @media (max-width: 360px) {
   :root {
-    --page-gutter: 16px;
+    --page-gutter: var(--space-4);
     --section-gap: 24px;
+    --panel-gap: var(--space-4);
   }
 
   .ayra-panel {
