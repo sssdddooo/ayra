@@ -11,6 +11,9 @@ test('privacy preserves an open transaction draft and hides the dialog', async (
   await dialog.getByLabel('Заметка', { exact: true }).fill('privacy-draft');
   await dialog.getByRole('button', { name: 'Скрыть финансы', exact: true }).click();
   await expect(dialog).toHaveCount(0);
+  await expect(page.locator('input[aria-label="Сумма"]')).toHaveCount(0);
+  await expect(page.locator('input[aria-label="Заметка"]')).toHaveCount(0);
+  await expect(page.locator('body')).not.toContainText('privacy-draft');
   await page.getByRole('button', { name: 'Показать финансы', exact: true }).click();
   await expect(dialog.getByLabel('Сумма', { exact: true })).toHaveValue('12345');
   await expect(dialog.getByLabel('Заметка', { exact: true })).toHaveValue('privacy-draft');
