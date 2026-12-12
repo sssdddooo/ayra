@@ -41,8 +41,11 @@ export function PrivacyGate({children, label = "Финансовые данны�
   useLayoutEffect(() => {
     const node = document.createElement("div");
     node.style.display = "contents";
-    setContainer(node);
-    return () => node.remove();
+    const frame = window.requestAnimationFrame(() => setContainer(node));
+    return () => {
+      window.cancelAnimationFrame(frame);
+      node.remove();
+    };
   }, []);
   useLayoutEffect(() => {
     if (!container) return;
